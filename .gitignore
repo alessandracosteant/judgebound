@@ -1,0 +1,20 @@
+# third-party sources downloaded for research (never commit)
+.research/
+
+# python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+htmlcov/
+
+# local label sessions
+labels/*.jsonl
+!labels/.gitkeep
