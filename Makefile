@@ -1,4 +1,4 @@
-.PHONY: test test-fast lint fixtures reproduce pilot simulate download-logs calibrate analyze smoke
+.PHONY: test test-fast lint fixtures reproduce pilot simulate download-logs calibrate analyze smoke confirm
 
 test:
 	uv run pytest
@@ -36,10 +36,19 @@ calibrate:
 
 # Pre-registered study (docs/prereg.md): ~21 CPU-hours, ~5-6 h on 4 workers; resumable.
 simulate:
-	uv run python scripts/simulate.py --reps 1000 --workers 4 --out data/sim
+	mkdir -p data/sim
+	uv run python scripts/simulate.py --reps 1000 --workers 4 --out data/sim 2>> data/sim/run.log
 
 analyze:
 	uv run python scripts/analyze.py --results data/sim --out docs/results/phase2
+
+# Confirmatory phase: re-run first-phase failures with fresh seeds, R = 4000 (cost it first:
+# docs/results/phase2/rerun_estimate.json).
+confirm:
+	mkdir -p data/sim_confirm
+	uv run python scripts/simulate.py --reps 4000 --workers 4 --root-seed 20261125 \
+		--cells-file docs/results/phase2/rerun_cells.txt --out data/sim_confirm 2>> data/sim_confirm/run.log
+	uv run python scripts/analyze.py --results data/sim --confirm data/sim_confirm --out docs/results/phase2
 
 smoke:
 	uv run python scripts/simulate.py --smoke --workers 2 --out data/sim_smoke

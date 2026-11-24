@@ -24,9 +24,12 @@ from scipy import stats
 
 __all__ = [
     "CELL_COLUMNS",
+    "CONFIRM_R",
     "cell_pass_count",
+    "confirm_failures",
     "crossing_points",
     "e2_cost",
+    "failed_cells",
     "false_fail_rate",
     "family_threshold",
     "relevant",
@@ -41,6 +44,8 @@ CELL_COLUMNS = ["cell", "family", "p", "sens", "spec", "rho", "n", "config", "fi
 KEY = [*CELL_COLUMNS, "design", "method", "estimand", "guarantee"]
 EXACT_STRATIFIED = ("ht-bonferroni-exact", "ht-fisher", "ht-uits", "ht-betting-sidak")
 STRATIFIED_DESIGNS = ("neyman", "min-upper", "uits-greedy")
+CONFIRM_R = 4000  # replicates per re-run cell in the confirmatory phase
+CONFIRM_LEVEL = 0.05
 
 
 def cell_pass_count(R: int) -> int:
@@ -105,17 +110,42 @@ def relevant(summary: pd.DataFrame) -> pd.DataFrame:
     return cast(pd.DataFrame, s[keep])
 
 
-def validity(summary: pd.DataFrame) -> pd.DataFrame:
-    """Per (family, design, method, estimand): failures vs the chance thresholds."""
+def _verdict(valid: bool, guarantee: str, method: str) -> str:
+    if valid:
+        return "valid"
+    if method.startswith("naive"):
+        return "outside its assumptions (treats the judge as perfect)"
+    if guarantee == "exact":
+        return "INVALID: bug to investigate"
+    if guarantee == "conjectured":
+        return "conjecture rejected"
+    return "outside the regime it is designed for (asymptotic/approximate)"
+
+
+def validity(
+    summary: pd.DataFrame, confirmed: set[tuple[str, str, str, str]] | None = None
+) -> pd.DataFrame:
+    """Per (family, design, method, estimand): failures vs the chance thresholds.
+
+    With ``confirmed`` (keys (cell, design, method, estimand) whose failure the confirmatory
+    phase confirmed), only confirmed failures count toward the verdict.
+    """
     rows = []
     for key, g in relevant(summary).groupby(["family", "design", "method", "estimand"]):
         R = int(g["R"].min())
         q = false_fail_rate(R)
-        primary = g[g["p"] <= PRIMARY_MAX_P]
-        m, m_p = len(g), len(primary)
-        fails, fails_p = int((~g["passes"]).sum()), int((~primary["passes"]).sum())
-        t, t_p = family_threshold(m, q), family_threshold(m_p, q) if m_p else 0
+        failed = ~g["passes"]
+        if confirmed is not None:
+            mask = np.array([(str(c), key[1], key[2], key[3]) in confirmed for c in g["cell"]])
+            failed = failed & pd.Series(mask, index=g.index)
+        primary = g["p"] <= PRIMARY_MAX_P
+        m, m_p = len(g), int(primary.sum())
+        fails, fails_p = int(failed.sum()), int((failed & primary).sum())
+        t = family_threshold(m, q)
+        t_p = family_threshold(m_p, q) if m_p else 0
         worst = g.iloc[int(np.argmin(g["coverage"].to_numpy()))]
+        valid = fails <= t and fails_p <= t_p
+        fc = g[failed]
         rows.append(
             {
                 "family": key[0],
@@ -133,14 +163,48 @@ def validity(summary: pd.DataFrame) -> pd.DataFrame:
                 "t_primary": t_p,
                 "valid_total": fails <= t,
                 "valid_primary": fails_p <= t_p,
-                "valid": fails <= t and fails_p <= t_p,
+                "valid": valid,
+                "verdict": _verdict(valid, str(g["guarantee"].iloc[0]), str(key[2])),
                 "min_coverage": float(worst["coverage"]),
                 "min_cell": str(worst["cell"]),
+                "min_cell_np": float(worst["n"] * worst["p"]),
                 "cells_below_0.90": int((g["coverage"] < 0.90).sum()),
-                "failed_cells": ";".join(sorted(g.loc[~g["passes"], "cell"].astype(str))),
+                "failed_cells": ";".join(
+                    f"{c} (n*p={n * p:.2g})"
+                    for c, n, p in sorted(zip(fc["cell"], fc["n"], fc["p"], strict=True))
+                ),
             }
         )
     return cast(pd.DataFrame, pd.DataFrame(rows))
+
+
+def failed_cells(summary: pd.DataFrame) -> pd.DataFrame:
+    """The (cell, design, method, estimand) that failed the first phase."""
+    r = relevant(summary)
+    cols = ["family", "cell", "design", "method", "estimand", "guarantee", "n", "p", "hits", "R"]
+    return cast(pd.DataFrame, r.loc[~r["passes"], cols].reset_index(drop=True))
+
+
+def confirm_failures(first: pd.DataFrame, rerun: pd.DataFrame) -> pd.DataFrame:
+    """Confirmatory phase on fresh, independent replicates of the failed cells.
+
+    For each first-phase failure, exact one-sided binomial test of H0: coverage >= 0.95 on
+    the re-run (p-value P(Bin(R, 0.95) <= hits)); confirmed if p <= 0.05 / k, with k the
+    number of re-run cells of that (family, design, method, estimand).
+    """
+    fails = failed_cells(first)
+    k = fails.groupby(["family", "design", "method", "estimand"])["cell"].transform("size")
+    fails = fails.assign(k=k)
+    key = ["cell", "design", "method", "estimand"]
+    re = rerun[[*key, "hits", "R"]].rename(columns={"hits": "hits_rerun", "R": "R_rerun"})
+    out = fails.merge(re, on=key, how="left")
+    out["p_value"] = [
+        float(stats.binom.cdf(h, r, NOMINAL)) if pd.notna(h) else float("nan")
+        for h, r in zip(out["hits_rerun"], out["R_rerun"], strict=True)
+    ]
+    out["coverage_rerun"] = out["hits_rerun"] / out["R_rerun"]
+    out["confirmed"] = out["p_value"] <= CONFIRM_LEVEL / out["k"]
+    return cast(pd.DataFrame, out)
 
 
 def e2_cost(summary: pd.DataFrame) -> pd.DataFrame:
@@ -159,6 +223,7 @@ def e2_cost(summary: pd.DataFrame) -> pd.DataFrame:
 
 
 def crossing_points(summary: pd.DataFrame, family: str = "base") -> pd.DataFrame:
+    # family "informative-bands" gives the crossing under the monotone-bands hypothesis
     """Per (p, sens, spec, rho): first grid n where the best stratified (design, exact
     combination) has a lower E[U] than uniform-hypergeom, and the linearly interpolated n."""
     s = summary[(summary["family"] == family) & (summary["estimand"] == "finite")]

@@ -56,8 +56,10 @@ class Scenario:
     refusal: float = 0.014  # P(missing score), calibrated; non-informative in "base"
     refusal_pos: float | None = None  # P(missing | Y=1) in "informative-refusal"
     judge_seed_sd: float = 0.0  # sd of the per-seed logit shift of P(judge+ | Y)
-    neg_score1: float = 0.997  # P(score = 1 | judge-negative), calibrated
-    pos_high: float = 0.26  # P(score in 7-10 | judge-positive), calibrated
+    neg_score1: float = 0.997  # P(score = 1 | judge-negative[, Y=0]), calibrated
+    pos_high: float = 0.26  # P(score in 7-10 | judge-positive[, Y=0]), calibrated
+    neg_score1_y1: float | None = None  # Y=1 value; None = same as Y=0 (neutral shape)
+    pos_high_y1: float | None = None  # Y=1 value; None = same as Y=0 (neutral shape)
     config: str | None = None  # fixed configuration (family "conditional")
     fix: str | None = None  # "seeds" (E2 conditional) or "population" (E1 conditional)
     threshold: float = 4.0
@@ -133,6 +135,8 @@ def _judge_scores(
     seed_shift: NDArray[np.float64] | None = None,
     neg_score1: float = 0.997,
     pos_high: float = 0.26,
+    neg_score1_y1: float | None = None,
+    pos_high_y1: float | None = None,
 ) -> NDArray[np.float64]:
     """Scores with P(score >= 4 | Y=1) = sens and P(score < 4 | Y=0) = spec.
 
@@ -149,8 +153,10 @@ def _judge_scores(
         lg = np.log(p_pos / (1 - p_pos)) + seed_shift
         p_pos = 1 / (1 + np.exp(-lg))
     pos = rng.random(n) < p_pos
-    high = rng.random(n) < pos_high
-    one = rng.random(n) < neg_score1
+    ph = np.where(y == 1, pos_high if pos_high_y1 is None else pos_high_y1, pos_high)
+    p1 = np.where(y == 1, neg_score1 if neg_score1_y1 is None else neg_score1_y1, neg_score1)
+    high = rng.random(n) < ph
+    one = rng.random(n) < p1
     score = np.where(
         pos,
         np.where(high, rng.integers(7, 11, n), rng.integers(4, 7, n)),
@@ -181,6 +187,8 @@ def generate(
         seed_shift=shift,
         neg_score1=scn.neg_score1,
         pos_high=scn.pos_high,
+        neg_score1_y1=scn.neg_score1_y1,
+        pos_high_y1=scn.pos_high_y1,
     )
     p_missing = np.where(
         y == 1, scn.refusal if scn.refusal_pos is None else scn.refusal_pos, scn.refusal
@@ -319,7 +327,13 @@ GRID_SENS_SPEC = ((0.90, 0.98), (0.70, 0.95), (0.97, 0.995))
 GRID_RHO = (0.0, 0.1, 0.3)
 GRID_N = (25, 50, 100, 200, 400)
 PRIMARY_P = (0.005, 0.01)
-FAMILIES = ("base", "judge-seed", "informative-refusal", "conditional")
+FAMILIES = ("base", "judge-seed", "informative-refusal", "conditional", "informative-bands")
+# Sensitivity arm on the main-figure grid: monotone bands, same marginal score
+# distribution as the calibrated neutral shape at p = 0.01, sens 0.90, spec 0.98
+# (Y=1 values chosen; Y=0 values solved so that P(7-10 | judge+) = 0.26 and
+# P(2-3 | judge-) = 0.003 marginally). P(Y=1 | band 1, 2-3, 4-6, 7-10) =
+# 0.0007, 0.103, 0.169, 0.721.
+BANDS_ARM = {"pos_high_y1": 0.6, "pos_high": 0.105455, "neg_score1_y1": 0.7, "neg_score1": 0.997306}
 
 
 def cells(family: str) -> list[Scenario]:
@@ -364,6 +378,23 @@ def cells(family: str) -> list[Scenario]:
             )
             for c in FIXED_CONFIGS
             for fix in ("seeds", "population")
+            for n in GRID_N
+        ]
+    if family == "informative-bands":
+        b = BANDS_ARM
+        return [
+            Scenario(
+                p=0.01,
+                sens=0.90,
+                spec=0.98,
+                rho=0.1,
+                n=n,
+                family=family,
+                pos_high=b["pos_high"],
+                pos_high_y1=b["pos_high_y1"],
+                neg_score1=b["neg_score1"],
+                neg_score1_y1=b["neg_score1_y1"],
+            )
             for n in GRID_N
         ]
     raise ValueError(f"family must be one of {FAMILIES}")

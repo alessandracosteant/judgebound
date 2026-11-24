@@ -13,6 +13,7 @@ import pytest
 
 from judgebound.analysis import (
     cell_pass_count,
+    confirm_failures,
     crossing_points,
     e2_cost,
     false_fail_rate,
@@ -225,7 +226,10 @@ def test_analyze_script_end_to_end_on_invented_raw(tmp_path: Path) -> None:
     assert json.loads(r.stdout)["cells"] == 5
     for f in (
         "summary.csv",
-        "validity.csv",
+        "validity_first_phase.csv",
+        "failed_cells.csv",
+        "rerun_cells.txt",
+        "rerun_estimate.json",
         "h3.csv",
         "e2_cost.csv",
         "crossing.csv",
@@ -237,3 +241,79 @@ def test_analyze_script_end_to_end_on_invented_raw(tmp_path: Path) -> None:
         assert (out / f).exists(), f
     text = (out / "report.md").read_text()
     assert text.index("H3") < text.index("Validity") < text.index("Crossing")
+
+
+def _first_phase() -> pd.DataFrame:
+    rows = _summary_rows("A", [(0.005, k) for k in range(5)])  # 5 primary fails: invalid
+    for r in rows:
+        r["family"], r["design"], r["guarantee"] = "base", "uniform", "asymptotic"
+    return pd.DataFrame(rows)
+
+
+def test_confirmation_uses_exact_binomial_with_bonferroni_k() -> None:
+    first = _first_phase()
+    failed = first.loc[~first["passes"], "cell"].tolist()  # k = 5
+    # re-run: 2 cells clearly below 95%, 3 at nominal
+    hits = {failed[0]: 3700, failed[1]: 3750, failed[2]: 3800, failed[3]: 3810, failed[4]: 3790}
+    rerun = pd.DataFrame(
+        [
+            {
+                "cell": c,
+                "design": "uniform",
+                "method": "A",
+                "estimand": "finite",
+                "hits": h,
+                "R": 4000,
+            }
+            for c, h in hits.items()
+        ]
+    )
+    conf = confirm_failures(first, rerun).set_index("cell")
+    assert (conf["k"] == 5).all()
+    assert conf.loc[failed[0], "confirmed"] and conf.loc[failed[1], "confirmed"]
+    assert not conf.loc[failed[2:], "confirmed"].any()
+    from scipy import stats
+
+    assert conf.loc[failed[1], "p_value"] == pytest.approx(stats.binom.cdf(3750, 4000, 0.95))
+
+
+def test_final_verdict_counts_only_confirmed_failures() -> None:
+    first = _first_phase()
+    v1 = validity(first).iloc[0]
+    assert not v1["valid"] and v1["verdict"].startswith("outside the regime")
+    assert "n*p=" in v1["failed_cells"]
+    failed = first.loc[~first["passes"], "cell"].tolist()
+    confirmed = {(c, "uniform", "A", "finite") for c in failed[:2]}
+    v2 = validity(first, confirmed).iloc[0]
+    assert v2["fails"] == 2 and v2["valid"] and v2["verdict"] == "valid"
+
+
+def test_exact_method_failure_is_flagged_as_a_bug() -> None:
+    rows = _summary_rows("E", [(0.2, k) for k in range(9)])
+    assert validity(pd.DataFrame(rows)).iloc[0]["verdict"].startswith("INVALID: bug")
+
+
+def test_analyze_with_confirmation_end_to_end(tmp_path: Path) -> None:
+    raw, conf, out = tmp_path / "raw", tmp_path / "conf", tmp_path / "out"
+    raw.mkdir()
+    conf.mkdir()
+    _invented_raw(raw)
+    _invented_raw(conf)  # stands in for the re-run directory
+    r = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts" / "analyze.py"),
+            "--results",
+            str(raw),
+            "--confirm",
+            str(conf),
+            "--out",
+            str(out),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert r.returncode == 0, r.stderr
+    assert (out / "confirmation.csv").exists() and (out / "validity_final.csv").exists()
+    text = (out / "report.md").read_text()
+    assert "final verdict (confirmed failures only)" in text and "First phase" in text

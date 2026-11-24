@@ -143,3 +143,21 @@ def test_conditional_cells_fix_what_they_claim() -> None:
         if r["estimand"] == "finite"
     }
     assert t1 == t2 == {fixed.y.mean()}
+
+
+def test_informative_bands_arm_keeps_the_calibrated_marginals_and_is_monotone() -> None:
+    from dataclasses import replace
+
+    from judgebound.simulation import cells
+
+    scn = replace(cells("informative-bands")[0], seeds=200_000, rho=0.0, refusal=0.0)
+    pop = generate(scn, np.random.default_rng(11))
+    s, y = pop.score, pop.y
+    pos, neg = s >= 4, s < 4
+    assert (s[pos] >= 7).mean() == pytest.approx(0.26, abs=0.01)
+    assert ((s[neg] >= 2) & (s[neg] <= 3)).mean() == pytest.approx(0.003, abs=0.0003)
+    band = np.select([s == 1, s <= 3, s <= 6], ["1", "2-3", "4-6"], "7-10")
+    ppv = [y[band == b].mean() for b in ("1", "2-3", "4-6", "7-10")]
+    assert ppv == sorted(ppv)
+    assert ppv[3] == pytest.approx(0.721, abs=0.02)
+    assert ppv[2] == pytest.approx(0.169, abs=0.02)

@@ -48,9 +48,9 @@ def _hash_key(key: str) -> tuple[int, ...]:
     return tuple(int.from_bytes(d[i : i + 4], "little") for i in range(0, 16, 4))
 
 
-def rng_for(scn: Scenario, rep: int) -> np.random.Generator:
+def rng_for(scn: Scenario, rep: int, root: int = ROOT_SEED) -> np.random.Generator:
     return np.random.default_rng(
-        np.random.SeedSequence(ROOT_SEED, spawn_key=(*_hash_key(scn.key()), rep))
+        np.random.SeedSequence(root, spawn_key=(*_hash_key(scn.key()), rep))
     )
 
 
@@ -80,12 +80,16 @@ def provenance() -> dict[str, str]:
     }
 
 
-def run_cell(args: tuple[Scenario, int, Path, dict[str, str]]) -> tuple[str, float, bool]:
+def run_cell(
+    args: tuple[Scenario, int, Path, dict[str, str]]
+    | tuple[Scenario, int, Path, dict[str, str], int],
+) -> tuple[str, float, bool]:
     import pandas as pd
     import pyarrow as pa
     import pyarrow.parquet as pq
 
-    scn, reps, out, meta = args
+    scn, reps, out, meta = args[:4]
+    root = int(args[4]) if len(args) > 4 else ROOT_SEED  # type: ignore[misc]
     target = out / f"{scn.key()}.parquet"
     if target.exists():
         return scn.key(), 0.0, False
@@ -94,10 +98,12 @@ def run_cell(args: tuple[Scenario, int, Path, dict[str, str]]) -> tuple[str, flo
     fixed = None
     if scn.fix == "population":
         assert scn.config is not None
-        fixed = generate(scn, rng_for(scn, FIXED_REP), p_s=fixed_seed_rates(scn.config, scn.seeds))
+        fixed = generate(
+            scn, rng_for(scn, FIXED_REP, root), p_s=fixed_seed_rates(scn.config, scn.seeds)
+        )
     rows = []
     for r in range(reps):
-        rows.extend(run_replicate(scn, r, rng_for(scn, r), fixed_population=fixed))
+        rows.extend(run_replicate(scn, r, rng_for(scn, r, root), fixed_population=fixed))
     table = pa.Table.from_pandas(pd.DataFrame(rows), preserve_index=False)
     table = table.replace_schema_metadata(
         {
@@ -141,6 +147,18 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=Path("data/sim"))
     ap.add_argument("--families", nargs="*", default=list(FAMILIES))
     ap.add_argument("--smoke", action="store_true", help="5 cells x 50 replicates (CI)")
+    ap.add_argument(
+        "--root-seed",
+        type=int,
+        default=ROOT_SEED,
+        help="root of the random streams (confirmatory re-runs use a new one)",
+    )
+    ap.add_argument(
+        "--cells-file",
+        type=Path,
+        default=None,
+        help="run only the cell keys listed in this file (one per line)",
+    )
     ap.add_argument("--pilot-timing", action="store_true")
     ap.add_argument("--pilot-reps", type=int, default=5)
     a = ap.parse_args()
@@ -148,16 +166,24 @@ def main() -> None:
         pilot_timing(a.pilot_reps)
         return
     todo = smoke_cells() if a.smoke else [c for f in a.families for c in cells(f)]
+    if a.cells_file is not None:
+        wanted = set(a.cells_file.read_text().split())
+        todo = [c for f in FAMILIES for c in cells(f) if c.key() in wanted]
+        missing = wanted - {c.key() for c in todo}
+        if missing:
+            raise SystemExit(f"unknown cell keys: {sorted(missing)[:5]}")
     reps = 50 if a.smoke else a.reps
     a.out.mkdir(parents=True, exist_ok=True)
-    meta = provenance()
+    meta = {**provenance(), "root_seed": str(a.root_seed)}
     (a.out / "manifest.json").write_text(
         json.dumps({**meta, "reps": reps, "cells": [c.key() for c in todo]}, indent=2)
     )
     t0 = time.perf_counter()
     done = 0
     with Pool(a.workers) as pool:
-        for key, secs, ran in pool.imap_unordered(run_cell, [(c, reps, a.out, meta) for c in todo]):
+        for key, secs, ran in pool.imap_unordered(
+            run_cell, [(c, reps, a.out, meta, a.root_seed) for c in todo]
+        ):
             done += 1
             el = (time.perf_counter() - t0) / 3600
             print(

@@ -1,8 +1,9 @@
 # Pre-registration: Phase 2 simulation study
 
-First registered 2026-11-24 (commit `b077118`); revised the same day, before any run of the
-study, at the reviewer's request (criterion, conditional coverage, judge arms, calibration
-on real logs, P(U < 3%), execution). The registered state is the commit that adds this
+First registered 2026-11-24 (commit `b077118`); revised twice the same day, before any run
+of the study, at the reviewer's request (criterion, conditional coverage, judge arms,
+calibration on real logs, P(U < 3%), execution; then a confirmatory phase, a band-shape
+sensitivity arm and operating rules). The registered state is the commit that adds this
 revision together with `scripts/analyze.py`. Any later change goes in **Deviations** at
 the end, with date and reason; nothing above that heading is edited afterwards.
 
@@ -82,6 +83,7 @@ Rogan–Gladen and naive rates use T = 4; PPI++ uses (score − 1)/9.
 | judge-seed | 90 | primary regime p ∈ {0.005, 0.01}, same other factors; per-seed shift b_s ~ N(0, 1) on the logit of P(judge+ \| Y), shared by all transcripts of a seed (judge errors correlated within seeds; marginal sens/spec differ slightly from nominal by Jensen's inequality) |
 | informative-refusal | 90 | primary regime; P(missing \| Y = 1) = 0.10, P(missing \| Y = 0) = 0.02 |
 | conditional | 40 | 4 fixed configurations × {fix seeds, fix population} × 5 n, sens/spec 0.90/0.98 |
+| informative-bands | 5 | main-figure grid only (p = 0.01, sens/spec 0.90/0.98, ρ = 0.1, every n, every design): monotone bands, see below |
 
 Fixed configurations (seed rates, S = 173): **homogeneous** (all p_s = 0.01);
 **few-high** (3 seeds at 0.6, the rest 0; mean 0.0104); **one-seed** (one seed at 1, the rest
@@ -89,6 +91,16 @@ Fixed configurations (seed rates, S = 173): **homogeneous** (all p_s = 0.01);
 Beta(mean 0.01, ICC 0.3)). *Fix seeds*: p_s fixed, epochs, judge and labels redrawn every
 replicate; coverage judged on E2. *Fix population*: Y and scores drawn once per cell (fixed
 random stream), only the labels redrawn; coverage judged on E1.
+
+**Band-shape sensitivity arm (informative-bands).** The neutral shape (bands carry no
+information beyond "score ≥ 4") may decide the crossing point, so this arm makes bands
+monotone in P(Y = 1 | band) while keeping the calibrated marginal score distribution at
+p = 0.01, sens 0.90, spec 0.98. Chosen values for Y = 1: P(7–10 | judge+, Y=1) = 0.6,
+P(score = 1 | judge−, Y=1) = 0.7 (so 2–3 w.p. 0.3); Y = 0 values solved so that marginally
+P(7–10 | judge+) = 0.26 and P(2–3 | judge−) = 0.003: P(7–10 | judge+, Y=0) = 0.105455,
+P(score = 1 | judge−, Y=0) = 0.997306. Resulting P(Y = 1 | band 1, 2–3, 4–6, 7–10) =
+0.0007, 0.103, 0.169, 0.721 (`simulation.BANDS_ARM`, test
+`test_informative_bands_arm_keeps_the_calibrated_marginals_and_is_monotone`).
 
 ## Designs
 
@@ -133,8 +145,9 @@ commit, dirty flag and library versions; `manifest.json` per run. CI runs 5 cell
 replicates (`make smoke`).
 
 **Estimated run time** (timing pilot, per replicate 0.07–0.50 s depending on n and p):
-base ≈ 38 000 s, the two arms ≈ 31 000 s, conditional ≈ 7 000 s; total ≈ 21 CPU-hours,
-≈ 5–6 h on 4 workers (8 cores, ~1 GB free RAM; ~0.3 GB of Parquet output in `data/sim`).
+base ≈ 38 000 s, the two judge arms ≈ 31 000 s, conditional ≈ 7 000 s, band arm ≈ 900 s;
+total ≈ 21 CPU-hours, ≈ 5–6 h on 4 workers (8 cores, ~1 GB free RAM; ~0.3 GB of Parquet
+output in `data/sim`). The confirmatory re-run is costed after the first phase (below).
 
 ## Metrics
 
@@ -165,6 +178,39 @@ base ≈ 38 000 s, the two arms ≈ 31 000 s, conditional ≈ 7 000 s; total ≈
 * For `exact` methods any invalidity is treated as a bug to investigate and reported as
   such before any fix.
 
+**Chance of a false alarm across criteria.** A method at exactly 95% coverage in every cell
+is flagged by at least one of the criteria (base total t = 7, base primary t = 4, each judge
+arm t = 4, conditional t = 2) with probability 13.95% (Monte Carlo, 400 000 draws, MC error
+0.05%; 14.3% including the band arm, t(5) = 1). Hence the confirmatory phase.
+
+## Confirmatory phase
+
+* Every first-phase failure (cell, design, method, estimand) is re-run with fresh,
+  independent random streams (root seed 20261125 instead of 20261124), R = 4000 per cell.
+* A failure is **confirmed** if the exact one-sided binomial test rejects
+  H0: coverage ≥ 95%, i.e. P(Bin(4000, 0.95) ≤ hits) ≤ 0.05/k, with k the number of
+  re-run cells of that (family, design, method, estimand).
+* The final verdict applies the thresholds above to confirmed failures only. The first
+  phase is reported in full as well.
+* The re-run is costed from the first phase (`rerun_estimate.json`); if it exceeds
+  6 CPU-hours, the reviewer is asked before running it.
+
+## Wording of verdicts
+
+A method that fails is described by what failed, not with a blanket "invalid":
+
+* asymptotic or approximate methods: "outside the regime it is designed for", with the
+  cell's n·p (expected labeled positives) for each failed cell;
+* methods that assume a perfect judge (naive): "outside its assumptions";
+* the conjectured method: "conjecture rejected";
+* exact methods: "invalid: bug to investigate".
+
+## Operating rules during and after the run
+
+* While the study runs, only progress, timing and errors are checked, never coverages.
+* If a bug in a method is found after launch: fix it, re-run every cell of that method,
+  and record it under Deviations with the diff.
+
 ## Expectations stated in advance
 
 * **H1.** Exact methods are valid on E1 in every family, conditional cells included.
@@ -194,7 +240,8 @@ Results that contradict these expectations will be reported as they are.
    worst cells, and the E2-minus-E1 cost E[U](uniform-cp) − E[U](uniform-hypergeom) by p, n.
 2. Validity table of every (family, design, method, estimand) with the thresholds above;
    failed cells.
-3. Crossing points.
+3. Confirmatory phase and final verdicts (first phase reported in full).
+4. Crossing points under both band hypotheses.
 
 * **Main figure** (`fig_main.png`): panel p = 0.01, sens/spec 0.90/0.98, ρ = 0.1, E1; one
   column per combination (Bonferroni, Fisher, supermartingale product, betting + Šidák);
@@ -204,6 +251,8 @@ Results that contradict these expectations will be reported as they are.
   coverage of each cell vs p, worst cell per p, 0.95 and the pass threshold.
 * `fig_upper_small_multiples.png`: uniform vs best stratified E[U] for every
   (p, sens/spec, ρ).
+* `fig_main_informative_bands.png`: the same panel under the monotone-bands arm; the
+  crossing point is reported under both band hypotheses.
 * **Crossing point** for each (p, sens/spec, ρ): the smallest grid n at which the best
   stratified (design, exact combination) has E[U] below uniform-hypergeom's, and the
   linearly interpolated n between the bracketing grid points; "none" if no crossing in
