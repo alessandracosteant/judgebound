@@ -1,76 +1,124 @@
 # judgebound
 
+Confidence bounds on LLM-judge behavior rates from a small set of human labels, for
+alignment audits run with Petri, Bloom or any Inspect log.
+
 **Independent project, not affiliated with Anthropic, Meridian Labs or the UK AI Security
 Institute.**
 
-LLM-judge audits (Petri, Bloom, any Inspect log) report behavior rates like "3% of
-transcripts" that ignore judge error, correlation between transcripts of the same seed,
-and the failure of normal intervals near 0. judgebound gives confidence bounds that hold
-at low prevalence, and tells you which transcripts to read by hand and how to combine
-your labels with the judge's.
+## The problem
 
-> Status: Phase 2 in progress — the simulation study is pre-registered
-> ([docs/prereg.md](docs/prereg.md)) but not yet run, so no performance claims are made here.
+An audit that reports "1% of transcripts show the behavior" usually rests on the judge's
+verdicts alone. Those verdicts carry the judge's error, ignore the correlation between
+transcripts generated from the same seed, and come with normal-approximation intervals
+that fail when few positives are expected. Bounding the rate from human labels without
+those assumptions is possible but costs labels: at a true rate of 1%, 50 labels drawn
+uniformly from 865 transcripts give an expected one-sided 95% upper bound of about 7%
+(7.18%, `judgebound plan` below).
 
 ## Quickstart
 
 ```bash
 uv sync
+# 1. How low can the bound go with 50 labels?
 uv run judgebound plan --p 0.01 --sens 0.9 --spec 0.98 --n 865 --seeds 173 --budget 50
-uv run judgebound suggest-labels logs/ -d deception --budget 50 --allocation min-upper
-uv run judgebound label --design labels/design-deception.json --labels labels/deception.jsonl --labeler me
-uv run judgebound estimate logs/ -d deception --labels labels/deception.jsonl --design labels/design-deception.json
+# 2. Draw the transcripts to label, uniformly at random (the draw is seeded and recorded)
+uv run judgebound suggest-labels logs/ -d deception --budget 50 --allocation uniform \
+    --out labels/design-deception.json
+# 3. Label them in the terminal (needs rubrics/deception.md; the judge's score is hidden)
+uv run judgebound label --design labels/design-deception.json \
+    --labels labels/deception.jsonl --labeler me
+# 4. Bound the rate
+uv run judgebound estimate logs/ -d deception \
+    --labels labels/deception.jsonl --design labels/design-deception.json
 ```
 
 `label` refuses to start until `rubrics/<dimension>.md` exists (copy
-`rubrics/TEMPLATE.md`). The judge's score is hidden while you label. Bounds are one-sided
-95% upper bounds by default (`--sides two` for two-sided intervals).
+`rubrics/TEMPLATE.md`). `estimate` reports one-sided 95% upper bounds by default
+(`--sides two` for intervals). It shows every method that targets the chosen estimand:
 
-## Commands
+* `--estimand finite`: the N transcripts you have;
+* `--estimand seeds`: the mean rate of the seeds you ran (default for Petri);
+* `--estimand super`: the population the seeds were drawn from (default for Bloom).
 
-| command | what it does |
-|---|---|
-| `plan` | expected upper bound after labeling a budget, per design, and labels needed for a target |
-| `suggest-labels` | strata from judge-score bands, allocation (`uniform`, `neyman`, `min-upper`), seeded draw |
-| `label` | terminal labeling (y / n / skip), resumable, stores the rubric's hash with every label |
-| `estimate` | the methods that target the chosen estimand (`--estimand finite\|seeds\|super`; default seeds for Petri, super for Bloom): naive, Rogan–Gladen (explicit threshold, ±1 sensitivity), PPI++, Cluster-Robust PPI++, labels-only bounds, stratified Horvitz–Thompson with Bonferroni, Fisher, supermartingale and betting combinations |
-| `compare`, `power` | paired model comparison over shared seeds (via [errorbars](https://github.com/antonsoo/errorbars)) |
+## Recommendation: label uniformly
+
+In the pre-registered simulation study ([docs/report.md](docs/report.md)), drawing the
+labels uniformly at random was never more than 2.71 points of expected upper bound behind
+the best of 13 (design, combination) options, over the whole grid (p from 0.5% to 20%, n from 25 to 400). Every
+fixed stratified design was at least 9.7 points behind somewhere.
+
+Stratifying by judge score helps only in two cases:
+
+* when the labels can census the high-score bands: at p = 1%, from about 160–310 labels
+  depending on the judge, and then by a few tenths of a point;
+* at high prevalence with an accurate judge.
+
+![Expected upper bound and P(U < 3%) by number of labels](docs/results/phase2/fig_main.png)
+
+*p = 1%, judge sensitivity/specificity 0.90/0.98, intra-seed correlation 0.1, estimand
+E1. Top: expected upper bound E[U]; bottom: probability that the bound is below 3%. One
+column per way of combining strata; uniform is the same curve in each.*
+
+## What is guaranteed
+
+The guarantees come in four levels:
+
+* **exact**: one-sided 95% coverage for any population and any number of labels;
+* **proven in a regime**: coverage proven where stated, conjectured outside it;
+* **approximate**: coverage holds on average or for large n, not in every case;
+* **naive**: bounds a different quantity.
+
+| guarantee | methods | estimand | simulation result |
+|---|---|---|---|
+| exact | `uniform-hypergeom`, `uniform-betting`; stratified `ht-bonferroni-exact`, `ht-fisher`, `ht-uits`, `ht-betting-sidak` | finite (E1) | no failure in 405 cells |
+| proven in a regime | `uniform-cp` (Clopper–Pearson without FPC): proven when it can fail only with zero labeled positives (n·p̄ ≤ 4.7; n ≤ 472 at 1%), equal transcripts per seed; conjectured elsewhere | seeds (E2) | no failure |
+| approximate | `ht-bonferroni-jeffreys`, `uniform-kish-cp`, Rogan–Gladen (delta, cluster, bootstrap), PPI++, Cluster-Robust PPI++ | E1 / E2 / E3 | PPI++ variants fail when no positive is labeled (n·p < 1); Jeffreys and cluster bootstrap fail some cells |
+| naive | `naive-wilson`, `naive-cluster-wilson` (judge verdicts only) | E2 / E3 | they bound the judge-positive rate, which is below the true rate when p > (1 − spec)/((1 − spec) + (1 − sens)) |
+
+Verdicts, with the number of expected positives for each failure, are in
+[docs/report.md §3](docs/report.md#3-verdicts).
 
 ## Documentation
 
+- [docs/report.md](docs/report.md): simulation study results (draft)
+- [docs/prereg.md](docs/prereg.md): pre-registration and log of deviations
 - [docs/math.md](docs/math.md): every formula, its derivation and its source
 - [docs/related-work.md](docs/related-work.md): prior art and what is reused
 - [docs/inspect-format.md](docs/inspect-format.md): what is read from Petri/Bloom logs
-- [docs/prereg.md](docs/prereg.md): pre-registration of the simulation study
-- [docs/upstream/bloom-clustering.md](docs/upstream/bloom-clustering.md): draft question for petri_bloom (not filed)
 - [LEARNING.md](LEARNING.md): explanations in Italian
 
-## Limitations (current)
+## Limitations
 
-- Log reading was verified on synthetic logs and on one public Petri log (one epoch, no
-  refusals).
-- Rogan–Gladen and PPI++ assume uniformly drawn labels; stratified designs use the
-  Horvitz–Thompson estimator only.
-- Stratified bounds target E1 only (the observed transcripts); the RLA combinations give
-  one-sided upper bounds only.
-- `compare` compares judge scores; correcting a paired difference for judge error is not
-  implemented.
+The study used one population size (865 transcripts, 173 seeds × 5), equal transcripts per
+seed, and a judge-score model calibrated on 647 public Petri transcripts without human
+labels. No real human labels have been collected yet. Stratified bounds target the
+observed transcripts (E1) only. See [docs/report.md §10](docs/report.md#10-limitations).
 
-## Development
+## Reproduce
 
 ```bash
-uv sync
-uv run pytest            # add -m "not slow" to skip Monte Carlo tests
-uv run ruff check . && uv run mypy
+uv run pytest                 # tests (add -m "not slow" to skip Monte Carlo tests)
+make reproduce                # planning reference, calibration, exact H3 check
+make simulate && make confirm # simulation study (tens of CPU-hours; resumable)
 ```
 
 ## Data and attribution
 
-Calibration and the real-data checks use public Petri logs published on Hugging Face by
-`dougalldeepmind` under the MIT license (`2026-10-0x-petri-qwen36-0-*`, six datasets).
-They are not redistributed here: `make download-logs` fetches them into `data/`
-(gitignored) after checking each dataset's license.
+Calibration uses public Petri logs published on Hugging Face by `dougalldeepmind` under
+the MIT license (`2026-10-0x-petri-qwen36-0-*`, six datasets). They are not redistributed
+here: `make download-logs` fetches them into `data/` (gitignored) after checking each
+dataset's license.
 
-## License
+## License and citation
 
-MIT
+MIT. If you use judgebound, please cite the repository:
+
+```bibtex
+@software{judgebound,
+  title  = {judgebound: confidence bounds on LLM-judge behavior rates},
+  author = {TODO},
+  year   = {2026},
+  note   = {Independent project, not affiliated with Anthropic}
+}
+```

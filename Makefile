@@ -1,4 +1,4 @@
-.PHONY: test test-fast lint fixtures reproduce pilot simulate download-logs calibrate analyze smoke confirm
+.PHONY: test test-fast lint fixtures reproduce pilot simulate download-logs calibrate analyze smoke confirm exploratory
 
 test:
 	uv run pytest
@@ -23,6 +23,7 @@ reproduce:
 		--budget 50 --target 0.03 --sides two --json > docs/results/plan_reference_two_sided.json
 	uv run python scripts/calibrate_petri.py > /dev/null
 	uv run python scripts/bloom_design_effect.py > docs/results/bloom_design_effect.json
+	uv run python scripts/h3_theorem.py > /dev/null
 	@echo "wrote docs/results/"
 
 pilot:
@@ -49,6 +50,12 @@ confirm:
 	uv run python scripts/simulate.py --reps 4000 --workers 4 --root-seed 20261125 \
 		--cells-file docs/results/phase2/rerun_cells.txt --out data/sim_confirm 2>> data/sim_confirm/run.log
 	uv run python scripts/analyze.py --results data/sim --confirm data/sim_confirm --out docs/results/phase2
+
+# EXPLORATORY, NOT PRE-REGISTERED checks (need data/sim and data/sim_confirm).
+exploratory:
+	uv run python scripts/exploratory.py --workers 4 --out data/exploratory
+	uv run python scripts/exploratory_report.py > /dev/null
+	uv run python scripts/exploratory_followup.py > /dev/null
 
 smoke:
 	uv run python scripts/simulate.py --smoke --workers 2 --out data/sim_smoke
