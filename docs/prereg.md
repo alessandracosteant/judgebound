@@ -275,6 +275,9 @@ no API calls.
 
 ## Deviations
 
+* **2026-11-24, level-2 re-run:** the 6 CPU-hour cap was exceeded (estimated 15.9
+  CPU-hours for the 54 level-2 cells) with the user's authorization; the analysis is
+  unchanged (all level-2 pairs re-run, root seed 20261125, R = 4000, 0.05/k).
 * **2026-11-24, found after the first phase (text error, no effect on the analysis):** the
   conditional configurations' seed-rate means are 0.0036 (beta-draw), 0.0058 (one-seed),
   0.0100 (homogeneous) and 0.0104 (few-high), not "0.0058–0.0104" as written above. All are
