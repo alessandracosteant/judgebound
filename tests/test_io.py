@@ -135,3 +135,22 @@ def test_cluster_source_drives_the_default_estimand() -> None:
     assert set(bloom["cluster_source"]) == {"scenario_name"}
     assert default_estimand("sample_id") is Estimand.SEEDS
     assert default_estimand("scenario_name") is Estimand.SUPER
+
+
+def test_target_role_is_the_model_for_petri_logs() -> None:
+    """Real inspect_petri 3.1.0 logs have eval.model == 'none/none' and the audited model
+    in model_roles['target'] (seen on a public MIT-licensed Petri log)."""
+    from types import SimpleNamespace
+
+    from judgebound.io import _target_model
+
+    petri = SimpleNamespace(
+        model="none/none",
+        model_roles={
+            "auditor": SimpleNamespace(model="a/x"),
+            "target": SimpleNamespace(model="t/y"),
+        },
+    )
+    plain = SimpleNamespace(model="mockllm/model", model_roles=None)
+    assert _target_model(petri) == "t/y"
+    assert _target_model(plain) == "mockllm/model"

@@ -108,6 +108,16 @@ def _seed_id(sample_id: str, metadata: dict[str, Any], cluster_key: str | None) 
     return sample_id, "sample_id"
 
 
+def _target_model(eval_spec: Any) -> str:
+    """The audited model: Petri/Bloom put it in the ``target`` role (``eval.model`` is then
+    ``none/none``, verified on a real inspect_petri 3.1.0 log); otherwise ``eval.model``."""
+    roles = getattr(eval_spec, "model_roles", None) or {}
+    target = roles.get("target")
+    if target is not None:
+        return str(getattr(target, "model", target))
+    return str(eval_spec.model)
+
+
 def load_inspect_logs(
     paths: Sequence[str | Path],
     *,
@@ -134,7 +144,7 @@ def load_inspect_logs(
         log = read_eval_log(str(path))
         if not log.samples:
             raise ValueError(f"{path}: log has no samples (status={log.status!r})")
-        model = str(log.eval.model)
+        model = _target_model(log.eval)
         task = str(log.eval.task)
         for s in log.samples:
             scores = s.scores or {}
