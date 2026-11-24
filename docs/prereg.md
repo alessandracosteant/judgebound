@@ -275,6 +275,10 @@ no API calls.
 
 ## Deviations
 
+* **2026-11-24, found after the first phase (text error, no effect on the analysis):** the
+  conditional configurations' seed-rate means are 0.0036 (beta-draw), 0.0058 (one-seed),
+  0.0100 (homogeneous) and 0.0104 (few-high), not "0.0058–0.0104" as written above. All are
+  ≤ 1%, so the primary-regime membership and thresholds are unchanged.
 * **2026-11-24, during the first phase, before any analysis:** the confirmatory phase is
   replaced by the two-level rule of Appendix A (reviewer's decision at the pre-registered
   6 CPU-hour point).
