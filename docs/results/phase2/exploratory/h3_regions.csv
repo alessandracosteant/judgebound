@@ -1,0 +1,83 @@
+family,p,n,region,replicates,coverage
+base,0.005,25,vacuous,9000,1.0
+base,0.005,50,vacuous,9000,1.0
+base,0.005,100,vacuous,9000,1.0
+base,0.005,200,theorem (k*=0),14,1.0
+base,0.005,200,vacuous,8986,1.0
+base,0.005,400,conjecture (k*>=1),71,0.9859154929577465
+base,0.005,400,theorem (k*=0),725,0.9737931034482759
+base,0.005,400,vacuous,8204,1.0
+base,0.01,25,vacuous,9000,1.0
+base,0.01,50,vacuous,9000,1.0
+base,0.01,100,theorem (k*=0),1,1.0
+base,0.01,100,vacuous,8999,1.0
+base,0.01,200,conjecture (k*>=1),9,1.0
+base,0.01,200,theorem (k*=0),470,0.9680851063829787
+base,0.01,200,vacuous,8521,1.0
+base,0.01,400,conjecture (k*>=1),1533,0.9699934768427919
+base,0.01,400,theorem (k*=0),6149,0.9830866807610994
+base,0.01,400,vacuous,1318,1.0
+conditional,0.0035783335001947168,25,vacuous,1000,1.0
+conditional,0.0035783335001947168,50,vacuous,1000,1.0
+conditional,0.0035783335001947168,100,vacuous,1000,1.0
+conditional,0.0035783335001947168,200,vacuous,1000,1.0
+conditional,0.0035783335001947168,400,vacuous,1000,1.0
+conditional,0.005780346820809248,25,vacuous,1000,1.0
+conditional,0.005780346820809248,50,vacuous,1000,1.0
+conditional,0.005780346820809248,100,vacuous,1000,1.0
+conditional,0.005780346820809248,200,vacuous,1000,1.0
+conditional,0.005780346820809248,400,vacuous,1000,1.0
+conditional,0.01,25,vacuous,1000,1.0
+conditional,0.01,50,vacuous,1000,1.0
+conditional,0.01,100,vacuous,1000,1.0
+conditional,0.01,200,vacuous,1000,1.0
+conditional,0.01,400,theorem (k*=0),1000,0.978
+conditional,0.010404624277456646,25,vacuous,1000,1.0
+conditional,0.010404624277456646,50,vacuous,1000,1.0
+conditional,0.010404624277456646,100,vacuous,1000,1.0
+conditional,0.010404624277456646,200,vacuous,1000,1.0
+conditional,0.010404624277456646,400,theorem (k*=0),1000,0.995
+informative-bands,0.01,25,vacuous,1000,1.0
+informative-bands,0.01,50,vacuous,1000,1.0
+informative-bands,0.01,100,vacuous,1000,1.0
+informative-bands,0.01,200,theorem (k*=0),26,0.9615384615384616
+informative-bands,0.01,200,vacuous,974,1.0
+informative-bands,0.01,400,conjecture (k*>=1),217,0.9631336405529954
+informative-bands,0.01,400,theorem (k*=0),659,0.9711684370257967
+informative-bands,0.01,400,vacuous,124,1.0
+informative-refusal,0.005,25,vacuous,9000,1.0
+informative-refusal,0.005,50,vacuous,9000,1.0
+informative-refusal,0.005,100,vacuous,9000,1.0
+informative-refusal,0.005,200,theorem (k*=0),13,0.9230769230769231
+informative-refusal,0.005,200,vacuous,8987,1.0
+informative-refusal,0.005,400,conjecture (k*>=1),80,0.925
+informative-refusal,0.005,400,theorem (k*=0),765,0.9764705882352941
+informative-refusal,0.005,400,vacuous,8155,1.0
+informative-refusal,0.01,25,vacuous,9000,1.0
+informative-refusal,0.01,50,vacuous,9000,1.0
+informative-refusal,0.01,100,theorem (k*=0),2,1.0
+informative-refusal,0.01,100,vacuous,8998,1.0
+informative-refusal,0.01,200,conjecture (k*>=1),6,1.0
+informative-refusal,0.01,200,theorem (k*=0),482,0.975103734439834
+informative-refusal,0.01,200,vacuous,8512,1.0
+informative-refusal,0.01,400,conjecture (k*>=1),1592,0.9717336683417085
+informative-refusal,0.01,400,theorem (k*=0),6172,0.9829876863253403
+informative-refusal,0.01,400,vacuous,1236,1.0
+judge-seed,0.005,25,vacuous,9000,1.0
+judge-seed,0.005,50,vacuous,9000,1.0
+judge-seed,0.005,100,vacuous,9000,1.0
+judge-seed,0.005,200,theorem (k*=0),9,1.0
+judge-seed,0.005,200,vacuous,8991,1.0
+judge-seed,0.005,400,conjecture (k*>=1),96,0.9895833333333334
+judge-seed,0.005,400,theorem (k*=0),760,0.975
+judge-seed,0.005,400,vacuous,8144,1.0
+judge-seed,0.01,25,vacuous,9000,1.0
+judge-seed,0.01,50,vacuous,9000,1.0
+judge-seed,0.01,100,theorem (k*=0),2,1.0
+judge-seed,0.01,100,vacuous,8998,1.0
+judge-seed,0.01,200,conjecture (k*>=1),16,1.0
+judge-seed,0.01,200,theorem (k*=0),467,0.9807280513918629
+judge-seed,0.01,200,vacuous,8517,1.0
+judge-seed,0.01,400,conjecture (k*>=1),1528,0.9770942408376964
+judge-seed,0.01,400,theorem (k*=0),6108,0.9805173542894564
+judge-seed,0.01,400,vacuous,1364,1.0

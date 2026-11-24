@@ -275,6 +275,32 @@ no API calls.
 
 ## Deviations
 
+* **2026-11-24, after the final verdicts (presentation only; no verdict changes):** H3 is
+  now partly a theorem (docs/math.md §10). Where CP can fail only at K = 0
+  (P_Bin(n,p̄)(X ≤ 1) ≥ α), its E2 coverage is proven for any heterogeneity of the p_s. The
+  report presents H3 in three parts:
+  * proven in that region;
+  * exactly verified on two-level configurations (`scripts/h3_theorem.py`);
+  * conjectured elsewhere, with simulated evidence.
+
+  Further exploratory checks, all labeled as not pre-registered, are in
+  `docs/results/phase2/exploratory/followup.md`:
+  * H3 regions per replicate;
+  * the decisive stratum of the Jeffreys/Neyman failures;
+  * the p = 20% winners with paired Monte Carlo errors;
+  * the Neyman approximation.
+
+  The verdict of `neyman / ht-bonferroni-jeffreys` in the base family is unchanged (8 > 7
+  confirmed failures). Its wording changes:
+  * registered: "outside the regime it is designed for", reporting the design's n·p = 20;
+  * new: "approximate: nominal coverage on average, not cell by cell" (Brown, Cai &
+    DasGupta 2001), reporting the decisive stratum's n_eff·p_h. n·p does not explain the
+    failures.
+
+  The crossing table compares uniform with the best of the 12 stratified (design, exact
+  combination) options, as `analysis.crossing_points` always did. An earlier message to the
+  reviewer said "best of 9"; that was a slip in the message, not in the analysis.
+
 * **2026-11-24, level-2 re-run:** the 6 CPU-hour cap was exceeded (estimated 15.9
   CPU-hours for the 54 level-2 cells) with the user's authorization; the analysis is
   unchanged (all level-2 pairs re-run, root seed 20261125, R = 4000, 0.05/k).
