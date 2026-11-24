@@ -45,8 +45,8 @@ uv run judgebound estimate logs/ -d deception \
 
 In the pre-registered simulation study ([docs/report.md](docs/report.md)), drawing the
 labels uniformly at random was never more than 2.71 points of expected upper bound behind
-the best of 13 (design, combination) options, over the whole grid (p from 0.5% to 20%, n from 25 to 400). Every
-fixed stratified design was at least 9.7 points behind somewhere.
+the best of 13 (design, combination) options, over the whole grid (p from 0.5% to 20%,
+n from 25 to 400). Every fixed stratified design was at least 9.7 points behind somewhere.
 
 Stratifying by judge score helps only in two cases:
 

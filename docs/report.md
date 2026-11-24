@@ -93,7 +93,7 @@ every family, and `uniform-cp` on E2 (§5). The remaining 19:
 | base | rogan-gladen-bootstrap-cluster | 23 → 17 | 7 | 0 / 4 | outside the regime it was designed for | 0.902 | 5 |
 | base | rogan-gladen-delta-cluster | 8 → 7 | 7 | 0 / 4 | valid (at the threshold) | 0.918 | 5 |
 | base | rogan-gladen-delta | 4 → 3 | 7 | 0 / 4 | valid | 0.916 | 5 |
-| base | ht-bonferroni-jeffreys [neyman] | 9 → 8 | 7 | 0 / 4 | approximate (decisive stratum: n_eff·p_h 2.3–2.8 at zero events, 6 of 8 cells) | 0.902 | see §8.4 |
+| base | ht-bonferroni-jeffreys [neyman] | 9 → 8 | 7 | 0 / 4 | approximate (decisive stratum: n_eff·p_h 2.3–2.8 at zero events, 6 of 8 cells) | 0.902 | see §8.1 |
 | base | ht-bonferroni-jeffreys [min-upper] | 4 → 4 | 7 | 0 / 4 | valid | 0.911 | — |
 | base | naive-wilson | 29 → 27 | 7 | 0 / 4 | outside its assumptions | 0.547 | — |
 | base | naive-cluster-wilson | 34 → 34 | 7 | 0 / 4 | outside its assumptions | 0.570 | — |
@@ -240,7 +240,7 @@ sens/spec 0.97/0.995, ρ = 0.1, adaptive designs beat uniform from n = 50:
 These are paired differences ± 1 MCSE. With 0.90/0.98 the gain below n = 400 is
 0.25–0.28 points (1.7 and 3.0 MCSE). With 0.70/0.95 uniform is better until n = 400.
 
-### 8.4 Jeffreys within a Neyman design
+### 8.1 Jeffreys within a Neyman design
 
 Jeffreys's zero-event upper bound is ≈ χ²₁(1 − α′)/(2n) against CP's ln(1/α′)/n. When
 n·p of a stratum falls between the two (1.92 and 3.00 at α′ = 0.05), the bound fails
