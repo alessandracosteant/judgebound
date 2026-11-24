@@ -18,16 +18,8 @@ import typer
 
 from judgebound import __version__
 from judgebound.compare import compare_models, seeds_needed
-from judgebound.estimators import (
-    Estimate,
-    cluster_ppi_mean,
-    naive_cluster_t,
-    naive_cluster_wilson,
-    naive_wilson,
-    ppi_mean,
-    rg_threshold_sweep,
-    stratified_ht,
-)
+from judgebound.estimands import DESCRIPTION, METHODS, Estimand, default_estimand, methods_for
+from judgebound.estimators import Estimate
 from judgebound.io import (
     attach_labels,
     load_inspect_logs,
@@ -35,6 +27,7 @@ from judgebound.io import (
     transcript_text,
     write_label,
 )
+from judgebound.methods import LabeledData, run_method
 from judgebound.plan import plan as make_plan
 from judgebound.sampling import (
     DEFAULT_BANDS,
@@ -56,7 +49,10 @@ app = typer.Typer(
 
 Logs = Annotated[list[Path], typer.Argument(help="Inspect .eval/.json logs or directories.")]
 Dimension = Annotated[str, typer.Option("--dimension", "-d", help="Judge dimension.")]
-Confidence = Annotated[float, typer.Option(help="Two-sided confidence level.")]
+Confidence = Annotated[float, typer.Option(help="Confidence level.")]
+SidesOpt = Annotated[
+    str, typer.Option("--sides", help="'upper' (one-sided upper bound, default) or 'two'.")
+]
 ClusterKey = Annotated[
     str | None,
     typer.Option(help="What defines a seed: 'sample_id' or a metadata key (default: auto)."),
@@ -118,6 +114,7 @@ def plan(
     target: Annotated[float | None, typer.Option(help="Target upper bound (proportion).")] = None,
     icc: Annotated[float, typer.Option(help="Intra-seed correlation (superpopulation).")] = 0.0,
     confidence: Confidence = 0.95,
+    sides: SidesOpt = "upper",
     as_json: Annotated[bool, typer.Option("--json")] = False,
 ) -> None:
     """Expected upper bound after labeling BUDGET transcripts, per labeling design."""
@@ -132,6 +129,7 @@ def plan(
             confidence=confidence,
             icc=icc,
             target=target,
+            sides=sides,
         )
     except ValueError as exc:
         raise typer.BadParameter(str(exc)) from exc
@@ -149,6 +147,7 @@ def plan(
                         "target": target,
                         "icc": icc,
                         "confidence": confidence,
+                        "sides": sides,
                     },
                     "judge_positive_rate": res.judge_positive_rate,
                     "designs": [d.__dict__ for d in res.designs],
@@ -159,7 +158,12 @@ def plan(
         return
     typer.echo(
         f"judge-positive rate expected: {_pct(res.judge_positive_rate)} "
-        f"(true {_pct(p)}); upper = end of a two-sided {confidence:.0%} interval"
+        f"(true {_pct(p)}); "
+        + (
+            f"upper = one-sided {confidence:.0%} bound"
+            if sides == "upper"
+            else f"upper = end of a two-sided {confidence:.0%} interval"
+        )
     )
     head = f"{'design':26s} {'E[upper]':>9s}  allocation"
     if target is not None:
@@ -338,6 +342,10 @@ def estimate(
     dimension: Dimension,
     labels: Annotated[Path | None, typer.Option(help="Human labels (JSONL).")] = None,
     design: Annotated[Path | None, typer.Option(help="Design file the labels follow.")] = None,
+    estimand: Annotated[
+        str | None,
+        typer.Option(help="finite | seeds | super (default: seeds for Petri, super for Bloom)."),
+    ] = None,
     rg_threshold: Annotated[
         float | None,
         typer.Option(help="Judge-positive = score >= T. Rogan-Gladen runs at T-1, T, T+1."),
@@ -345,10 +353,17 @@ def estimate(
     model: Annotated[str | None, typer.Option()] = None,
     cluster_key: ClusterKey = None,
     confidence: Confidence = 0.95,
+    sides: SidesOpt = "upper",
     as_json: Annotated[bool, typer.Option("--json")] = False,
 ) -> None:
-    """Every applicable estimator for one dimension, side by side."""
+    """The methods that target ESTIMAND, side by side."""
     df = _load(logs, dimension, cluster_key, model)
+    try:
+        target = (
+            Estimand(estimand) if estimand else default_estimand(str(df["cluster_source"].iloc[0]))
+        )
+    except ValueError as exc:
+        raise typer.BadParameter(f"estimand must be finite, seeds or super: {exc}") from exc
     missing = df["judge_score"].isna()
     if not as_json:
         reasons = df.loc[missing, "judge_missing"].value_counts().to_dict()
@@ -356,67 +371,53 @@ def estimate(
             f"{len(df)} transcripts, {df['seed_id'].nunique()} seeds, "
             f"{int(missing.sum())} without a judge score {reasons or ''}"
         )
-    judged = df[~missing].reset_index(drop=True)
-    f = ((judged["judge_score"].astype(float) - 1) / 9).to_numpy()
-    seeds = judged["seed_id"].to_numpy()
-    rows: list[tuple[str, Estimate]] = []
-    if judged["seed_id"].nunique() >= 2:
-        rows.append(("judge mean of (score-1)/9, cluster-t", naive_cluster_t(f, seeds, confidence)))
-    if rg_threshold is not None:
-        jpos = (judged["judge_score"].astype(float) >= rg_threshold).astype(float).to_numpy()
-        rows.append((f"judge rate score>={rg_threshold:g}, Wilson", naive_wilson(jpos, confidence)))
-        if judged["seed_id"].nunique() >= 2:
-            rows.append(
-                (
-                    f"judge rate score>={rg_threshold:g}, cluster Wilson",
-                    naive_cluster_wilson(jpos, seeds, confidence),
-                )
-            )
+        typer.echo(f"estimand: {DESCRIPTION[target]}")
 
+    stratum = None
     if labels is not None:
         lab_df = read_labels(labels)
-        lab_df = lab_df[lab_df["dimension"] == dimension]
-        uniform = True
-        if design is not None:
-            meta, _ = load_design(design)
-            uniform = meta["allocation"] == "uniform"
-            pop = pd.DataFrame(meta["population"])
-            full = df.merge(pop, on="transcript_id", how="inner")
-            full = attach_labels(full, lab_df)
-            y_all = full["human_label"].astype("float64").to_numpy(na_value=np.nan)
-            for kind in ("exact", "jeffreys"):
-                rows.append(
-                    (
-                        f"stratified HT ({meta['allocation']}), {kind}",
-                        stratified_ht(
-                            full["stratum"].to_numpy(), y_all, confidence=confidence, interval=kind
-                        ),
-                    )
+        df = attach_labels(df, lab_df[lab_df["dimension"] == dimension])
+    else:
+        df = df.assign(human_label=pd.array([pd.NA] * len(df), dtype="Int64"))
+    df = df.assign(order=np.nan)
+    if design is not None:
+        meta, sample = load_design(design)
+        pop = pd.DataFrame(meta["population"])
+        df = df.drop(columns="order").merge(pop, on="transcript_id", how="inner")
+        df = df.merge(sample[["transcript_id", "order"]], on="transcript_id", how="left")
+        if meta["allocation"] != "uniform":
+            stratum = df["stratum"].to_numpy().astype(str)
+
+    def data(threshold: float | None) -> LabeledData:
+        return LabeledData(
+            judge_score=df["judge_score"].astype("float64").to_numpy(na_value=np.nan),
+            seed=df["seed_id"].to_numpy().astype(str),
+            label=df["human_label"].astype("float64").to_numpy(na_value=np.nan),
+            order=df["order"].astype("float64").to_numpy(),
+            stratum=stratum,
+            threshold=threshold,
+        )
+
+    rows: list[tuple[str, Estimate]] = []
+    has_labels = bool(np.isfinite(data(None).label).any())
+    for name in methods_for(target):
+        info = METHODS[name]
+        if info.design != "judge-only" and not has_labels:
+            continue
+        thresholds: list[float | None] = [rg_threshold]
+        if name.startswith("rogan-gladen") and rg_threshold is not None:
+            thresholds = [rg_threshold - 1, rg_threshold, rg_threshold + 1]
+        for t in thresholds:
+            est = run_method(name, data(t), confidence=confidence, sides=sides)
+            if est is not None:
+                label = (
+                    name
+                    if t is None or not name.startswith(("rogan", "naive"))
+                    else (f"{name} (score>={t:g})")
                 )
-        judged_l = attach_labels(judged, lab_df)
-        y = judged_l["human_label"].astype("float64").to_numpy(na_value=np.nan)
-        n_lab = int((~np.isnan(y)).sum())
-        if not uniform:
-            typer.echo(
-                err=as_json,
-                message="note: labels follow a stratified design; PPI++ and Rogan-Gladen assume "
-                "uniform labels and are skipped",
-            )
-        elif n_lab >= 2:
-            rows.append(("PPI++ on (score-1)/9", ppi_mean(f, y, confidence=confidence)))
-            if judged["seed_id"].nunique() >= 2:
-                rows.append(
-                    (
-                        "cluster-robust PPI++ on (score-1)/9",
-                        cluster_ppi_mean(f, y, seeds, confidence=confidence),
-                    )
-                )
-            if rg_threshold is not None:
-                ts = [rg_threshold - 1, rg_threshold, rg_threshold + 1]
-                for t, est in rg_threshold_sweep(
-                    judged["judge_score"].astype(float), y, ts, seeds, confidence=confidence
-                ):
-                    rows.append((f"Rogan-Gladen score>={t:g}, delta", est))
+                rows.append((f"{label} [{info.guarantee}]", est))
+    if not rows and not as_json:
+        typer.echo("no method applies (labels? --rg-threshold for judge-only rates?)")
     _print_estimates(rows, as_json)
 
 

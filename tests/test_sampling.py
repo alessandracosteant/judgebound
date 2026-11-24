@@ -83,7 +83,7 @@ def test_min_upper_is_the_exact_optimum_on_a_small_case() -> None:
     from itertools import product
 
     N_h, prior, budget = {"a": 40, "b": 12, "c": 6}, {"a": 0.0, "b": 0.3, "c": 0.8}, 9
-    alpha = 0.025 / 3
+    alpha = 0.05 / 3  # one-sided 95%, split over 3 strata (allocate default)
     got = allocate(N_h, budget, method="min-upper", prior=prior)
 
     def eu(n: dict[str, int]) -> float:
@@ -112,7 +112,7 @@ def test_expected_upper_count_edge_cases() -> None:
 def test_min_upper_beats_neyman_on_expected_upper_bound() -> None:
     """Neyman minimizes variance; the min-upper allocation minimizes what we report."""
     N_h, prior = {"neg": 840, "pos": 25}, {"neg": 0.001, "pos": 0.31}
-    alpha = 0.025 / 2
+    alpha = 0.05 / 2  # one-sided 95%, split over 2 strata (allocate default)
 
     def eu(n_h: dict[str, int]) -> float:
         return sum(expected_upper_count(N_h[h], prior[h] * N_h[h], n_h[h], alpha) for h in N_h)

@@ -12,13 +12,19 @@ from judgebound.plan import expected_upper, labels_needed, plan
 def test_reference_case_from_the_brief() -> None:
     """p=1%, sens 0.90, spec 0.98, N=865 (173 seeds x 5), 50 labels.
 
-    With 50 uniformly drawn labels the expected upper end of the two-sided 95% interval
-    (exact, finite population) is about 8-9%: only ~0.5 positives are expected among the
-    labels, so the bound is driven by the rule of three (~3/n), not by the true 1%.
+    Default: one-sided 95% upper bound, exact for the finite population. With 50 uniform
+    labels only ~0.5 positives are expected, so the bound is driven by the rule of three
+    (~3/n), not by the true 1%: about 7.2%.
     """
     res = plan(p=0.01, sens=0.90, spec=0.98, N=865, n_seeds=173, budget=50)
-    uni = res.design("uniform")
-    assert 0.08 <= uni.expected_upper <= 0.09
+    assert res.sides == "upper"
+    assert 0.070 <= res.design("uniform").expected_upper <= 0.074
+
+
+def test_reference_case_two_sided() -> None:
+    """Same case, upper end of a two-sided 95% interval: about 8.5% (Phase 1 default)."""
+    res = plan(p=0.01, sens=0.90, spec=0.98, N=865, n_seeds=173, budget=50, sides="two")
+    assert 0.08 <= res.design("uniform").expected_upper <= 0.09
 
 
 def test_expected_upper_decreases_with_budget() -> None:

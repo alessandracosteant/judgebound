@@ -17,7 +17,7 @@ import numpy as np
 from numpy.typing import ArrayLike
 from scipy import stats
 
-from judgebound.estimators._core import Estimate, check_binary, check_confidence, split_labeled
+from judgebound.estimators._core import Estimate, check_binary, split_labeled, tails
 
 
 def rogan_gladen_point(q: float, sens: float, spec: float) -> float:
@@ -58,6 +58,7 @@ def rogan_gladen(
     method: str = "delta",
     n_boot: int = 2000,
     seed: int | None = None,
+    sides: str = "two",
 ) -> Estimate:
     """Rogan-Gladen prevalence with a delta-method or cluster-bootstrap interval.
 
@@ -68,7 +69,7 @@ def rogan_gladen(
             (bootstrap). ``None`` treats transcripts as independent.
         method: ``"delta"`` or ``"bootstrap"`` (percentile, clusters resampled).
     """
-    check_confidence(confidence)
+    a_lo, a_hi = tails(confidence, sides)
     j, y, lab = split_labeled(judge_positive, label)
     check_binary(j, "judge_positive")
     c = None if clusters is None else np.asarray(clusters).ravel()
@@ -95,6 +96,7 @@ def rogan_gladen(
             n_labeled=n_lab,
             details=base,
             warnings=tuple(problems),
+            sides=sides,
         )
 
     p_hat = rogan_gladen_point(q, sens, spec)
@@ -112,11 +114,11 @@ def rogan_gladen(
         p = min(max(raw, 0.0), 1.0)
         var = (var_q + p**2 * var_sens + (1 - p) ** 2 * var_spec) / youden**2
         se = math.sqrt(var)
-        z = float(stats.norm.isf((1 - confidence) / 2))
-        lo, hi = raw - z * se, raw + z * se
+        lo = raw - float(stats.norm.isf(a_lo)) * se if a_lo > 0 else 0.0
+        hi = raw + float(stats.norm.isf(a_hi)) * se
         details = {**base, "se": se}
     elif method == "bootstrap":
-        lo, hi, n_bad = _cluster_bootstrap(j, y, lab, c, confidence, n_boot, seed)
+        lo, hi, n_bad = _cluster_bootstrap(j, y, lab, c, a_lo, a_hi, n_boot, seed)
         details = {**base, "n_boot": float(n_boot), "boot_undefined": float(n_bad)}
         if n_bad:
             warnings.append(
@@ -136,6 +138,7 @@ def rogan_gladen(
         n_labeled=n_lab,
         details=details,
         warnings=tuple(warnings),
+        sides=sides,
     )
 
 
@@ -144,7 +147,8 @@ def _cluster_bootstrap(
     y: np.ndarray,
     lab: np.ndarray,
     clusters: np.ndarray | None,
-    confidence: float,
+    a_lo: float,
+    a_hi: float,
     n_boot: int,
     seed: int | None,
 ) -> tuple[float, float, int]:
@@ -175,11 +179,11 @@ def _cluster_bootstrap(
         p_b = (q_b + spec_b - 1) / youden_b
     bad = ~np.isfinite(p_b) | (youden_b <= 0)
     p_b = np.clip(p_b, 0.0, 1.0)
-    alpha = 1 - confidence
     # undefined draws are made maximally uninformative: half at 0, half at 1
     p_b[bad] = np.where(np.arange(int(bad.sum())) % 2 == 0, 0.0, 1.0)
-    lo, hi = np.quantile(p_b, [alpha / 2, 1 - alpha / 2])
-    return float(lo), float(hi), int(bad.sum())
+    lo = float(np.quantile(p_b, a_lo)) if a_lo > 0 else 0.0
+    hi = float(np.quantile(p_b, 1 - a_hi))
+    return lo, hi, int(bad.sum())
 
 
 def rg_threshold_sweep(
@@ -190,13 +194,19 @@ def rg_threshold_sweep(
     *,
     confidence: float = 0.95,
     method: str = "delta",
+    sides: str = "two",
 ) -> list[tuple[float, Estimate]]:
     """Rogan-Gladen at each explicit threshold ``score >= t`` (sensitivity analysis)."""
     s = np.asarray(scores, dtype=float).ravel()
     out = []
     for t in thresholds:
         est = rogan_gladen(
-            (s >= t).astype(float), label, clusters, confidence=confidence, method=method
+            (s >= t).astype(float),
+            label,
+            clusters,
+            confidence=confidence,
+            method=method,
+            sides=sides,
         )
         out.append((float(t), est))
     return out

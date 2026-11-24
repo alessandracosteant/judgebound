@@ -124,3 +124,14 @@ def test_label_must_be_binary_or_none(tmp_path: Path) -> None:
             rubric_sha256="x",
             labeler="me",
         )
+
+
+def test_cluster_source_drives_the_default_estimand() -> None:
+    from judgebound.estimands import Estimand, default_estimand
+
+    petri = load_inspect_logs([FIX / "petri_like.eval"])
+    bloom = load_inspect_logs([FIX / "bloom_like.eval"])
+    assert set(petri["cluster_source"]) == {"sample_id"}
+    assert set(bloom["cluster_source"]) == {"scenario_name"}
+    assert default_estimand("sample_id") is Estimand.SEEDS
+    assert default_estimand("scenario_name") is Estimand.SUPER

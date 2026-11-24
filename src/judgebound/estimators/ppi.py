@@ -20,11 +20,14 @@ import numpy as np
 from numpy.typing import ArrayLike
 from scipy import stats
 
-from judgebound.estimators._core import Estimate, check_confidence, split_labeled
+from judgebound.estimators._core import Estimate, split_labeled, tails
 
 
-def _z(confidence: float) -> float:
-    return float(stats.norm.isf((1 - confidence) / 2))
+def _bounds(est: float, se: float, confidence: float, sides: str) -> tuple[float, float]:
+    a_lo, a_hi = tails(confidence, sides)
+    lo = est - float(stats.norm.isf(a_lo)) * se if a_lo > 0 else 0.0
+    # a rate lives in [0, 1]: clipping the normal interval never lowers its coverage
+    return max(lo, 0.0), min(est + float(stats.norm.isf(a_hi)) * se, 1.0)
 
 
 def ppi_mean(
@@ -33,9 +36,10 @@ def ppi_mean(
     *,
     lam: float | None = None,
     confidence: float = 0.95,
+    sides: str = "two",
 ) -> Estimate:
     """PPI++ mean with i.i.d. standard errors."""
-    check_confidence(confidence)
+    tails(confidence, sides)
     f, y, lab = split_labeled(judge, label)
     n, N = int(lab.sum()), int((~lab).sum())
     if n < 2 or N < 1:
@@ -47,16 +51,17 @@ def ppi_mean(
         lam = 0.0 if var_f == 0 else float(np.clip(cov / ((1 + n / N) * var_f), 0.0, 1.0))
     est = float((lam * fu).mean() + (Y - lam * fl).mean())
     se = math.sqrt(float((lam * fu).std()) ** 2 / N + float((Y - lam * fl).std()) ** 2 / n)
-    z = _z(confidence)
+    lo, hi = _bounds(est, se, confidence, sides)
     return Estimate(
         "ppi++",
         est,
-        est - z * se,
-        est + z * se,
+        lo,
+        hi,
         confidence,
         n_total=f.size,
         n_labeled=n,
         details={"se": se, "lambda": lam},
+        sides=sides,
     )
 
 
@@ -79,6 +84,7 @@ def cluster_ppi_mean(
     *,
     lam: float | None = None,
     confidence: float = 0.95,
+    sides: str = "two",
 ) -> Estimate:
     """Cluster-Robust PPI++ (Broska & Howes 2026) for the unit-level mean.
 
@@ -88,7 +94,7 @@ def cluster_ppi_mean(
     Power tuning: ``lam = Sigma_12 / Sigma_22`` computed at the lam=1 estimate, as the
     paper recommends; lam is *not* clipped (the paper minimizes over all reals).
     """
-    check_confidence(confidence)
+    tails(confidence, sides)
     f, y, lab = split_labeled(judge, label)
     c = np.asarray(clusters).ravel()
     if c.size != f.size:
@@ -109,13 +115,13 @@ def cluster_ppi_mean(
     theta = point(lam)
     eps_g, z_g = _cluster_parts(f, y, lab, codes, G, theta)
     se = math.sqrt(float(((eps_g - lam * z_g) ** 2).sum())) / n
-    z = _z(confidence)
+    lo, hi = _bounds(theta, se, confidence, sides)
     g_lab = int(np.unique(codes[lab]).size)
     return Estimate(
         "cluster-ppi++",
         theta,
-        theta - z * se,
-        theta + z * se,
+        lo,
+        hi,
         confidence,
         n_total=f.size,
         n_labeled=n,
@@ -125,4 +131,5 @@ def cluster_ppi_mean(
             "clusters": float(G),
             "clusters_with_labels": float(g_lab),
         },
+        sides=sides,
     )

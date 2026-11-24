@@ -37,6 +37,7 @@ __all__ = [
 TIDY_COLUMNS: tuple[str, ...] = (
     "transcript_id",
     "seed_id",
+    "cluster_source",
     "sample_id",
     "epoch",
     "model",
@@ -93,17 +94,18 @@ def _to_score(value: Any) -> float | None:
     return None
 
 
-def _seed_id(sample_id: str, metadata: dict[str, Any], cluster_key: str | None) -> str:
+def _seed_id(sample_id: str, metadata: dict[str, Any], cluster_key: str | None) -> tuple[str, str]:
+    """(seed id, where it came from)."""
     if cluster_key == "sample_id":
-        return sample_id
+        return sample_id, "sample_id"
     if cluster_key is not None:
         if cluster_key not in metadata or metadata[cluster_key] is None:
             raise ValueError(f"sample {sample_id!r} has no metadata[{cluster_key!r}]")
-        return str(metadata[cluster_key])
+        return str(metadata[cluster_key]), cluster_key
     for key in _AUTO_CLUSTER_KEYS:
         if metadata.get(key) is not None:
-            return str(metadata[key])
-    return sample_id
+            return str(metadata[key]), key
+    return sample_id, "sample_id"
 
 
 def load_inspect_logs(
@@ -153,10 +155,12 @@ def load_inspect_logs(
                     f"{path}: sample {s.id!r} has several scorers {list(scores)}; pass scorer="
                 )
             sample_id = str(s.id)
+            seed, source = _seed_id(sample_id, dict(s.metadata or {}), cluster_key)
             transcript_id = s.uuid or f"{log.eval.eval_id}:{sample_id}:{s.epoch}"
             base = {
                 "transcript_id": str(transcript_id),
-                "seed_id": _seed_id(sample_id, dict(s.metadata or {}), cluster_key),
+                "seed_id": seed,
+                "cluster_source": source,
                 "sample_id": sample_id,
                 "epoch": int(s.epoch),
                 "model": model,

@@ -36,7 +36,8 @@ def test_plan_reference_case_json() -> None:
     assert r.exit_code == 0, r.output
     out = json.loads(r.output)
     uniform = next(d for d in out["designs"] if d["name"] == "uniform")
-    assert 0.08 <= uniform["expected_upper"] <= 0.09
+    assert out["inputs"]["sides"] == "upper"
+    assert 0.070 <= uniform["expected_upper"] <= 0.074
 
 
 def test_plan_text_with_target() -> None:
@@ -144,13 +145,16 @@ def test_full_workflow_suggest_label_estimate(tmp_path: Path) -> None:
             str(labels),
             "--design",
             str(design),
+            "--estimand",
+            "finite",
             "--json",
         ],
     )
     assert r.exit_code == 0, r.output
     methods = {row["method"] for row in json.loads(r.stdout)}
-    assert {"stratified-ht-exact", "stratified-ht-jeffreys"} <= methods
+    assert {"ht-bonferroni-exact", "ht-fisher", "ht-uits", "ht-betting-sidak"} <= methods
     assert not any(m.startswith("ppi") for m in methods)  # stratified labels -> no PPI
+    assert all(row["sides"] == "upper" for row in json.loads(r.stdout))
 
 
 def test_label_refuses_without_rubric(tmp_path: Path) -> None:
@@ -276,6 +280,8 @@ def test_estimate_with_uniform_labels_runs_ppi_and_rg(tmp_path: Path) -> None:
         ],
     )
     assert r.exit_code == 0, r.output
-    assert "PPI++" in r.output and "Rogan-Gladen score>=4" in r.output
-    assert "Rogan-Gladen score>=6" in r.output
+    assert "ppi++ [asymptotic]" in r.output
+    assert "rogan-gladen-delta (score>=4)" in r.output
+    assert "rogan-gladen-delta (score>=6)" in r.output
+    assert "estimand: E2 seeds" in r.output  # Petri-style log -> seeds by default
     assert "1 without a judge score {'refusal': 1}" in r.output

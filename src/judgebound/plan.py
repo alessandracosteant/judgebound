@@ -2,7 +2,8 @@
 
 Given a guessed prevalence p, the judge's sensitivity/specificity at some threshold, the
 number of judged transcripts N and of seeds, ``plan`` reports, for each design, the
-*expected* upper end of the two-sided ``confidence`` interval you will be able to report
+*expected* ``confidence`` upper bound you will be able to report (one-sided by default;
+``sides="two"`` gives the upper end of a two-sided interval)
 after labeling ``budget`` transcripts, and how many labels a target upper bound needs.
 
 Designs:
@@ -28,6 +29,7 @@ from dataclasses import dataclass, field
 import numpy as np
 from scipy import stats
 
+from judgebound.estimators._core import tails
 from judgebound.sampling import allocate, expected_upper_count
 
 __all__ = ["DESIGNS", "DesignResult", "PlanResult", "expected_upper", "labels_needed", "plan"]
@@ -53,6 +55,7 @@ class PlanResult:
     n_seeds: int
     budget: int
     confidence: float
+    sides: str
     icc: float
     target: float | None
     judge_positive_rate: float
@@ -110,9 +113,10 @@ def expected_upper(
     budget: int,
     confidence: float = 0.95,
     icc: float = 0.0,
+    sides: str = "upper",
 ) -> float:
     """Expected upper end of the two-sided interval for one design (as a proportion)."""
-    return _expected(design, p, sens, spec, N, n_seeds, budget, confidence, icc)[0]
+    return _expected(design, p, sens, spec, N, n_seeds, budget, confidence, icc, sides)[0]
 
 
 def _expected(
@@ -125,9 +129,10 @@ def _expected(
     budget: int,
     confidence: float,
     icc: float,
+    sides: str,
 ) -> tuple[float, dict[str, int]]:
     _validate(p, sens, spec, N, n_seeds, budget, confidence, icc)
-    alpha = (1 - confidence) / 2
+    alpha = tails(confidence, sides)[1]
     if design == "uniform":
         return expected_upper_count(N, p * N, budget, alpha) / N, {"all": budget}
 
@@ -135,7 +140,9 @@ def _expected(
         sizes, K = _judge_strata(p, sens, spec, N)
         prior = {h: (K[h] / sizes[h] if sizes[h] else 0.0) for h in sizes}
         method = design.removeprefix("stratified-")
-        n_h = allocate(sizes, budget, method=method, prior=prior, confidence=confidence)
+        n_h = allocate(
+            sizes, budget, method=method, prior=prior, confidence=confidence, sides=sides
+        )
         sharing = sum(1 for h in sizes if 0 < n_h[h] < sizes[h])
         a = alpha / max(sharing, 1)
         tot = sum(expected_upper_count(sizes[h], K[h], n_h[h], a) for h in sizes)
@@ -171,6 +178,7 @@ def labels_needed(
     n_seeds: int,
     confidence: float = 0.95,
     icc: float = 0.0,
+    sides: str = "upper",
 ) -> int | None:
     """Smallest budget whose expected upper bound is <= target (bisection).
 
@@ -191,6 +199,7 @@ def labels_needed(
             budget=b,
             confidence=confidence,
             icc=icc,
+            sides=sides,
         )
 
     if f(N) > target:
@@ -218,6 +227,7 @@ def plan(
     confidence: float = 0.95,
     icc: float = 0.0,
     target: float | None = None,
+    sides: str = "upper",
 ) -> PlanResult:
     """Expected upper bound of every design at this budget (and labels for ``target``)."""
     _validate(p, sens, spec, N, n_seeds, budget, confidence, icc)
@@ -228,9 +238,9 @@ def plan(
         "uniform-superpopulation": "approximate (CP with Kish n_eff), rate of the process",
     }
     q = sens * p + (1 - spec) * (1 - p)
-    res = PlanResult(p, sens, spec, N, n_seeds, budget, confidence, icc, target, q)
+    res = PlanResult(p, sens, spec, N, n_seeds, budget, confidence, sides, icc, target, q)
     for d in DESIGNS:
-        val, alloc = _expected(d, p, sens, spec, N, n_seeds, budget, confidence, icc)
+        val, alloc = _expected(d, p, sens, spec, N, n_seeds, budget, confidence, icc, sides)
         need = (
             labels_needed(
                 d,
@@ -242,6 +252,7 @@ def plan(
                 n_seeds=n_seeds,
                 confidence=confidence,
                 icc=icc,
+                sides=sides,
             )
             if target is not None
             else None

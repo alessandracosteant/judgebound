@@ -48,6 +48,7 @@ packages = ["src/judgebound"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["tests"]
 addopts = "-ra --strict-markers"
 markers = ["slow: Monte Carlo tests that take more than a few seconds"]
 

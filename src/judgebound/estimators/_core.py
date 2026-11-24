@@ -3,20 +3,38 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 FloatArray = NDArray[np.float64]
+Sides = Literal["two", "upper"]
+
+
+def tails(confidence: float, sides: str) -> tuple[float, float]:
+    """Tail probabilities (alpha_lower, alpha_upper) for a ``confidence`` interval.
+
+    ``"two"``: alpha/2 on each side. ``"upper"``: a one-sided upper bound, all of
+    alpha on the upper side, lower bound fixed at 0.
+    """
+    check_confidence(confidence)
+    a = 1.0 - confidence
+    if sides == "two":
+        return a / 2, a / 2
+    if sides == "upper":
+        return 0.0, a
+    raise ValueError(f"sides must be 'two' or 'upper', got {sides!r}")
 
 
 @dataclass(frozen=True)
 class Estimate:
-    """A point estimate of a behavior rate with a two-sided confidence interval.
+    """A point estimate of a behavior rate with a confidence interval.
 
-    ``lower``/``upper`` are the ends of a two-sided ``confidence`` interval, so each end
-    is a one-sided bound at level ``1 - (1 - confidence) / 2`` (97.5% for a 95% interval).
+    ``sides == "two"``: ``lower``/``upper`` are the ends of a two-sided ``confidence``
+    interval (each end a one-sided bound at 1 - (1 - confidence)/2, 97.5% for 95%).
+    ``sides == "upper"``: ``upper`` is a one-sided ``confidence`` upper bound and
+    ``lower`` is 0.
     """
 
     method: str
@@ -28,6 +46,7 @@ class Estimate:
     n_labeled: int = 0
     details: dict[str, float] = field(default_factory=dict)
     warnings: tuple[str, ...] = ()
+    sides: str = "two"
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -36,6 +55,7 @@ class Estimate:
             "lower": self.lower,
             "upper": self.upper,
             "confidence": self.confidence,
+            "sides": self.sides,
             "n_total": self.n_total,
             "n_labeled": self.n_labeled,
             **self.details,

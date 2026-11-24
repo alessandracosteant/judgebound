@@ -41,6 +41,7 @@ import pandas as pd
 from numpy.typing import ArrayLike, NDArray
 from scipy import stats
 
+from judgebound.estimators._core import tails
 from judgebound.estimators.bounds import hypergeom_upper
 
 __all__ = [
@@ -177,6 +178,7 @@ def allocate(
     method: str,
     prior: Mapping[str, float] | None = None,
     confidence: float = 0.95,
+    sides: str = "upper",
 ) -> dict[str, int]:
     """Split ``budget`` labels across strata of sizes ``N_h``."""
     if method not in ALLOCATIONS:
@@ -206,7 +208,7 @@ def allocate(
     # min-upper: minimize sum_h E[U_h(n_h)] exactly (separable -> knapsack DP).
     # alpha is split over all non-empty strata (a fixed, slightly conservative proxy for
     # the estimator's split over sampled-but-not-censused strata).
-    alpha = (1 - confidence) / 2 / max(len(nonempty), 1)
+    alpha = tails(confidence, sides)[1] / max(len(nonempty), 1)
     names = list(sizes)
     costs = []
     for h in names:
