@@ -28,6 +28,7 @@ __all__ = [
     "cell_pass_count",
     "confirm_failures",
     "crossing_points",
+    "direct_threshold",
     "e2_cost",
     "failed_cells",
     "false_fail_rate",
@@ -178,32 +179,74 @@ def validity(
     return cast(pd.DataFrame, pd.DataFrame(rows))
 
 
+def direct_threshold(M: int, R: int = 1000) -> int:
+    """c(M): the largest c with P(Bin(R, 0.95) <= c) <= 0.05 / M (Appendix A, level 1)."""
+    alpha = CONFIRM_LEVEL / M
+    c = int(stats.binom.ppf(alpha, R, NOMINAL))
+    while c >= 0 and stats.binom.cdf(c, R, NOMINAL) > alpha:
+        c -= 1
+    while stats.binom.cdf(c + 1, R, NOMINAL) <= alpha:
+        c += 1
+    return c
+
+
 def failed_cells(summary: pd.DataFrame) -> pd.DataFrame:
-    """The (cell, design, method, estimand) that failed the first phase."""
+    """First-phase failures with their confirmation level (Appendix A).
+
+    ``level`` is "direct" when hits <= c(M, R) (confirmed without re-run, M = number of
+    judged pairs in ``summary``) and "rerun" otherwise.
+    """
     r = relevant(summary)
+    M = len(r)
     cols = ["family", "cell", "design", "method", "estimand", "guarantee", "n", "p", "hits", "R"]
-    return cast(pd.DataFrame, r.loc[~r["passes"], cols].reset_index(drop=True))
+    f = r.loc[~r["passes"], cols].reset_index(drop=True)
+    c = {int(R): direct_threshold(M, int(R)) for R in f["R"].unique()}
+    f["c_M"] = f["R"].map(lambda R: c[int(R)])
+    f["level"] = np.where(f["hits"] <= f["c_M"], "direct", "rerun")
+    f["M"] = M
+    return cast(pd.DataFrame, f)
 
 
-def confirm_failures(first: pd.DataFrame, rerun: pd.DataFrame) -> pd.DataFrame:
-    """Confirmatory phase on fresh, independent replicates of the failed cells.
+def confirm_failures(first: pd.DataFrame, rerun: pd.DataFrame | None) -> pd.DataFrame:
+    """Two-level confirmation (Appendix A).
 
-    For each first-phase failure, exact one-sided binomial test of H0: coverage >= 0.95 on
-    the re-run (p-value P(Bin(R, 0.95) <= hits)); confirmed if p <= 0.05 / k, with k the
-    number of re-run cells of that (family, design, method, estimand).
+    Level 1: failures with hits <= c(M) are confirmed directly (p-value from the first
+    phase). Level 2: the others are judged on fresh replicates of their cell, exact
+    one-sided binomial test of H0: coverage >= 0.95, confirmed if p <= 0.05 / k, with k the
+    number of level-2 pairs of that (family, design, method, estimand). Without ``rerun``
+    level-2 pairs stay unconfirmed (pending).
     """
     fails = failed_cells(first)
-    k = fails.groupby(["family", "design", "method", "estimand"])["cell"].transform("size")
-    fails = fails.assign(k=k)
+    group = ["family", "design", "method", "estimand"]
+    lvl2 = fails["level"] == "rerun"
+    fails["k"] = lvl2.groupby([fails[g] for g in group]).transform("sum").astype(int)
+    fails["p_value_first"] = [
+        float(stats.binom.cdf(h, r, NOMINAL))
+        for h, r in zip(fails["hits"], fails["R"], strict=True)
+    ]
     key = ["cell", "design", "method", "estimand"]
-    re = rerun[[*key, "hits", "R"]].rename(columns={"hits": "hits_rerun", "R": "R_rerun"})
-    out = fails.merge(re, on=key, how="left")
-    out["p_value"] = [
-        float(stats.binom.cdf(h, r, NOMINAL)) if pd.notna(h) else float("nan")
+    if rerun is not None:
+        re = rerun[[*key, "hits", "R"]].rename(columns={"hits": "hits_rerun", "R": "R_rerun"})
+        out = fails.merge(re, on=key, how="left")
+    else:
+        out = fails.assign(hits_rerun=np.nan, R_rerun=np.nan)
+    out["p_value_rerun"] = [
+        float(stats.binom.cdf(h, r, NOMINAL)) if pd.notna(h) and pd.notna(r) else float("nan")
         for h, r in zip(out["hits_rerun"], out["R_rerun"], strict=True)
     ]
     out["coverage_rerun"] = out["hits_rerun"] / out["R_rerun"]
-    out["confirmed"] = out["p_value"] <= CONFIRM_LEVEL / out["k"]
+    direct = out["level"] == "direct"
+    by_rerun = (out["level"] == "rerun") & (out["p_value_rerun"] <= CONFIRM_LEVEL / out["k"])
+    out["confirmed"] = direct | by_rerun
+    out["status"] = np.where(
+        direct,
+        "confirmed (level 1)",
+        np.where(
+            by_rerun,
+            "confirmed (level 2)",
+            np.where(out["p_value_rerun"].isna(), "pending re-run", "not confirmed"),
+        ),
+    )
     return cast(pd.DataFrame, out)
 
 

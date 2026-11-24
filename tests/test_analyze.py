@@ -230,6 +230,8 @@ def test_analyze_script_end_to_end_on_invented_raw(tmp_path: Path) -> None:
         "failed_cells.csv",
         "rerun_cells.txt",
         "rerun_estimate.json",
+        "confirmation.csv",
+        "validity_final.csv",
         "h3.csv",
         "e2_cost.csv",
         "crossing.csv",
@@ -243,17 +245,43 @@ def test_analyze_script_end_to_end_on_invented_raw(tmp_path: Path) -> None:
     assert text.index("H3") < text.index("Validity") < text.index("Crossing")
 
 
-def _first_phase() -> pd.DataFrame:
+def _first_phase(fail_hits: int) -> pd.DataFrame:
     rows = _summary_rows("A", [(0.005, k) for k in range(5)])  # 5 primary fails: invalid
     for r in rows:
         r["family"], r["design"], r["guarantee"] = "base", "uniform", "asymptotic"
+        if not r["passes"]:
+            r["hits"], r["coverage"] = fail_hits, fail_hits / 1000
     return pd.DataFrame(rows)
 
 
-def test_confirmation_uses_exact_binomial_with_bonferroni_k() -> None:
-    first = _first_phase()
-    failed = first.loc[~first["passes"], "cell"].tolist()  # k = 5
-    # re-run: 2 cells clearly below 95%, 3 at nominal
+def test_direct_threshold_matches_appendix_a() -> None:
+    from judgebound.analysis import direct_threshold
+
+    assert direct_threshold(9910) == 916
+    assert direct_threshold(4000) == 918
+    from scipy import stats
+
+    for M in (180, 9910):
+        c = direct_threshold(M)
+        assert stats.binom.cdf(c, 1000, 0.95) <= 0.05 / M < stats.binom.cdf(c + 1, 1000, 0.95)
+
+
+def test_level_one_confirms_without_rerun() -> None:
+    from judgebound.analysis import direct_threshold, failed_cells
+
+    c = direct_threshold(180)  # the invented study has M = 180 pairs
+    first = _first_phase(fail_hits=c)
+    f = failed_cells(first)
+    assert (f["level"] == "direct").all() and (f["M"] == 180).all()
+    conf = confirm_failures(first, None)
+    assert conf["confirmed"].all() and (conf["status"] == "confirmed (level 1)").all()
+
+
+def test_level_two_uses_rerun_with_bonferroni_k() -> None:
+    first = _first_phase(fail_hits=930)  # above c(180), below 936: re-run
+    failed = first.loc[~first["passes"], "cell"].tolist()
+    pending = confirm_failures(first, None)
+    assert (pending["status"] == "pending re-run").all() and not pending["confirmed"].any()
     hits = {failed[0]: 3700, failed[1]: 3750, failed[2]: 3800, failed[3]: 3810, failed[4]: 3790}
     rerun = pd.DataFrame(
         [
@@ -274,11 +302,11 @@ def test_confirmation_uses_exact_binomial_with_bonferroni_k() -> None:
     assert not conf.loc[failed[2:], "confirmed"].any()
     from scipy import stats
 
-    assert conf.loc[failed[1], "p_value"] == pytest.approx(stats.binom.cdf(3750, 4000, 0.95))
+    assert conf.loc[failed[1], "p_value_rerun"] == pytest.approx(stats.binom.cdf(3750, 4000, 0.95))
 
 
 def test_final_verdict_counts_only_confirmed_failures() -> None:
-    first = _first_phase()
+    first = _first_phase(fail_hits=930)
     v1 = validity(first).iloc[0]
     assert not v1["valid"] and v1["verdict"].startswith("outside the regime")
     assert "n*p=" in v1["failed_cells"]
@@ -316,4 +344,5 @@ def test_analyze_with_confirmation_end_to_end(tmp_path: Path) -> None:
     assert r.returncode == 0, r.stderr
     assert (out / "confirmation.csv").exists() and (out / "validity_final.csv").exists()
     text = (out / "report.md").read_text()
-    assert "final verdict (confirmed failures only)" in text and "First phase" in text
+    assert "final verdict (level-1 and level-2 confirmed failures)" in text
+    assert "First phase" in text and "Appendix A: M = " in text

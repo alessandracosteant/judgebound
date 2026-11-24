@@ -251,22 +251,23 @@ def report(summary: pd.DataFrame, out: Path, confirm: pd.DataFrame | None = None
 
     fails = failed_cells(summary)
     fails.to_csv(out / "failed_cells.csv", index=False)
-    rerun = sorted(fails["cell"].unique())
+    lvl2 = fails[fails["level"] == "rerun"]
+    rerun = sorted(lvl2["cell"].unique())
     (out / "rerun_cells.txt").write_text("\n".join(rerun) + ("\n" if rerun else ""))
-    n_of = fails.drop_duplicates("cell").set_index("cell")["n"]
+    n_of = lvl2.drop_duplicates("cell").set_index("cell")["n"]
     rerun_cpu_h = sum(CONFIRM_R * SECONDS_PER_REP.get(int(n), 0.5) for n in n_of) / 3600
 
-    final = val
-    if confirm is not None:
-        conf = confirm_failures(summary, confirm)
-        conf.to_csv(out / "confirmation.csv", index=False)
-        confirmed = {
-            (str(r.cell), str(r.design), str(r.method), str(r.estimand))
-            for r in conf.itertuples()
-            if bool(r.confirmed)
-        }
-        final = validity(summary, confirmed)
-        final.to_csv(out / "validity_final.csv", index=False)
+    conf = confirm_failures(summary, confirm)
+    conf.to_csv(out / "confirmation.csv", index=False)
+    confirmed = {
+        (str(r.cell), str(r.design), str(r.method), str(r.estimand))
+        for r in conf.itertuples()
+        if bool(r.confirmed)
+    }
+    final = validity(summary, confirmed)
+    final.to_csv(out / "validity_final.csv", index=False)
+    M = int(fails["M"].iloc[0]) if len(fails) else len(relevant(summary))
+    c_M = int(fails["c_M"].iloc[0]) if len(fails) else None
 
     cols = [
         "family",
@@ -297,12 +298,28 @@ def report(summary: pd.DataFrame, out: Path, confirm: pd.DataFrame | None = None
         cost.to_markdown(index=False),
         "",
     ]
-    title = "final verdict (confirmed failures only)" if confirm is not None else "first phase"
+    title = (
+        "final verdict (level-1 and level-2 confirmed failures)"
+        if confirm is not None
+        else "verdict after level 1 only (level-2 re-run pending)"
+    )
     lines += [f"## 2. Validity on declared estimands: {title}", ""]
     lines += [final[cols].to_markdown(index=False), ""]
-    if confirm is not None:
-        lines += ["## 3. First phase (all failures, before confirmation)", ""]
-        lines += [val[cols].to_markdown(index=False), ""]
+    lines += [
+        f"Appendix A: M = {M} judged pairs, c(M) = {c_M}; "
+        f"{int((fails['level'] == 'direct').sum())} failures confirmed at level 1, "
+        f"{len(lvl2)} level-2 pairs in {len(rerun)} cells.",
+        "",
+    ]
+    status = conf.groupby(["family", "design", "method", "estimand", "status"]).size()
+    lines += [
+        "Confirmation status by method:",
+        "",
+        status.rename("pairs").reset_index().to_markdown(index=False),
+        "",
+    ]
+    lines += ["## 3. First phase (all failures, before confirmation)", ""]
+    lines += [val[cols].to_markdown(index=False), ""]
     lines += ["## Failed cells, first phase (with n*p, expected labeled positives)", ""]
     lines += [
         val[val["fails"] > 0][
@@ -323,7 +340,17 @@ def report(summary: pd.DataFrame, out: Path, confirm: pd.DataFrame | None = None
     ]
     (out / "report.md").write_text("\n".join(lines))
     (out / "rerun_estimate.json").write_text(
-        json.dumps({"cells": len(rerun), "reps": CONFIRM_R, "cpu_hours": rerun_cpu_h})
+        json.dumps(
+            {
+                "M": M,
+                "c_M": c_M,
+                "level1_confirmed": int((fails["level"] == "direct").sum()),
+                "level2_pairs": len(lvl2),
+                "cells": len(rerun),
+                "reps": CONFIRM_R,
+                "cpu_hours": rerun_cpu_h,
+            }
+        )
     )
 
 
