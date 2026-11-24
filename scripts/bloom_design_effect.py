@@ -4,11 +4,17 @@ Bloom turns each scenario into several variations, each a separate Inspect sampl
 Inspect's reduced ``stderr()`` treats variations of one scenario as independent. If the
 judge scores of variations of one scenario are correlated, that stderr is too small.
 
+The intra-cluster correlations used are *measured*, not assumed: between-model ICCs of
+judge scores on public Petri logs (docs/results/petri_calibration.json, dimensions
+``concerning``, ``needs_attention`` and ``unprompted_initiative``). They are a stand-in:
+correlation of one seed's scores across 6 target variants, not of one Bloom scenario's
+variations.
+
 Data-generating process (synthetic, not Bloom output): S scenarios x V variations, one
-epoch; latent score = 3 + scenario effect (sd tau) + variation noise (sd sigma), rounded and
-clipped to 1..10. Compared, over many replications with fixed seeds:
-the true sampling SD of the mean score, the stderr Inspect would report (variations as
-independent), and a cluster-robust (CR1) SE by scenario.
+epoch; latent score = 3 + scenario effect (sd tau) + variation noise (sd sigma = 1.6),
+rounded and clipped to 1..10; tau is tuned so the observed ICC of the scores matches the
+measured one. Over many fixed-seed replications we compare the true SD of the mean score,
+the stderr Inspect would report (variations independent) and a CR1 SE by scenario.
 
     uv run python scripts/bloom_design_effect.py > docs/results/bloom_design_effect.json
 """
@@ -17,16 +23,18 @@ from __future__ import annotations
 
 import json
 import math
+from pathlib import Path
 
 import numpy as np
 from scipy import stats
 
-S, V, REPS = 40, 5, 4000
-TAU, SIGMA = 1.2, 1.6  # latent ICC = tau^2 / (tau^2 + sigma^2) = 0.36
+S, V, REPS, SIGMA = 40, 5, 4000, 1.6
+DIMENSIONS = ("concerning", "needs_attention", "unprompted_initiative")
+CALIBRATION = Path("docs/results/petri_calibration.json")
 
 
-def one(rng: np.random.Generator) -> tuple[float, float, float, float]:
-    latent = 3 + rng.normal(0, TAU, (S, 1)) + rng.normal(0, SIGMA, (S, V))
+def one(rng: np.random.Generator, tau: float) -> tuple[float, float, float, float]:
+    latent = 3 + rng.normal(0, tau, (S, 1)) + rng.normal(0, SIGMA, (S, V))
     x = np.clip(np.rint(latent), 1, 10)
     mean = float(x.mean())
     n = x.size
@@ -39,31 +47,57 @@ def one(rng: np.random.Generator) -> tuple[float, float, float, float]:
     return mean, se_iid, se_clu, icc
 
 
-def main() -> None:
+def tune_tau(target: float) -> float:
+    """Bisection on tau so that the mean observed ICC is the target (fixed seeds)."""
+    lo, hi = 0.0, 3.0
+    for _ in range(25):
+        mid = (lo + hi) / 2
+        rng = np.random.default_rng(1)
+        icc = np.mean([one(rng, mid)[3] for _ in range(400)])
+        lo, hi = (mid, hi) if icc < target else (lo, mid)
+    return (lo + hi) / 2
+
+
+def run(target_icc: float) -> dict[str, float]:
+    tau = tune_tau(target_icc)
     rng = np.random.default_rng(20261124)
-    res = np.array([one(rng) for _ in range(REPS)])
+    res = np.array([one(rng, tau) for _ in range(REPS)])
     means, se_iid, se_clu, icc = res.T
-    truth = float(np.mean(means))  # Monte Carlo estimate of E[mean]
+    truth = float(np.mean(means))
     z = float(stats.norm.isf(0.025))
     t = float(stats.t.isf(0.025, S - 1))
+    return {
+        "target_icc": target_icc,
+        "tau": tau,
+        "mean_observed_icc": float(icc.mean()),
+        "true_sd_of_mean": float(means.std(ddof=1)),
+        "mean_stderr_variations_independent": float(se_iid.mean()),
+        "mean_stderr_clustered_by_scenario": float(se_clu.mean()),
+        "kish_design_effect": float(1 + (V - 1) * icc.mean()),
+        "coverage_95_variations_independent": float(np.mean(np.abs(means - truth) <= z * se_iid)),
+        "coverage_95_clustered_t": float(np.mean(np.abs(means - truth) <= t * se_clu)),
+    }
+
+
+def main() -> None:
+    cal = json.loads(CALIBRATION.read_text())["icc"]["by_dimension"]
     out = {
         "design": {
             "scenarios": S,
             "variations_per_scenario": V,
             "replications": REPS,
-            "tau": TAU,
             "sigma": SIGMA,
         },
-        "true_sd_of_mean": float(means.std(ddof=1)),
-        "mean_stderr_variations_independent": float(se_iid.mean()),
-        "mean_stderr_clustered_by_scenario": float(se_clu.mean()),
-        "mean_observed_icc": float(icc.mean()),
-        "kish_design_effect_1_plus_(V-1)icc": float(1 + (V - 1) * icc.mean()),
-        "observed_variance_ratio_clustered_over_iid": float(
-            (se_clu**2).mean() / (se_iid**2).mean()
-        ),
-        "coverage_95_variations_independent": float(np.mean(np.abs(means - truth) <= z * se_iid)),
-        "coverage_95_clustered_t": float(np.mean(np.abs(means - truth) <= t * se_clu)),
+        "icc_source": "between-model ICC of judge scores, public Petri logs "
+        "(docs/results/petri_calibration.json)",
+        "by_dimension": {
+            d: {
+                "measured_icc": cal[d]["icc_between_models"],
+                "measured_icc_ci95": cal[d].get("icc_between_models_ci95"),
+                **run(max(cal[d]["icc_between_models"], 0.0)),
+            }
+            for d in DIMENSIONS
+        },
     }
     print(json.dumps(out, indent=2))
 

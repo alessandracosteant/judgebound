@@ -64,6 +64,13 @@ uv run pytest            # add -m "not slow" to skip Monte Carlo tests
 uv run ruff check . && uv run mypy
 ```
 
+## Data and attribution
+
+Calibration and the real-data checks use public Petri logs published on Hugging Face by
+`dougalldeepmind` under the MIT license (`2026-10-0x-petri-qwen36-0-*`, six datasets).
+They are not redistributed here: `make download-logs` fetches them into `data/`
+(gitignored) after checking each dataset's license.
+
 ## License
 
 MIT

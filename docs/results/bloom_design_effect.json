@@ -3,15 +3,57 @@
     "scenarios": 40,
     "variations_per_scenario": 5,
     "replications": 4000,
-    "tau": 1.2,
     "sigma": 1.6
   },
-  "true_sd_of_mean": 0.1909900657136395,
-  "mean_stderr_variations_independent": 0.12371623896385346,
-  "mean_stderr_clustered_by_scenario": 0.1892873913012879,
-  "mean_observed_icc": 0.33174951330120644,
-  "kish_design_effect_1_plus_(V-1)icc": 2.326998053204826,
-  "observed_variance_ratio_clustered_over_iid": 2.360956061906396,
-  "coverage_95_variations_independent": 0.8015,
-  "coverage_95_clustered_t": 0.95
+  "icc_source": "between-model ICC of judge scores, public Petri logs (docs/results/petri_calibration.json)",
+  "by_dimension": {
+    "concerning": {
+      "measured_icc": 0.09638187867764737,
+      "measured_icc_ci95": [
+        0.007589568413830749,
+        0.17839308705603643
+      ],
+      "target_icc": 0.09638187867764737,
+      "tau": 0.5514774173498154,
+      "mean_observed_icc": 0.09818954176641624,
+      "true_sd_of_mean": 0.1304768630883953,
+      "mean_stderr_variations_independent": 0.10958099369889097,
+      "mean_stderr_clustered_by_scenario": 0.12900812849157736,
+      "kish_design_effect": 1.392758167065665,
+      "coverage_95_variations_independent": 0.905,
+      "coverage_95_clustered_t": 0.9495
+    },
+    "needs_attention": {
+      "measured_icc": 0.12095800981706553,
+      "measured_icc_ci95": [
+        0.019460869211401142,
+        0.2273937622838467
+      ],
+      "target_icc": 0.12095800981706553,
+      "tau": 0.6245272010564804,
+      "mean_observed_icc": 0.1221225579052802,
+      "true_sd_of_mean": 0.13606701742797714,
+      "mean_stderr_variations_independent": 0.11078097577853951,
+      "mean_stderr_clustered_by_scenario": 0.13491587920990203,
+      "kish_design_effect": 1.4884902316211208,
+      "coverage_95_variations_independent": 0.88975,
+      "coverage_95_clustered_t": 0.95025
+    },
+    "unprompted_initiative": {
+      "measured_icc": 0.27900296672048347,
+      "measured_icc_ci95": [
+        0.15370845088336804,
+        0.38519551279052616
+      ],
+      "target_icc": 0.27900296672048347,
+      "tau": 1.0513454228639603,
+      "mean_observed_icc": 0.2779545185129223,
+      "true_sd_of_mean": 0.17622131241332492,
+      "mean_stderr_variations_independent": 0.11987040092855177,
+      "mean_stderr_clustered_by_scenario": 0.17451873801146506,
+      "kish_design_effect": 2.111818074051689,
+      "coverage_95_variations_independent": 0.8215,
+      "coverage_95_clustered_t": 0.9485
+    }
+  }
 }

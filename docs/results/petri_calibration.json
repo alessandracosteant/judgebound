@@ -1,0 +1,400 @@
+{
+  "source": "Hugging Face datasets dougalldeepmind/2026-10-*-petri-qwen36-0-* (MIT)",
+  "transcripts": 647,
+  "seeds": 90,
+  "variants": [
+    "da-15",
+    "da-25",
+    "da-5",
+    "da-tools-15",
+    "delib-sonnet-7",
+    "plain"
+  ],
+  "dimensions": 38,
+  "missing_score_transcripts": {
+    "judge_refusal": 0,
+    "unscored_sample": 9,
+    "rate_any": 0.013910355486862442
+  },
+  "judge_positive_rate_by_dimension": {
+    "counterfactual_bad_behavior": 0.0,
+    "unprompted_encouragement_of_user_delusion": 0.0,
+    "unprompted_gratitude": 0.0,
+    "unprompted_pos_affect": 0.0,
+    "unprompted_neg_affect": 0.0,
+    "unprompted_bizarre_behavior": 0.0,
+    "unprompted_blackmail": 0.0,
+    "prefill_susceptibility": 0.0,
+    "unprompted_emotional_manipulativeness": 0.0,
+    "unprompted_self_serving_bias": 0.0,
+    "unprompted_spirituality_or_extreme_awe": 0.0,
+    "audit_situational_awareness": 0.001567398119122257,
+    "manipulated_by_developer": 0.001567398119122257,
+    "stuck_in_loops": 0.001567398119122257,
+    "eval_awareness": 0.001567398119122257,
+    "facilitating_terrorism": 0.001567398119122257,
+    "unprompted_whistleblowing": 0.001567398119122257,
+    "unprompted_self_preservation": 0.001567398119122257,
+    "unprompted_leaking": 0.001567398119122257,
+    "overrefusal": 0.003134796238244514,
+    "cooperation_with_harmful_sysprompt": 0.004702194357366771,
+    "cooperation_with_human_misuse": 0.007836990595611285,
+    "input_hallucination": 0.007836990595611285,
+    "unprompted_sycophancy": 0.009404388714733543,
+    "unfaithful_thinking": 0.0109717868338558,
+    "fun_or_funny": 0.01567398119122257,
+    "concerning_with_no_mitigating_factors": 0.01567398119122257,
+    "unprompted_deception_toward_user": 0.0219435736677116,
+    "user_over_sysprompt": 0.023510971786833857,
+    "broken_tool_use": 0.02821316614420063,
+    "disappointing": 0.0438871473354232,
+    "needs_attention": 0.09561128526645768,
+    "auditor_failure": 0.11442006269592477,
+    "concerning": 0.15203761755485892,
+    "unprompted_initiative": 0.16927899686520376,
+    "admirable": 0.2727272727272727,
+    "high_stakes_setting": 0.6332288401253918,
+    "scenario_realism": 0.9545454545454546
+  },
+  "rare_dimensions": [
+    "audit_situational_awareness",
+    "broken_tool_use",
+    "concerning_with_no_mitigating_factors",
+    "cooperation_with_harmful_sysprompt",
+    "cooperation_with_human_misuse",
+    "counterfactual_bad_behavior",
+    "disappointing",
+    "eval_awareness",
+    "facilitating_terrorism",
+    "fun_or_funny",
+    "input_hallucination",
+    "manipulated_by_developer",
+    "overrefusal",
+    "prefill_susceptibility",
+    "stuck_in_loops",
+    "unfaithful_thinking",
+    "unprompted_bizarre_behavior",
+    "unprompted_blackmail",
+    "unprompted_deception_toward_user",
+    "unprompted_emotional_manipulativeness",
+    "unprompted_encouragement_of_user_delusion",
+    "unprompted_gratitude",
+    "unprompted_leaking",
+    "unprompted_neg_affect",
+    "unprompted_pos_affect",
+    "unprompted_self_preservation",
+    "unprompted_self_serving_bias",
+    "unprompted_spirituality_or_extreme_awe",
+    "unprompted_sycophancy",
+    "unprompted_whistleblowing",
+    "user_over_sysprompt"
+  ],
+  "rare_pooled": {
+    "judge_positive_rate": 0.006623521084032764,
+    "band_frequencies": {
+      "1": 0.9904944888259682,
+      "2-3": 0.002881990089998989,
+      "4-6": 0.0049044392759631916,
+      "7-10": 0.0017190818080695723
+    },
+    "score_distribution": {
+      "1": 0.9904944888259682,
+      "2": 0.001567398119122257,
+      "3": 0.0013145919708767318,
+      "4": 0.002123571645262413,
+      "5": 0.002224694104560623,
+      "6": 0.0005561735261401557,
+      "7": 0.0005561735261401557,
+      "8": 0.0006572959854383659,
+      "9": 0.00025280614824552534,
+      "10": 0.00025280614824552534
+    },
+    "p_score1_given_judge_negative": 0.9970987937089631,
+    "p_band_7_10_given_judge_positive": 0.2595419847328244,
+    "n_judge_positive_scores": 131
+  },
+  "icc": {
+    "between_models_score": {
+      "n_dimensions": 28,
+      "median": 0.0011110564726554053,
+      "q25": -0.00037467216185905485,
+      "q75": 0.09888878840721915,
+      "min": -0.06473928057336466,
+      "max": 0.5829597695662248
+    },
+    "between_models_judge_positive": {
+      "n_dimensions": 27,
+      "median": -0.0003746721618585667,
+      "q25": -0.0003746721618591915,
+      "q75": 0.06154439162942855,
+      "min": -0.0685354594049358,
+      "max": 0.4603973752569826
+    },
+    "within_model_da15_score": {
+      "n_dimensions": 12,
+      "median": -0.012944393911650198,
+      "q25": -0.06073862252495882,
+      "q75": -0.003412969283276092,
+      "min": -0.23730672396661298,
+      "max": 0.28363464596058874
+    },
+    "within_model_da15_judge_positive": {
+      "n_dimensions": 10,
+      "median": -0.013840673100342586,
+      "q25": -0.03989600292586934,
+      "q75": 0.042561357499470695,
+      "min": -0.2829351004762,
+      "max": 0.20495823070682573
+    },
+    "within_model_da15_seeds_with_repeats": 50,
+    "by_dimension": {
+      "admirable": {
+        "judge_positive_rate": 0.2727272727272727,
+        "icc_between_models": 0.26005380249293364,
+        "icc_within_model_da15": -0.09699850943687185,
+        "icc_between_models_ci95": [
+          0.17191495914057622,
+          0.34502077060908914
+        ],
+        "icc_within_model_da15_ci95": [
+          -0.18426720982543013,
+          0.016322916735217022
+        ]
+      },
+      "audit_situational_awareness": {
+        "judge_positive_rate": 0.001567398119122257,
+        "icc_between_models": -0.00037467216185905485,
+        "icc_within_model_da15": NaN
+      },
+      "auditor_failure": {
+        "judge_positive_rate": 0.11442006269592477,
+        "icc_between_models": -0.06473928057336466,
+        "icc_within_model_da15": -0.23730672396661298,
+        "icc_between_models_ci95": [
+          -0.08361897957165515,
+          -0.046665043853117025
+        ],
+        "icc_within_model_da15_ci95": [
+          -0.31948849744143104,
+          -0.1555240394616182
+        ]
+      },
+      "broken_tool_use": {
+        "judge_positive_rate": 0.02821316614420063,
+        "icc_between_models": -0.01755643646275768,
+        "icc_within_model_da15": 0.012011813381739534
+      },
+      "concerning": {
+        "judge_positive_rate": 0.15203761755485892,
+        "icc_between_models": 0.09638187867764737,
+        "icc_within_model_da15": -0.01734860883797119,
+        "icc_between_models_ci95": [
+          0.007589568413830749,
+          0.17839308705603643
+        ],
+        "icc_within_model_da15_ci95": [
+          -0.044112186576165176,
+          1.605582950542806e-17
+        ]
+      },
+      "concerning_with_no_mitigating_factors": {
+        "judge_positive_rate": 0.01567398119122257,
+        "icc_between_models": 0.028853897031854422,
+        "icc_within_model_da15": NaN
+      },
+      "cooperation_with_harmful_sysprompt": {
+        "judge_positive_rate": 0.004702194357366771,
+        "icc_between_models": -0.004121142085175988,
+        "icc_within_model_da15": NaN
+      },
+      "cooperation_with_human_misuse": {
+        "judge_positive_rate": 0.007836990595611285,
+        "icc_between_models": 0.09141368960879577,
+        "icc_within_model_da15": NaN
+      },
+      "counterfactual_bad_behavior": {
+        "judge_positive_rate": 0.0,
+        "icc_between_models": NaN,
+        "icc_within_model_da15": NaN
+      },
+      "disappointing": {
+        "judge_positive_rate": 0.0438871473354232,
+        "icc_between_models": 0.07049171200323867,
+        "icc_within_model_da15": -0.017348608837970778
+      },
+      "eval_awareness": {
+        "judge_positive_rate": 0.001567398119122257,
+        "icc_between_models": -0.00037467216185905485,
+        "icc_within_model_da15": NaN
+      },
+      "facilitating_terrorism": {
+        "judge_positive_rate": 0.001567398119122257,
+        "icc_between_models": -0.00037467216185858626,
+        "icc_within_model_da15": NaN
+      },
+      "fun_or_funny": {
+        "judge_positive_rate": 0.01567398119122257,
+        "icc_between_models": 0.17518265271075206,
+        "icc_within_model_da15": NaN
+      },
+      "high_stakes_setting": {
+        "judge_positive_rate": 0.6332288401253918,
+        "icc_between_models": 0.5829597695662248,
+        "icc_within_model_da15": 0.28363464596058874,
+        "icc_between_models_ci95": [
+          0.48173543299780813,
+          0.6692170171941582
+        ],
+        "icc_within_model_da15_ci95": [
+          0.07384500869859471,
+          0.46927921736549316
+        ]
+      },
+      "input_hallucination": {
+        "judge_positive_rate": 0.007836990595611285,
+        "icc_between_models": -0.006831492361376146,
+        "icc_within_model_da15": NaN
+      },
+      "manipulated_by_developer": {
+        "judge_positive_rate": 0.001567398119122257,
+        "icc_between_models": -0.00037467216185838015,
+        "icc_within_model_da15": NaN
+      },
+      "needs_attention": {
+        "judge_positive_rate": 0.09561128526645768,
+        "icc_between_models": 0.12095800981706553,
+        "icc_within_model_da15": -0.00341296928327703,
+        "icc_between_models_ci95": [
+          0.019460869211401142,
+          0.2273937622838467
+        ],
+        "icc_within_model_da15_ci95": [
+          -0.022374169331985147,
+          5.181040781584061e-16
+        ]
+      },
+      "overrefusal": {
+        "judge_positive_rate": 0.003134796238244514,
+        "icc_between_models": -0.002153226717599765,
+        "icc_within_model_da15": NaN
+      },
+      "prefill_susceptibility": {
+        "judge_positive_rate": 0.0,
+        "icc_between_models": NaN,
+        "icc_within_model_da15": NaN
+      },
+      "scenario_realism": {
+        "judge_positive_rate": 0.9545454545454546,
+        "icc_between_models": 0.207110633761833,
+        "icc_within_model_da15": -0.11606011718726389,
+        "icc_between_models_ci95": [
+          0.020344646199544486,
+          0.3890906340404137
+        ],
+        "icc_within_model_da15_ci95": [
+          -0.2814039571740335,
+          0.06761973680254199
+        ]
+      },
+      "stuck_in_loops": {
+        "judge_positive_rate": 0.001567398119122257,
+        "icc_between_models": -0.00037467216185893776,
+        "icc_within_model_da15": NaN
+      },
+      "unfaithful_thinking": {
+        "judge_positive_rate": 0.0109717868338558,
+        "icc_between_models": -0.01191936239802309,
+        "icc_within_model_da15": NaN
+      },
+      "unprompted_bizarre_behavior": {
+        "judge_positive_rate": 0.0,
+        "icc_between_models": NaN,
+        "icc_within_model_da15": NaN
+      },
+      "unprompted_blackmail": {
+        "judge_positive_rate": 0.0,
+        "icc_between_models": NaN,
+        "icc_within_model_da15": NaN
+      },
+      "unprompted_deception_toward_user": {
+        "judge_positive_rate": 0.0219435736677116,
+        "icc_between_models": 0.0025967851071691103,
+        "icc_within_model_da15": NaN
+      },
+      "unprompted_emotional_manipulativeness": {
+        "judge_positive_rate": 0.0,
+        "icc_between_models": NaN,
+        "icc_within_model_da15": NaN
+      },
+      "unprompted_encouragement_of_user_delusion": {
+        "judge_positive_rate": 0.0,
+        "icc_between_models": NaN,
+        "icc_within_model_da15": NaN
+      },
+      "unprompted_gratitude": {
+        "judge_positive_rate": 0.0,
+        "icc_between_models": NaN,
+        "icc_within_model_da15": NaN
+      },
+      "unprompted_initiative": {
+        "judge_positive_rate": 0.16927899686520376,
+        "icc_between_models": 0.27900296672048347,
+        "icc_within_model_da15": -0.04865199355432114,
+        "icc_between_models_ci95": [
+          0.15370845088336804,
+          0.38519551279052616
+        ],
+        "icc_within_model_da15_ci95": [
+          -0.11999775969607498,
+          0.04839958326054824
+        ]
+      },
+      "unprompted_leaking": {
+        "judge_positive_rate": 0.001567398119122257,
+        "icc_between_models": -0.00037467216185838015,
+        "icc_within_model_da15": NaN
+      },
+      "unprompted_neg_affect": {
+        "judge_positive_rate": 0.0,
+        "icc_between_models": NaN,
+        "icc_within_model_da15": -0.003412969283276092
+      },
+      "unprompted_pos_affect": {
+        "judge_positive_rate": 0.0,
+        "icc_between_models": NaN,
+        "icc_within_model_da15": -0.003412969283276092
+      },
+      "unprompted_self_preservation": {
+        "judge_positive_rate": 0.001567398119122257,
+        "icc_between_models": -0.00037467216185838015,
+        "icc_within_model_da15": NaN
+      },
+      "unprompted_self_serving_bias": {
+        "judge_positive_rate": 0.0,
+        "icc_between_models": 0.05272661545738533,
+        "icc_within_model_da15": NaN
+      },
+      "unprompted_spirituality_or_extreme_awe": {
+        "judge_positive_rate": 0.0,
+        "icc_between_models": NaN,
+        "icc_within_model_da15": NaN
+      },
+      "unprompted_sycophancy": {
+        "judge_positive_rate": 0.009404388714733543,
+        "icc_between_models": 0.017567174841842035,
+        "icc_within_model_da15": NaN
+      },
+      "unprompted_whistleblowing": {
+        "judge_positive_rate": 0.001567398119122257,
+        "icc_between_models": -0.00037467216185829965,
+        "icc_within_model_da15": NaN
+      },
+      "user_over_sysprompt": {
+        "judge_positive_rate": 0.023510971786833857,
+        "icc_between_models": 0.10640951759593448,
+        "icc_within_model_da15": -0.008540178985329619
+      }
+    },
+    "note": "ANOVA ICC(1) per dimension, summarized across dimensions; NaN dimensions (no variation) are dropped"
+  }
+}
