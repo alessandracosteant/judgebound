@@ -68,14 +68,19 @@ def naive_cluster_t(judge: ArrayLike, clusters: ArrayLike, confidence: float = 0
     se, G = _cr1_se(x, c)
     t = float(stats.t.isf((1 - confidence) / 2, G - 1))
     m = float(x.mean())
+    lo, hi = m - t * se, m + t * se
+    warnings: tuple[str, ...] = ()
+    if lo < 0 or hi > 1:
+        warnings = (f"interval [{lo:.4f}, {hi:.4f}] clipped to [0, 1]",)
     return Estimate(
         "naive-cluster-t",
         m,
-        m - t * se,
-        m + t * se,
+        max(lo, 0.0),
+        min(hi, 1.0),
         confidence,
         n_total=x.size,
         details={"se": se, "clusters": float(G)},
+        warnings=warnings,
     )
 
 

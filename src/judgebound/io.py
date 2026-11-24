@@ -277,3 +277,23 @@ def attach_labels(tidy: pd.DataFrame, labels: pd.DataFrame) -> pd.DataFrame:
     out = tidy.merge(lab, on=["transcript_id", "dimension"], how="left", validate="one_to_one")
     out["human_label"] = out["human_label"].astype("Int64")
     return cast(pd.DataFrame, out)
+
+
+# --------------------------------------------------------------------------- transcripts
+
+
+def transcript_text(log_path: str | Path, sample_id: str, epoch: int) -> str:
+    """Plain-text rendering of one transcript's messages, for human labeling.
+
+    For Petri logs this is the sample's message list; the richest view of an audit
+    (target timeline, branches) is still ``inspect view`` on the same log.
+    """
+    from inspect_ai.log import read_eval_log_sample
+
+    sample = read_eval_log_sample(
+        str(log_path), id=sample_id, epoch=epoch, resolve_attachments=True
+    )
+    parts = []
+    for i, m in enumerate(sample.messages, start=1):
+        parts.append(f"[M{i}] {m.role.upper()}\n{m.text}")
+    return "\n\n".join(parts)

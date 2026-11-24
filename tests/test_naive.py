@@ -56,3 +56,9 @@ def test_clustering_widens_the_interval_when_icc_is_positive() -> None:
 def test_missing_judge_values_are_rejected_not_zeroed() -> None:
     with pytest.raises(ValueError, match="missing"):
         naive_wilson(np.array([1.0, np.nan, 0.0]))
+
+
+def test_cluster_t_is_clipped_to_unit_interval_with_warning() -> None:
+    est = naive_cluster_t(np.array([0.0, 0.0, 1.0, 0.0, 0.0, 0.0]), np.array([1, 1, 2, 2, 3, 3]))
+    assert est.lower == 0.0
+    assert est.warnings and "clipped" in est.warnings[0]
