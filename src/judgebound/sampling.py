@@ -162,8 +162,9 @@ def expected_upper_count(N: int, K: float, n: int, alpha: float) -> float:
     def at(k: int) -> float:
         xs = np.arange(max(0, n - (N - k)), min(k, n) + 1)
         pmf = stats.hypergeom.pmf(xs, N, k, n)
-        ups = np.array([hypergeom_upper(int(x), n, N, alpha) for x in xs], dtype=float)
-        return float((pmf * ups).sum())
+        keep = pmf > 1e-12  # the rest contributes at most N * 1e-12 per term
+        ups = np.array([hypergeom_upper(int(x), n, N, alpha) for x in xs[keep]], dtype=float)
+        return float((pmf[keep] * ups).sum())
 
     k0 = math.floor(K)
     frac = K - k0

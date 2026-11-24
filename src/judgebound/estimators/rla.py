@@ -154,8 +154,10 @@ class StratumTSM:
         d = cond_mu - eta_t
         with np.errstate(divide="ignore", invalid="ignore"):
             lam = d / (self.v_hat + d * d)
-            lam = np.maximum(-self.c / (1 - eta_t), lam)
-            lam = np.minimum(self.c / eta_t, lam)
+            # eta_t >= 1: the null is certainly true; the lower truncation would force a
+            # positive bet there (confseq treats such points as impossible point nulls)
+            lam = np.where(eta_t < 1, np.maximum(-self.c / (1 - eta_t), lam), lam)
+            lam = np.where(eta_t > 0, np.minimum(self.c / eta_t, lam), lam)
         return np.asarray(np.maximum(lam, 0.0), dtype=float)
 
     def update(self, y: float) -> None:
@@ -194,27 +196,42 @@ class StratumTSM:
 
     def terms_at(self, k: int) -> FArr:
         """The TSM factors Z_i of the null "K_h >= k" for the draws so far (for selection)."""
+        path = _ScalarPath(self.N, k, self.c)
+        for x in self.xs:
+            path.update(x)
+        return np.array(path.z, dtype=float)
+
+
+@dataclass
+class _ScalarPath:
+    """One null "K_h >= k" of a StratumTSM, tracked incrementally (same bets)."""
+
+    N: int
+    k: int
+    c: float
+    s: float = 0.0
+    t: int = 0
+    mu: float = 0.5
+    sq: float = 0.25
+    v: float = 0.25
+    z: list[float] = field(default_factory=list)
+
+    def update(self, x: float) -> None:
         N, c = self.N, self.c
-        eta = (N - k) / N
-        s = 0.0
-        mu, sq = 0.5, 0.25
-        v = 0.25
-        z = np.empty(len(self.xs))
-        for i, x in enumerate(self.xs):
-            eta_t = (N * eta - s) / (N - i)
-            d = (N * mu - s) / (N - i) - eta_t
-            lam = d / (v + d * d)
-            if eta_t < 1:
-                lam = max(-c / (1 - eta_t), lam)
-            if eta_t > 0:
-                lam = min(c / eta_t, lam)
-            lam = max(lam, 0.0)
-            z[i] = 1.0 + lam * (x - eta_t)
-            s += x
-            mu = (0.5 + s) / (i + 2)
-            sq += (x - mu) ** 2
-            v = sq / (i + 2)
-        return z
+        eta_t = ((N - self.k) - self.s) / (N - self.t)
+        d = (N * self.mu - self.s) / (N - self.t) - eta_t
+        lam = d / (self.v + d * d)
+        if eta_t < 1:
+            lam = max(-c / (1 - eta_t), lam)
+        if eta_t > 0:
+            lam = min(c / eta_t, lam)
+        lam = max(lam, 0.0)
+        self.z.append(1.0 + lam * (x - eta_t))
+        self.s += x
+        self.t += 1
+        self.mu = (0.5 + self.s) / (self.t + 1)
+        self.sq += (x - self.mu) ** 2
+        self.v = self.sq / (self.t + 1)
 
 
 def _predmix_bets(x: FArr, alpha: float, fixed_n: int) -> FArr:
@@ -369,7 +386,7 @@ def uits_greedy_draw(
     confidence: float = 0.95,
     warmup: int = 2,
     refresh: int = 1,
-) -> list[tuple[str, float]]:
+) -> list[tuple[str, float, int]]:
     """Adaptive stratified draw with the greedy UCB selection of Spertus, Sridhar & Stark.
 
     Each stratum is a random permutation of its values (sampling without replacement).
@@ -380,18 +397,19 @@ def uits_greedy_draw(
     "greedy" rule). The selection depends only on past draws, so the product of the
     stratum TSMs stays a test supermartingale for every intersection null.
 
-    Returns the draws as (stratum, y) in order.
+    Returns the draws in order as (stratum, y, index of the item within its stratum).
     """
     alpha = tails(confidence, "upper")[1]
     names = [h for h in population if population[h].size > 0]
-    perm = {h: rng.permutation(population[h]) for h in names}
+    perm = {h: rng.permutation(population[h].size) for h in names}
     tsm = {h: StratumTSM(int(population[h].size)) for h in names}
-    drawn: list[tuple[str, float]] = []
+    drawn: list[tuple[str, float, int]] = []
 
     def take(h: str) -> None:
-        v = float(perm[h][tsm[h].t])
+        i = int(perm[h][tsm[h].t])
+        v = float(population[h][i])
         tsm[h].update(v)
-        drawn.append((h, v))
+        drawn.append((h, v, i))
 
     def available(h: str) -> bool:
         return tsm[h].t < tsm[h].N
@@ -401,17 +419,24 @@ def uits_greedy_draw(
             if len(drawn) < budget and available(h):
                 take(h)
     target: dict[str, int] = {}
+    paths: dict[str, _ScalarPath] = {}
     step = 0
     while len(drawn) < budget:
         if step % refresh == 0 or not target:
             ev = [tsm[h].evidence() for h in names]
             _, alloc = _upper_from_evidence(ev, math.log(1 / alpha))
-            target = dict(zip(names, alloc, strict=True))
+            new_target = dict(zip(names, alloc, strict=True))
+            for h in names:
+                if h not in paths or new_target[h] != target.get(h):
+                    paths[h] = _ScalarPath(tsm[h].N, new_target[h], tsm[h].c)
+                    for x in tsm[h].xs:
+                        paths[h].update(x)
+            target = new_target
         best, best_ucb = None, -math.inf
         for h in names:
             if not available(h):
                 continue
-            z = tsm[h].terms_at(target[h])
+            z = np.asarray(paths[h].z)
             ucb = (
                 math.inf if z.size < 2 else float(z.mean() + 2 * z.std(ddof=1) / math.sqrt(z.size))
             )
@@ -420,5 +445,6 @@ def uits_greedy_draw(
         if best is None:
             break
         take(best)
+        paths[best].update(tsm[best].xs[-1])
         step += 1
     return drawn

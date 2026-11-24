@@ -16,7 +16,6 @@ from __future__ import annotations
 import math
 from functools import lru_cache
 
-import numpy as np
 from scipy import stats
 
 
@@ -58,32 +57,75 @@ def jeffreys(
     return lo, hi
 
 
-@lru_cache(maxsize=65536)
+def _logc(a: int, b: int) -> float:
+    return math.lgamma(a + 1) - math.lgamma(b + 1) - math.lgamma(a - b + 1)
+
+
+def _hyper_tail(x: int, N: int, K: int, n: int, lower: bool) -> float:
+    """P(X <= x) (lower) or P(X >= x) (upper tail) for X ~ Hypergeometric(N, K, n).
+
+    Exact sum of log-space pmf terms, summing whichever side has fewer terms.
+    """
+    lo, hi = max(0, n - (N - K)), min(K, n)
+    if lower:
+        if x >= hi:
+            return 1.0
+        if x < lo:
+            return 0.0
+        a, b, complement = (lo, x, False) if x - lo <= hi - x else (x + 1, hi, True)
+    else:
+        if x <= lo:
+            return 1.0
+        if x > hi:
+            return 0.0
+        a, b, complement = (x, hi, False) if hi - x <= x - lo else (lo, x - 1, True)
+    # first term in log space, then the exact ratio pmf(j+1)/pmf(j)
+    lt = _logc(K, a) + _logc(N - K, n - a) - _logc(N, n)
+    total = math.exp(lt)
+    for j in range(a, b):
+        lt += math.log((K - j) * (n - j) / ((j + 1) * (N - K - n + j + 1)))
+        total += math.exp(lt)
+    return max(0.0, 1.0 - total) if complement else min(total, 1.0)
+
+
+@lru_cache(maxsize=262144)
 def hypergeom_upper(x: int, n: int, N: int, alpha: float) -> int:
-    """Largest K (positives in a population of N) not rejected by P_K(X <= x) <= alpha."""
+    """Largest K (positives in a population of N) not rejected by P_K(X <= x) <= alpha.
+
+    P_K(X <= x) decreases in K, so the boundary is found by bisection.
+    """
     _check_xn(x, n)
     if n > N:
         raise ValueError(f"sample {n} larger than population {N}")
-    ks = np.arange(x, N - (n - x) + 1)
-    if alpha <= 0:
-        return int(ks[-1])
-    cdf = stats.hypergeom.cdf(x, N, ks, n)  # decreasing in K
-    ok = ks[cdf > alpha]
-    return int(ok.max()) if ok.size else x
+    lo, hi = x, N - (n - x)
+    if alpha <= 0 or _hyper_tail(x, N, hi, n, lower=True) > alpha:
+        return hi
+    # invariant: cdf(lo) > alpha (cdf(x) at K = x is 1), cdf(hi) <= alpha
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if _hyper_tail(x, N, mid, n, lower=True) > alpha:
+            lo = mid
+        else:
+            hi = mid
+    return lo
 
 
-@lru_cache(maxsize=65536)
+@lru_cache(maxsize=262144)
 def hypergeom_lower(x: int, n: int, N: int, alpha: float) -> int:
-    """Smallest K not rejected by P_K(X >= x) <= alpha."""
+    """Smallest K not rejected by P_K(X >= x) <= alpha (bisection; P_K(X >= x) grows in K)."""
     _check_xn(x, n)
     if n > N:
         raise ValueError(f"sample {n} larger than population {N}")
-    ks = np.arange(x, N - (n - x) + 1)
-    if alpha <= 0 or x == 0:
-        return int(ks[0])
-    sf = stats.hypergeom.sf(x - 1, N, ks, n)  # P(X >= x), increasing in K
-    ok = ks[sf > alpha]
-    return int(ok.min()) if ok.size else int(ks[-1])
+    lo, hi = x, N - (n - x)
+    if alpha <= 0 or x == 0 or _hyper_tail(x, N, lo, n, lower=False) > alpha:
+        return lo
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if _hyper_tail(x, N, mid, n, lower=False) > alpha:
+            hi = mid
+        else:
+            lo = mid
+    return hi
 
 
 def _check_xn(x: int, n: int) -> None:

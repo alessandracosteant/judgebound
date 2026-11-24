@@ -208,9 +208,11 @@ def test_greedy_draw_respects_budget_and_population() -> None:
     drawn = uits_greedy_draw(pop, 30, rng=rng)
     assert len(drawn) == 30
     for h in pop:
-        vals = [v for s, v in drawn if s == h]
-        assert len(vals) <= pop[h].size and sum(vals) <= pop[h].sum()
-    assert {s for s, _ in drawn[:4]} == {"a", "b"}  # warm-up round robin
+        vals = [v for s, v, _ in drawn if s == h]
+        idx = [i for s, _, i in drawn if s == h]
+        assert len(set(idx)) == len(idx)  # without replacement
+        assert vals == [pop[h][i] for i in idx]
+    assert {s for s, _, _ in drawn[:4]} == {"a", "b"}  # warm-up round robin
 
 
 @pytest.mark.slow
@@ -222,16 +224,25 @@ def test_greedy_adaptive_design_covers() -> None:
     reps, hits = 200, 0
     for _ in range(reps):
         drawn = uits_greedy_draw(pop, 40, rng=rng, refresh=5)
-        strata = np.array([s for s, _ in drawn] + ["lo"] * 0)
-        sizes = {h: v.size for h, v in pop.items()}
-        full_strata = np.concatenate([np.full(sizes[h], h) for h in pop])
+        full_strata = np.concatenate([np.full(v.size, h) for h, v in pop.items()])
         label = np.full(290, np.nan)
         order = np.full(290, np.nan)
-        pos = {"lo": 0, "hi": 250}
-        for i, (h, v) in enumerate(drawn, start=1):
-            label[pos[h]] = v
-            order[pos[h]] = i
-            pos[h] += 1
-        _ = strata
+        offset = {"lo": 0, "hi": 250}
+        for t, (h, v, i) in enumerate(drawn, start=1):
+            label[offset[h] + i] = v
+            order[offset[h] + i] = t
         hits += stratified_rla(full_strata, label, order, method="uits").upper >= truth
     assert hits / reps >= 0.95 - 3 * math.sqrt(0.95 * 0.05 / reps)
+
+
+def test_scalar_path_reproduces_the_vectorized_tsm() -> None:
+    rng = np.random.default_rng(21)
+    N = 80
+    y = rng.permutation((rng.random(N) < 0.2).astype(float))[:30]
+    tsm = StratumTSM(N)
+    for v in y:
+        tsm.update(float(v))
+    for k in (0, 5, 16, 40):
+        z = tsm.terms_at(k)
+        if np.isfinite(tsm.log_m[k]):
+            assert np.log(z).sum() == pytest.approx(tsm.log_m[k], abs=1e-9)

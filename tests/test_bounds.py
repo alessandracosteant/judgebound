@@ -101,3 +101,33 @@ def test_bounds_monotone_in_successes(n: int, data: st.DataObject) -> None:
     a = clopper_pearson(x, n, alpha_lower=0.025, alpha_upper=0.025)
     b = clopper_pearson(x + 1, n, alpha_lower=0.025, alpha_upper=0.025)
     assert b[0] >= a[0] and b[1] >= a[1]
+
+
+def _scipy_upper(x: int, n: int, N: int, alpha: float) -> int:
+    ks = np.arange(x, N - (n - x) + 1)
+    ok = ks[stats.hypergeom.cdf(x, N, ks, n) > alpha]
+    return int(ok.max()) if ok.size else x
+
+
+def _scipy_lower(x: int, n: int, N: int, alpha: float) -> int:
+    ks = np.arange(x, N - (n - x) + 1)
+    if x == 0:
+        return int(ks[0])
+    ok = ks[stats.hypergeom.sf(x - 1, N, ks, n) > alpha]
+    return int(ok.min()) if ok.size else int(ks[-1])
+
+
+def test_bisection_bounds_equal_the_scipy_scan() -> None:
+    """Regression oracle for the fast bisection: the original vectorized scipy scan."""
+    rng = np.random.default_rng(0)
+    for _ in range(3000):
+        N = int(rng.integers(1, 1200))
+        n = int(rng.integers(1, N + 1))
+        x = (
+            int(rng.integers(0, n + 1))
+            if rng.random() < 0.5
+            else int(rng.integers(0, min(n, 6) + 1))
+        )
+        alpha = float(rng.choice([0.05, 0.025, 0.0125, 0.01, 0.001]))
+        assert hypergeom_upper(x, n, N, alpha) == _scipy_upper(x, n, N, alpha), (x, n, N, alpha)
+        assert hypergeom_lower(x, n, N, alpha) == _scipy_lower(x, n, N, alpha), (x, n, N, alpha)
