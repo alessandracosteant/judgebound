@@ -275,6 +275,9 @@ no API calls.
 
 ## Deviations
 
+* **2026-11-24, during the first phase, before any analysis:** the confirmatory phase is
+  replaced by the two-level rule of Appendix A (reviewer's decision at the pre-registered
+  6 CPU-hour point).
 * **2026-11-24, after launch, descriptive only (generator unchanged).** At the reviewer's
   request the calibration ICCs were recomputed as two-way consistency ICC(3,1) with
   seed-bootstrap intervals (`scripts/calibrate_petri.py`, key `icc31`). Between models:
@@ -287,3 +290,36 @@ no API calls.
   [−0.07, 0.00]) and degenerate where only one run varies. Excluding the defective run
   changes the generator's calibrated values by less than 0.01 (P(score = 1 | judge−)
   0.9969 vs 0.9971; P(7–10 | judge+) 0.267 vs 0.260), so the registered generator stands.
+
+## Appendix A: two-level confirmation rule (decision at the 6 CPU-hour point)
+
+Added 2026-11-24 while the first phase was still running, **before `make analyze` and
+before any coverage was computed or seen**; committed on its own so that the commit
+precedes the analysis. It replaces the confirmatory phase above as the reviewer's decision
+at the pre-registered 6 CPU-hour decision point.
+
+**M.** The number of (cell, design, method, estimand) pairs judged in the study, counted
+from the design of the study (one replicate per kind of cell, rows counted after the
+`relevant` filter; no coverage computed): 26 pairs per cell in the base, judge-seed,
+informative-refusal and informative-bands families (11 uniform-design pairs + 3 stratified
+designs × 5 combinations), 4 in conditional fix-seeds cells (E2 methods), 17 in
+conditional fix-population cells (E1 methods):
+M = 180·26 + 90·26 + 90·26 + 20·4 + 20·17 + 5·26 = **9910**.
+
+**Level 1, direct confirmation (no re-run).** For every pair, the exact one-sided binomial
+test of H0: coverage ≥ 95% on the first phase, Bonferroni over all M pairs:
+c(M) = max{c : P(Bin(1000, 0.95) ≤ c) ≤ 0.05/M}. With M = 9910, 0.05/M = 5.045·10⁻⁶ and
+**c(M) = 916** (P(Bin ≤ 916) = 3.85·10⁻⁶; P(Bin ≤ 917) = 6.80·10⁻⁶). A pair with
+hits ≤ 916 is a confirmed failure. If a pair has R ≠ 1000 (a method that returned no bound
+in some replicate), c is computed the same way for its own R.
+
+**Level 2, re-run.** Only failed pairs with 917 ≤ hits ≤ 935 are re-run: their cells, with
+fresh independent random streams (root seed 20261125), R = 4000, confirmed if
+P(Bin(4000, 0.95) ≤ hits) ≤ 0.05/k, k = number of level-2 pairs of that (family, design,
+method, estimand). A cell is re-run if it holds at least one level-2 pair.
+
+**Final verdict.** The family thresholds of the main criterion are applied to the union of
+level-1 and level-2 confirmed failures. The first phase is reported in full.
+
+**Cost.** The cost of the level-2 re-run is estimated after the first-phase analysis; if it
+exceeds 6 CPU-hours, the reviewer is asked before it is run.
