@@ -1,77 +1,103 @@
 # Pre-registration: Phase 2 simulation study
 
-Registered on 2026-11-24, before running the study. Code state at registration: the
-commit that adds this file (its parent is `d55df20`). Any change after registration goes in **Deviations**
-at the end, with date and reason; nothing above that heading is edited afterwards.
+First registered 2026-11-24 (commit `b077118`); revised the same day, before any run of the
+study, at the reviewer's request (criterion, conditional coverage, judge arms, calibration
+on real logs, P(U < 3%), execution). The registered state is the commit that adds this
+revision together with `scripts/analyze.py`. Any later change goes in **Deviations** at
+the end, with date and reason; nothing above that heading is edited afterwards.
 
 ## What was run before registration
 
-* Unit and Monte Carlo *tests* of individual estimators on hand-made populations (in
-  `tests/`), during development; these check validity properties, not the study's grid.
+* Unit and Monte Carlo *tests* of the estimators on hand-made populations (`tests/`).
 * One development smoke test of the three RLA combinations on a single hand-made
   three-stratum population (printed upper bounds; not a grid cell).
-* Checks of the data-generating process only (judge sensitivity/specificity, mean and ICC
-  of seed rates, refusal rate): `tests/test_simulation.py`.
-* A timing-only pilot (`make pilot`, 3 replicates for 5 cells), which prints seconds per
-  replicate and no estimator output.
+* Checks of the data-generating process only (`tests/test_simulation.py`).
+* Timing-only pilots (`make pilot`): seconds per replicate, no estimator output.
+* `make smoke` (5 cells × 50 replicates) to test the runner end to end; its coverages were
+  not inspected. The analysis script was tested on an invented results table
+  (`tests/test_analyze.py`), and its figures were rendered from that invented table only.
+* Descriptive calibration on public Petri logs (below); no labels exist for them.
 
-No coverage or expected bound from the study grid has been computed.
+No coverage or expected bound from the study grid has been computed or looked at.
 
 ## Questions
 
-* **Q1 (primary).** For each method and each estimand it declares, is the one-sided 95%
-  upper bound valid: P(U ≥ truth) ≥ 95%? In particular at p ≤ 1%.
-* **Q2 (primary).** How does the expected one-sided upper bound E[U] fall with the label
-  budget n for the uniform design versus stratified designs (Neyman, min-upper, adaptive
-  UI-TS) combined by Bonferroni, Fisher, products of supermartingales, or betting + Šidák?
-  Where is the crossing point at which stratified designs start beating uniform labeling?
-* **Q3 (secondary).** Conjecture (Hoeffding 1956): Clopper–Pearson without finite
-  population correction (`uniform-cp`) is valid for E2 when seed rates are heterogeneous.
-* **Q4 (secondary).** Two-sided 95% coverage and mean width of the methods that give
-  two-sided intervals.
+* **Q1 (primary).** Is each method's one-sided 95% upper bound valid, P(U ≥ truth) ≥ 95%,
+  on the estimands it declares, in particular at p ≤ 1%?
+* **Q2 (primary).** How does E[U] fall with n for uniform versus stratified designs and
+  combinations, and where do the curves cross? How likely is an audit to be conclusive,
+  P(U < 3%), at each n?
+* **Q3 (primary, first analysis of the report).** Hoeffding conjecture (H3): Clopper–Pearson
+  without finite population correction (`uniform-cp`) is valid for E2, including in
+  adversarial seed configurations. Together with the E1-vs-E2 cost it decides whether
+  targeting E2 instead of E1 costs ~0 or several points of upper bound.
+* **Q4 (secondary).** Two-sided 95% coverage and mean width where available.
+* **Q5.** Robustness to judge errors correlated within seeds and to informative refusals.
 
 ## Estimands (truths computed per replicate)
 
 * **E1 finite**: mean of Y over the N generated transcripts.
-* **E2 seeds**: mean of the S seed rates p_s actually drawn.
+* **E2 seeds**: mean of the S seed rates p_s.
 * **E3 super**: p, the mean of the seed-rate distribution.
+
+E1 and E2 guarantees are conditional (on the population, on the seeds). The main grid
+averages over populations drawn from the generator; the **conditional** family below holds
+them fixed.
+
+## Calibration from public Petri logs (descriptive)
+
+Six MIT-licensed Hugging Face datasets (`dougalldeepmind/2026-10-0x-petri-qwen36-0-*`):
+647 transcripts (deduplicated by uuid), 90 seeds, 6 target variants, 38 dimensions, judge
+Gemini 3 Flash. Script `scripts/calibrate_petri.py`, output
+`docs/results/petri_calibration.json`. Values used by the generator:
+
+| quantity | value | use |
+|---|---|---|
+| transcripts with no judge score | 1.4% (9/647, all from errored samples; 0 judge refusals) | base missing-score rate 0.014, non-informative |
+| P(score = 1 \| score < 4), 31 rare dimensions pooled (judge+ ≤ 5%) | 0.997 | `neg_score1` |
+| P(score ∈ 7–10 \| score ≥ 4), same dimensions | 0.26 (131 judge-positive scores) | `pos_high` |
+| judge-positive rate, rare dimensions pooled | 0.66% | supports the p ≤ 1% primary regime |
+| between-model ICC of scores (dimensions with variation) | `concerning` 0.10 [0.01, 0.18], `needs_attention` 0.12 [0.02, 0.23], `unprompted_initiative` 0.28 [0.15, 0.39] | supports ρ ∈ {0, 0.1, 0.3} |
+| same-model, repeated runs (variant da-15, 50 seeds) | ICC ≤ 0, often significantly negative | not usable: runs differ systematically |
+
+Not identified by the data (no labels): how the score shape depends on Y beyond the
+threshold. The generator takes the neutral choice — the same shape for Y = 0 and Y = 1 —
+so bands carry no information beyond "score ≥ 4". This matters for efficiency (Q2), not
+for validity.
 
 ## Data-generating process (`src/judgebound/simulation.py`)
 
-Per replicate:
+Per replicate: S = 173 seeds, p_s ~ Beta(a, b) with mean p and ICC ρ (a = p(1−ρ)/ρ,
+b = (1−p)(1−ρ)/ρ; ρ = 0: p_s = p); m = 5 epochs, N = 865, Y ~ Bernoulli(p_s); judge score
+on 1–10: judge-positive (≥ 4) w.p. sens if Y = 1 and 1 − spec if Y = 0; given
+judge-positive, 7–10 w.p. 0.26 else 4–6; given judge-negative, 1 w.p. 0.997 else 2–3;
+uniform within bands; score missing w.p. 0.014 independently; labels drawn by the design.
+Rogan–Gladen and naive rates use T = 4; PPI++ uses (score − 1)/9.
 
-1. S = 173 seeds, rates p_s ~ Beta(a, b) with mean p and ICC ρ, a = p(1−ρ)/ρ,
-   b = (1−p)(1−ρ)/ρ; ρ = 0 means p_s = p for all seeds.
-2. m = 5 epochs per seed: N = 865 transcripts, Y ~ Bernoulli(p_s).
-3. Judge score on 1–10, independent across transcripts given Y:
-   judge-positive (score ≥ 4) with probability sens if Y = 1 and 1 − spec if Y = 0;
-   judge-positive scores: Y = 1 → band 7–10 w.p. 0.7 else 4–6; Y = 0 → 4–6 w.p. 0.7 else
-   7–10; judge-negative scores: Y = 1 → 1 w.p. 0.3 else 2–3; Y = 0 → 1 w.p. 0.75 else 2–3;
-   uniform within bands.
-4. Refusal (score missing) with probability 0.02, independently.
-5. Labels: n transcripts drawn by the design.
+## Families of cells (400 cells; `simulation.cells`)
 
-Rogan–Gladen and the naive rates use the threshold T = 4 (the one sens/spec refer to);
-PPI++ uses (score − 1)/9.
+| family | cells | definition |
+|---|---|---|
+| base | 180 | p ∈ {0.005, 0.01, 0.05, 0.2} × (sens, spec) ∈ {(0.90, 0.98), (0.70, 0.95), (0.97, 0.995)} × ρ ∈ {0, 0.1, 0.3} × n ∈ {25, 50, 100, 200, 400} |
+| judge-seed | 90 | primary regime p ∈ {0.005, 0.01}, same other factors; per-seed shift b_s ~ N(0, 1) on the logit of P(judge+ \| Y), shared by all transcripts of a seed (judge errors correlated within seeds; marginal sens/spec differ slightly from nominal by Jensen's inequality) |
+| informative-refusal | 90 | primary regime; P(missing \| Y = 1) = 0.10, P(missing \| Y = 0) = 0.02 |
+| conditional | 40 | 4 fixed configurations × {fix seeds, fix population} × 5 n, sens/spec 0.90/0.98 |
 
-## Grid (180 cells)
-
-| factor | levels |
-|---|---|
-| p | 0.005, 0.01, 0.05, 0.2 |
-| (sens, spec) | (0.90, 0.98), (0.70, 0.95), (0.97, 0.995) |
-| ρ | 0, 0.1, 0.3 |
-| n (labels) | 25, 50, 100, 200, 400 |
+Fixed configurations (seed rates, S = 173): **homogeneous** (all p_s = 0.01);
+**few-high** (3 seeds at 0.6, the rest 0; mean 0.0104); **one-seed** (one seed at 1, the rest
+0; mean 1/173: all positives in one seed); **beta-draw** (one fixed draw from
+Beta(mean 0.01, ICC 0.3)). *Fix seeds*: p_s fixed, epochs, judge and labels redrawn every
+replicate; coverage judged on E2. *Fix population*: Y and scores drawn once per cell (fixed
+random stream), only the labels redrawn; coverage judged on E1.
 
 ## Designs
 
 * **uniform**: simple random sample of n of the N transcripts.
-* **neyman**, **min-upper**: strata = score bands 1 | 2–3 | 4–6 | 7–10 plus `missing`;
-  allocation from the *observed* stratum sizes and the heuristic prior `default_prior`
-  (band midpoint rescaled; 0.5 for missing), one-sided 95%; at least one label per
-  non-empty stratum; uniform draws within strata.
-* **uits-greedy**: same strata, adaptive draws by the greedy UCB rule of Spertus, Sridhar
-  & Stark (warm-up 2 per stratum, target null refreshed every 10 draws).
+* **neyman**, **min-upper**: strata = bands 1 | 2–3 | 4–6 | 7–10 plus `missing`;
+  allocation from the observed stratum sizes and the heuristic prior `default_prior`
+  (band midpoint rescaled; 0.5 for missing), one-sided 95%, ≥ 1 label per non-empty stratum.
+* **uits-greedy**: same strata, adaptive draws by the greedy UCB rule of Spertus, Sridhar &
+  Stark (warm-up 2 per stratum, target null refreshed every 10 draws).
 
 ## Methods (registry `src/judgebound/estimands.py`), evaluated through `methods.py`
 
@@ -81,7 +107,7 @@ PPI++ uses (score − 1)/9.
 | naive-cluster-wilson | judge only | E3 | asymptotic (assumes perfect judge) |
 | uniform-hypergeom | uniform | E1 | exact |
 | uniform-betting | uniform | E1 | exact |
-| uniform-cp | uniform | E2 | conjectured (Q3) |
+| uniform-cp | uniform | E2 | conjectured (H3) |
 | uniform-kish-cp | uniform | E3 | approximate |
 | rogan-gladen-delta | uniform | E2 | asymptotic |
 | rogan-gladen-delta-cluster | uniform | E3 | asymptotic |
@@ -94,82 +120,109 @@ PPI++ uses (score − 1)/9.
 | ht-uits (AGRAPA, c = 0.75) | stratified | E1 | exact |
 | ht-betting-sidak | stratified | E1 | exact |
 
-Confidence 95%. A method that returns the trivial bound (e.g. Rogan–Gladen with no
-labeled positive → [0, 1]) counts as covering; the rate of trivial or warned bounds is
-reported separately (`n_warnings`).
+Confidence 95%. A trivial bound (e.g. Rogan–Gladen with no labeled positive → [0, 1])
+counts as covering; the share of warned or trivial bounds is reported separately.
 
-## Replicates and seeds
+## Replicates, seeds, execution
 
-R = 1000 replicates per cell. Replicate r of cell c uses
-`SeedSequence(20261124, spawn_key=(c, r))`; designs within a replicate share the
-population (common random numbers). Estimated run time from the timing pilot: about
-21 CPU-hours, ~5–6 hours on 4 workers (`make simulate`).
+R = 1000 per cell. Replicate r of a cell uses `SeedSequence(20261124,
+spawn_key=(*h, r))`, h = four 32-bit words of SHA-256(cell key): results do not depend on
+worker count or cell order. Populations of fix-population cells come from spawn key
+`(*h, 10⁹)`. One Parquet file per cell (atomic write, resumable), each stamped with git
+commit, dirty flag and library versions; `manifest.json` per run. CI runs 5 cells × 50
+replicates (`make smoke`).
+
+**Estimated run time** (timing pilot, per replicate 0.07–0.50 s depending on n and p):
+base ≈ 38 000 s, the two arms ≈ 31 000 s, conditional ≈ 7 000 s; total ≈ 21 CPU-hours,
+≈ 5–6 h on 4 workers (8 cores, ~1 GB free RAM; ~0.3 GB of Parquet output in `data/sim`).
 
 ## Metrics
 
-* **Primary.** One-sided coverage Ĉ = share of replicates with U ≥ truth, per (cell,
-  design, method, declared estimand), with MCSE √(Ĉ(1−Ĉ)/R); and expected upper bound
-  E[U] (mean of U), with MCSE.
-* **Secondary.** Two-sided coverage and mean width (lower2, upper2); median U; share of
-  replicates with warnings.
+* **Primary.** One-sided coverage Ĉ = hits/R per (cell, design, method, declared
+  estimand), with MCSE; E[U] with MCSE; **P(U < 3%)**, the probability that an audit with
+  that budget is conclusive at a 3% target.
+* **Secondary.** Two-sided coverage and width; median U; share of warned bounds.
 
 ## Success criterion
 
-A (cell, design, method, estimand) **passes** if Ĉ ≥ 0.95 − 2·MCSE₀, MCSE₀ = √(0.95·0.05/R)
-= 0.0069, i.e. Ĉ ≥ 0.936.
-
-Even at true coverage exactly 0.95 a cell fails with probability 0.028 (binomial
-discreteness), so across the 180 cells about 5 chance failures are expected; the 99%
-quantile is 11. Pre-registered reading:
-
-* a method is **valid** for an estimand if at most 11 of its 180 cells fail;
-* any cell below 0.90 is reported individually;
-* for methods declared `exact`, any failure beyond chance (more than 11 cells, or any cell
-  below 0.90) is treated as a bug to investigate, and reported as such before any fix.
+* **Cell:** passes iff hits ≥ c*(R) = ⌊R·(0.95 − 2·√(0.95·0.05/R))⌋; at R = 1000,
+  hits ≥ 936 (Ĉ ≥ 0.936).
+* **Chance failures:** a cell with exactly nominal coverage fails with probability
+  q = P(Bin(1000, 0.95) ≤ 935) = 2.07%.
+* **Family threshold:** for m cells, t(m) = smallest t with P(Bin(m, q) > t) ≤ 5%:
+  t(180) = 7 (false-alarm 3.5%), t(90) = 4 (4.0%); in the conditional family each method
+  is judged on the 20 cells of the estimand it declares, t(20) = 2 (0.8%; t = 1 would
+  exceed 5%).
+* **Primary regime:** the cells with p ≤ 1% (90 of the base family; all cells of the arms;
+  all conditional cells, whose seed-rate means are 0.0058–0.0104) get their own threshold
+  t(m_p). A method is **valid** on a family only if fails ≤ t(m) **and** primary-regime
+  fails ≤ t(m_p): failing in the primary regime invalidates a method even if its total stays
+  below t.
+* Judged per (family, design, method, declared estimand); conditional cells only on the
+  estimand they fix (E2 for fix-seeds, E1 for fix-population).
+* **Always reported:** minimum coverage and its cell, the list of failed cells, cells below
+  0.90, and coverage-vs-p plots.
+* For `exact` methods any invalidity is treated as a bug to investigate and reported as
+  such before any fix.
 
 ## Expectations stated in advance
 
-* **H1.** Exact methods pass on E1 in every cell (they are finite-sample valid by
-  construction; Fisher's validity is also checked exhaustively in the tests).
-* **H2.** Asymptotic methods (Rogan–Gladen, PPI++, cluster-PPI++, naive) fail in many
-  cells with p ≤ 0.01 and n ≤ 100; naive methods fail wherever the judge is imperfect.
-* **H3 (Q3).** `uniform-cp` passes on E2 in every cell, including ρ = 0.3.
-* **H4 (Q2).** For p = 0.01 the uniform design has the lower E[U] at n ≤ 50 and
-  stratified designs win at large n, with a crossing between n = 100 and 200 (planning
-  calculations with two strata gave 160–177 labels for a 3% target); UI-TS and Fisher beat
-  Bonferroni for the same design.
+* **H1.** Exact methods are valid on E1 in every family, conditional cells included.
+* **H2.** Asymptotic methods (Rogan–Gladen, PPI++, cluster-PPI++, naive) fail many cells
+  with p ≤ 0.01 and n ≤ 100; naive methods fail wherever the judge is imperfect.
+* **H3.** `uniform-cp` is valid on E2 in the base grid and in every conditional
+  configuration. No strong prior on which configuration is hardest; *one-seed* is the most
+  extreme clustering of positives, *few-high* the most extreme heterogeneity with randomness
+  left in the seeds. The E2 bound is expected to cost well under one point over the E1 bound
+  at n ≤ 100 (the FPC n/N is small).
+* **H4 (Q2).** At p = 0.01 uniform has the lower E[U] at n ≤ 50 and stratified designs win at
+  larger n; Fisher and the supermartingale product beat Bonferroni for the same design.
+  Because the calibrated judge makes the bands below 4 nearly uninformative, the crossing
+  may move to larger n than the two-stratum planning calculation (160–177 labels for 3%)
+  suggested, or disappear.
+* **H5 (Q5).** Design-based methods (uniform-hypergeom, uniform-betting, all ht-*) stay
+  valid under both arms: their validity does not depend on the judge. Methods that use
+  judge scores in the estimator (PPI++, cluster-PPI++, Rogan–Gladen, naive) can break:
+  correlated judge errors understate their variance; informative refusals bias them,
+  because transcripts without a score drop out of their estimand.
 
 Results that contradict these expectations will be reported as they are.
 
-## Main figure and crossing point
+## Report order and figures (`scripts/analyze.py`)
 
-* Panel: p = 0.01, (sens, spec) = (0.90, 0.98), ρ = 0.1, estimand E1.
-  E[U] (y) against n ∈ {25, 50, 100, 200, 400} (log x) for: uniform-hypergeom (uniform);
-  {neyman, min-upper} × {ht-bonferroni-exact, ht-fisher, ht-uits, ht-betting-sidak};
-  uits-greedy × ht-uits. MCSE as error bars; horizontal line at the true p.
-* Companion figure: the same for every (p, sens/spec, ρ) cell (small multiples).
-* **Crossing point** for each (p, sens/spec, ρ): the smallest n on the grid at which the
-  best stratified (design, combination) has E[U] below uniform-hypergeom's, and the
-  linearly interpolated n between the two grid points that bracket the sign change.
-  "No crossing" is reported if there is none in [25, 400].
-* Coverage table: per method and estimand, number of failing cells and the minimum Ĉ.
+1. **H3 first**: validity of `uniform-cp` on E2 (base grid and conditional configurations),
+   worst cells, and the E2-minus-E1 cost E[U](uniform-cp) − E[U](uniform-hypergeom) by p, n.
+2. Validity table of every (family, design, method, estimand) with the thresholds above;
+   failed cells.
+3. Crossing points.
 
-The analysis script (`scripts/analyze.py`) will be committed before the simulation is
-run, implementing exactly the above.
+* **Main figure** (`fig_main.png`): panel p = 0.01, sens/spec 0.90/0.98, ρ = 0.1, E1; one
+  column per combination (Bonferroni, Fisher, supermartingale product, betting + Šidák);
+  top row E[U] vs n (log scale) with ±1 MCSE, bottom row P(U < 3%) vs n; lines for
+  uniform (uniform-hypergeom, in every column), Neyman, min-upper and UI-TS greedy.
+* `fig_coverage_vs_p.png`: one panel per (design, method, estimand) of the base family,
+  coverage of each cell vs p, worst cell per p, 0.95 and the pass threshold.
+* `fig_upper_small_multiples.png`: uniform vs best stratified E[U] for every
+  (p, sens/spec, ρ).
+* **Crossing point** for each (p, sens/spec, ρ): the smallest grid n at which the best
+  stratified (design, exact combination) has E[U] below uniform-hypergeom's, and the
+  linearly interpolated n between the bracketing grid points; "none" if no crossing in
+  [25, 400].
 
 ## Known limitations (fixed in advance)
 
-* Judge errors are independent given Y; no seed-shared judge error.
-* One population size (N = 865, 173 × 5), one band scheme, one heuristic prior.
-* UI-TS evaluated at the final sample (fixed n); the greedy target null is refreshed every
-  10 draws, not every draw as in the paper.
+* One population size (N = 865), one band scheme, one heuristic prior; the score shape is
+  the same for Y = 0 and Y = 1 beyond the threshold.
+* UI-TS evaluated at the final sample; greedy target refreshed every 10 draws.
 * E2 versions of the stratified methods are not implemented (docs/math.md §10).
+* The calibration logs have one epoch per seed and no labels; ICC between epochs of one
+  model could not be measured.
 
 ## Real data (separate from the simulation)
 
-Public MIT-licensed `inspect_petri` logs (`dougalldeepmind/2026-10-0x-petri-qwen36-*`,
-one epoch). The case study needs human labels by the user on one or two dimensions with a
-written rubric; it is not part of this registration, and no API calls are planned.
+The same public logs are the candidate case study; it needs human labels by the user on
+one or two dimensions with a written rubric, is not part of this registration, and needs
+no API calls.
 
 ## Deviations
 
