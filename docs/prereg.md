@@ -275,4 +275,15 @@ no API calls.
 
 ## Deviations
 
-(none yet)
+* **2026-11-24, after launch, descriptive only (generator unchanged).** At the reviewer's
+  request the calibration ICCs were recomputed as two-way consistency ICC(3,1) with
+  seed-bootstrap intervals (`scripts/calibrate_petri.py`, key `icc31`). Between models:
+  `concerning` 0.11 [0.02, 0.20], `needs_attention` 0.13 [0.03, 0.24],
+  `unprompted_initiative` 0.28 [0.17, 0.40] (one-way values in the table above: 0.10,
+  0.12, 0.28). The "same model, repeated runs" row above is superseded: the negative
+  one-way ICCs came from a defective run (da-15, 2026-10-09T12: its 50 new transcripts
+  score 1 on every behavior dimension; the author re-ran those seeds). On the usable pair
+  of runs the same-model ICC(3,1) is small and noisy (e.g. `concerning` −0.03
+  [−0.07, 0.00]) and degenerate where only one run varies. Excluding the defective run
+  changes the generator's calibrated values by less than 0.01 (P(score = 1 | judge−)
+  0.9969 vs 0.9971; P(7–10 | judge+) 0.267 vs 0.260), so the registered generator stands.

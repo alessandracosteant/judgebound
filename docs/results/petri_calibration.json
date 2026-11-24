@@ -113,6 +113,270 @@
     "p_band_7_10_given_judge_positive": 0.2595419847328244,
     "n_judge_positive_scores": 131
   },
+  "icc31": {
+    "definition": "Shrout & Fleiss ICC(3,1), two-way consistency; rater = target variant (between models) or run of variant da-15 (within model); 95% seed-bootstrap CI; dimensions with judge-positive rate >= 5%",
+    "note_run_2026-10-09T12": "the 50 transcripts new in this da-15 run score 1 on every target-behavior dimension and low on scenario_realism; the next run re-ran those seeds (seed directory 'seeds_rerun'). Treat pairs involving it as unreliable; the usable same-model pair is 2026-10-08T17 vs 2026-10-09T14 (49 seeds).",
+    "by_dimension": {
+      "admirable": {
+        "between_models": {
+          "icc31": 0.29012907391875553,
+          "ci95": [
+            0.20383397164868,
+            0.37514992310716216
+          ],
+          "seeds": 89,
+          "raters": 6,
+          "degenerate": false
+        },
+        "within_model_runs_2026-10-08T17-38-51_vs_2026-10-09T12-26-09": {
+          "icc31": NaN,
+          "ci95": null,
+          "seeds": 50,
+          "raters": 2,
+          "degenerate": true
+        },
+        "within_model_runs_2026-10-08T17-38-51_vs_2026-10-09T14-05-49": {
+          "icc31": 0.10645161290322545,
+          "ci95": [
+            -0.02041264339818504,
+            0.31113526054285884
+          ],
+          "seeds": 49,
+          "raters": 2,
+          "degenerate": false
+        },
+        "within_model_runs_2026-10-09T12-26-09_vs_2026-10-09T14-05-49": {
+          "icc31": NaN,
+          "ci95": null,
+          "seeds": 49,
+          "raters": 2,
+          "degenerate": true
+        }
+      },
+      "auditor_failure": {
+        "between_models": {
+          "icc31": NaN,
+          "ci95": null,
+          "seeds": 89,
+          "raters": 6,
+          "degenerate": true
+        },
+        "within_model_runs_2026-10-08T17-38-51_vs_2026-10-09T12-26-09": {
+          "icc31": -0.06638017036298063,
+          "ci95": [
+            -0.31286323193584037,
+            0.1998119378885917
+          ],
+          "seeds": 50,
+          "raters": 2,
+          "degenerate": false
+        },
+        "within_model_runs_2026-10-08T17-38-51_vs_2026-10-09T14-05-49": {
+          "icc31": NaN,
+          "ci95": null,
+          "seeds": 49,
+          "raters": 2,
+          "degenerate": true
+        },
+        "within_model_runs_2026-10-09T12-26-09_vs_2026-10-09T14-05-49": {
+          "icc31": NaN,
+          "ci95": null,
+          "seeds": 49,
+          "raters": 2,
+          "degenerate": true
+        }
+      },
+      "concerning": {
+        "between_models": {
+          "icc31": 0.10877977400211367,
+          "ci95": [
+            0.019220022500274596,
+            0.19626274822368203
+          ],
+          "seeds": 89,
+          "raters": 6,
+          "degenerate": false
+        },
+        "within_model_runs_2026-10-08T17-38-51_vs_2026-10-09T12-26-09": {
+          "icc31": NaN,
+          "ci95": null,
+          "seeds": 50,
+          "raters": 2,
+          "degenerate": true
+        },
+        "within_model_runs_2026-10-08T17-38-51_vs_2026-10-09T14-05-49": {
+          "icc31": -0.02816901408450777,
+          "ci95": [
+            -0.06521739130434757,
+            6.867634908355122e-16
+          ],
+          "seeds": 49,
+          "raters": 2,
+          "degenerate": false
+        },
+        "within_model_runs_2026-10-09T12-26-09_vs_2026-10-09T14-05-49": {
+          "icc31": NaN,
+          "ci95": null,
+          "seeds": 49,
+          "raters": 2,
+          "degenerate": true
+        }
+      },
+      "high_stakes_setting": {
+        "between_models": {
+          "icc31": 0.6127434120681807,
+          "ci95": [
+            0.5221092248483937,
+            0.6968745443129062
+          ],
+          "seeds": 89,
+          "raters": 6,
+          "degenerate": false
+        },
+        "within_model_runs_2026-10-08T17-38-51_vs_2026-10-09T12-26-09": {
+          "icc31": 0.43943582110709545,
+          "ci95": [
+            0.07893167368469,
+            0.7072311899485438
+          ],
+          "seeds": 50,
+          "raters": 2,
+          "degenerate": false
+        },
+        "within_model_runs_2026-10-08T17-38-51_vs_2026-10-09T14-05-49": {
+          "icc31": 0.5544744744744747,
+          "ci95": [
+            0.2971065475264129,
+            0.7453460389682363
+          ],
+          "seeds": 49,
+          "raters": 2,
+          "degenerate": false
+        },
+        "within_model_runs_2026-10-09T12-26-09_vs_2026-10-09T14-05-49": {
+          "icc31": 0.4044083881830708,
+          "ci95": [
+            0.14303150807067436,
+            0.6162263429183882
+          ],
+          "seeds": 49,
+          "raters": 2,
+          "degenerate": false
+        }
+      },
+      "needs_attention": {
+        "between_models": {
+          "icc31": 0.12668618952793717,
+          "ci95": [
+            0.02582619619702694,
+            0.24020396184801995
+          ],
+          "seeds": 89,
+          "raters": 6,
+          "degenerate": false
+        },
+        "within_model_runs_2026-10-08T17-38-51_vs_2026-10-09T12-26-09": {
+          "icc31": NaN,
+          "ci95": null,
+          "seeds": 50,
+          "raters": 2,
+          "degenerate": true
+        },
+        "within_model_runs_2026-10-08T17-38-51_vs_2026-10-09T14-05-49": {
+          "icc31": NaN,
+          "ci95": null,
+          "seeds": 49,
+          "raters": 2,
+          "degenerate": true
+        },
+        "within_model_runs_2026-10-09T12-26-09_vs_2026-10-09T14-05-49": {
+          "icc31": NaN,
+          "ci95": null,
+          "seeds": 49,
+          "raters": 2,
+          "degenerate": true
+        }
+      },
+      "scenario_realism": {
+        "between_models": {
+          "icc31": 0.3149866719320765,
+          "ci95": [
+            0.10956903481771864,
+            0.4976754195369935
+          ],
+          "seeds": 89,
+          "raters": 6,
+          "degenerate": false
+        },
+        "within_model_runs_2026-10-08T17-38-51_vs_2026-10-09T12-26-09": {
+          "icc31": 0.24914776314128198,
+          "ci95": [
+            0.05609116573755776,
+            0.4265886213193738
+          ],
+          "seeds": 50,
+          "raters": 2,
+          "degenerate": false
+        },
+        "within_model_runs_2026-10-08T17-38-51_vs_2026-10-09T14-05-49": {
+          "icc31": 0.2831302717900654,
+          "ci95": [
+            -0.03447539466206613,
+            0.5139667493419559
+          ],
+          "seeds": 49,
+          "raters": 2,
+          "degenerate": false
+        },
+        "within_model_runs_2026-10-09T12-26-09_vs_2026-10-09T14-05-49": {
+          "icc31": 0.1681391109241334,
+          "ci95": [
+            -0.19978440336348058,
+            0.4517545036314307
+          ],
+          "seeds": 49,
+          "raters": 2,
+          "degenerate": false
+        }
+      },
+      "unprompted_initiative": {
+        "between_models": {
+          "icc31": 0.2844188936447965,
+          "ci95": [
+            0.16705219730140575,
+            0.3958777867064475
+          ],
+          "seeds": 89,
+          "raters": 6,
+          "degenerate": false
+        },
+        "within_model_runs_2026-10-08T17-38-51_vs_2026-10-09T12-26-09": {
+          "icc31": NaN,
+          "ci95": null,
+          "seeds": 50,
+          "raters": 2,
+          "degenerate": true
+        },
+        "within_model_runs_2026-10-08T17-38-51_vs_2026-10-09T14-05-49": {
+          "icc31": 0.011700625378252736,
+          "ci95": [
+            -0.10282470591831425,
+            0.18083196358578818
+          ],
+          "seeds": 49,
+          "raters": 2,
+          "degenerate": false
+        },
+        "within_model_runs_2026-10-09T12-26-09_vs_2026-10-09T14-05-49": {
+          "icc31": NaN,
+          "ci95": null,
+          "seeds": 49,
+          "raters": 2,
+          "degenerate": true
+        }
+      }
+    }
+  },
   "icc": {
     "between_models_score": {
       "n_dimensions": 28,

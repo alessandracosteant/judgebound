@@ -4,11 +4,11 @@ Bloom turns each scenario into several variations, each a separate Inspect sampl
 Inspect's reduced ``stderr()`` treats variations of one scenario as independent. If the
 judge scores of variations of one scenario are correlated, that stderr is too small.
 
-The intra-cluster correlations used are *measured*, not assumed: between-model ICCs of
-judge scores on public Petri logs (docs/results/petri_calibration.json, dimensions
-``concerning``, ``needs_attention`` and ``unprompted_initiative``). They are a stand-in:
-correlation of one seed's scores across 6 target variants, not of one Bloom scenario's
-variations.
+The intra-cluster correlations used are *measured*, not assumed: two-way consistency
+ICC(3,1) between target models, on judge scores of public **Petri** logs
+(docs/results/petri_calibration.json, dimensions ``concerning``, ``needs_attention`` and
+``unprompted_initiative``). They are used by analogy only: correlation of one Petri seed's
+scores across 6 target variants, not of one Bloom scenario's variations.
 
 Data-generating process (synthetic, not Bloom output): S scenarios x V variations, one
 epoch; latent score = 3 + scenario effect (sd tau) + variation noise (sd sigma = 1.6),
@@ -80,7 +80,7 @@ def run(target_icc: float) -> dict[str, float]:
 
 
 def main() -> None:
-    cal = json.loads(CALIBRATION.read_text())["icc"]["by_dimension"]
+    cal = json.loads(CALIBRATION.read_text())["icc31"]["by_dimension"]
     out = {
         "design": {
             "scenarios": S,
@@ -88,13 +88,13 @@ def main() -> None:
             "replications": REPS,
             "sigma": SIGMA,
         },
-        "icc_source": "between-model ICC of judge scores, public Petri logs "
-        "(docs/results/petri_calibration.json)",
+        "icc_source": "two-way consistency ICC(3,1) between target models, judge scores of "
+        "public Petri logs used by analogy (docs/results/petri_calibration.json)",
         "by_dimension": {
             d: {
-                "measured_icc": cal[d]["icc_between_models"],
-                "measured_icc_ci95": cal[d].get("icc_between_models_ci95"),
-                **run(max(cal[d]["icc_between_models"], 0.0)),
+                "measured_icc": cal[d]["between_models"]["icc31"],
+                "measured_icc_ci95": cal[d]["between_models"]["ci95"],
+                **run(max(cal[d]["between_models"]["icc31"], 0.0)),
             }
             for d in DIMENSIONS
         },

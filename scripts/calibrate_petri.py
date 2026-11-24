@@ -59,6 +59,54 @@ def icc_oneway(groups: list[np.ndarray]) -> float:
     return float((msb - msw) / denom) if denom > 0 else float("nan")
 
 
+def icc_3_1(x: np.ndarray) -> float:
+    """Shrout & Fleiss (1979) ICC(3,1): two-way, consistency, single measurement.
+
+    ``x`` is seeds x raters (here: target variants, or runs of one variant), complete.
+    Rater (column) means are removed as fixed effects, so a systematic shift between runs
+    or models does not count as within-seed disagreement, unlike the one-way ICC(1).
+    """
+    n, k = x.shape
+    if n < 2 or k < 2:
+        return float("nan")
+    grand = x.mean()
+    ss_rows = k * ((x.mean(axis=1) - grand) ** 2).sum()
+    ss_cols = n * ((x.mean(axis=0) - grand) ** 2).sum()
+    ss_err = ((x - grand) ** 2).sum() - ss_rows - ss_cols
+    bms = ss_rows / (n - 1)
+    ems = ss_err / ((n - 1) * (k - 1))
+    denom = bms + (k - 1) * ems
+    return float((bms - ems) / denom) if denom > 0 else float("nan")
+
+
+def icc31_with_ci(x: np.ndarray, reps: int = 2000) -> dict[str, object]:
+    """ICC(3,1) and a 95% percentile interval resampling seeds (rows), fixed RNG seed.
+
+    Degenerate when fewer than two raters vary at all (then BMS = EMS and ICC(3,1) = 0 by
+    construction, saying nothing about agreement): reported as NaN with a flag.
+    """
+    if int((x.std(axis=0) > 0).sum()) < 2:
+        return {
+            "icc31": float("nan"),
+            "ci95": None,
+            "seeds": int(x.shape[0]),
+            "raters": int(x.shape[1]),
+            "degenerate": True,
+        }
+    est = icc_3_1(x)
+    rng = np.random.default_rng(0)
+    boots = [icc_3_1(x[rng.integers(0, x.shape[0], x.shape[0])]) for _ in range(reps)]
+    b = np.array([v for v in boots if np.isfinite(v)])
+    ci = [float(np.quantile(b, 0.025)), float(np.quantile(b, 0.975))] if b.size else None
+    return {
+        "icc31": est,
+        "ci95": ci,
+        "seeds": int(x.shape[0]),
+        "raters": int(x.shape[1]),
+        "degenerate": False,
+    }
+
+
 def summarize(values: list[float]) -> dict[str, float]:
     a = np.array([v for v in values if np.isfinite(v)])
     if a.size == 0:
@@ -160,6 +208,36 @@ def main() -> None:
         d = scored[scored["dimension"] == dim]
         by_dim[dim]["icc_between_models_ci95"] = boot_ci(first_per(["variant", "seed_id"], d))
         by_dim[dim]["icc_within_model_da15_ci95"] = boot_ci(d[d["variant"] == "da-15"])
+    # two-way consistency ICC(3,1): between models (seeds x 6 variants) and between runs of
+    # one variant (seeds x 2 runs of da-15, for every pair of runs with common seeds)
+    icc31: dict[str, dict[str, object]] = {}
+    runs = sorted(scored.loc[scored["variant"] == "da-15", "run"].unique())
+    for dim in [str(k) for k, v in pos_rate.items() if v >= 0.05]:
+        d = scored[scored["dimension"] == dim]
+        one = first_per(["variant", "seed_id"], d)
+        m = one.pivot(index="seed_id", columns="variant", values="s").dropna()
+        entry: dict[str, object] = {"between_models": icc31_with_ci(m.to_numpy())}
+        rep = d[d["variant"] == "da-15"]
+        for i, ra in enumerate(runs):
+            for rb in runs[i + 1 :]:
+                pair = (
+                    rep[rep["run"].isin([ra, rb])]
+                    .pivot_table(index="seed_id", columns="run", values="s", aggfunc="first")
+                    .dropna()
+                )
+                if len(pair) >= 10:
+                    entry[f"within_model_runs_{ra}_vs_{rb}"] = icc31_with_ci(pair.to_numpy())
+        icc31[dim] = entry
+    out["icc31"] = {
+        "definition": "Shrout & Fleiss ICC(3,1), two-way consistency; rater = target variant "
+        "(between models) or run of variant da-15 (within model); 95% seed-bootstrap CI; "
+        "dimensions with judge-positive rate >= 5%",
+        "note_run_2026-10-09T12": "the 50 transcripts new in this da-15 run score 1 on every "
+        "target-behavior dimension and low on scenario_realism; the next run re-ran those "
+        "seeds (seed directory 'seeds_rerun'). Treat pairs involving it as unreliable; the "
+        "usable same-model pair is 2026-10-08T17 vs 2026-10-09T14 (49 seeds).",
+        "by_dimension": icc31,
+    }
     out["icc"] = {
         "between_models_score": summarize(between),
         "between_models_judge_positive": summarize(between_bin),

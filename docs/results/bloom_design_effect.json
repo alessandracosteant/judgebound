@@ -5,54 +5,54 @@
     "replications": 4000,
     "sigma": 1.6
   },
-  "icc_source": "between-model ICC of judge scores, public Petri logs (docs/results/petri_calibration.json)",
+  "icc_source": "two-way consistency ICC(3,1) between target models, judge scores of public Petri logs used by analogy (docs/results/petri_calibration.json)",
   "by_dimension": {
     "concerning": {
-      "measured_icc": 0.09638187867764737,
+      "measured_icc": 0.10877977400211367,
       "measured_icc_ci95": [
-        0.007589568413830749,
-        0.17839308705603643
+        0.019220022500274596,
+        0.19626274822368203
       ],
-      "target_icc": 0.09638187867764737,
-      "tau": 0.5514774173498154,
-      "mean_observed_icc": 0.09818954176641624,
-      "true_sd_of_mean": 0.1304768630883953,
-      "mean_stderr_variations_independent": 0.10958099369889097,
-      "mean_stderr_clustered_by_scenario": 0.12900812849157736,
-      "kish_design_effect": 1.392758167065665,
-      "coverage_95_variations_independent": 0.905,
+      "target_icc": 0.10877977400211367,
+      "tau": 0.5911914557218552,
+      "mean_observed_icc": 0.11112044206680384,
+      "true_sd_of_mean": 0.13356489918977174,
+      "mean_stderr_variations_independent": 0.11021673328697514,
+      "mean_stderr_clustered_by_scenario": 0.13218799435071416,
+      "kish_design_effect": 1.4444817682672153,
+      "coverage_95_variations_independent": 0.897,
       "coverage_95_clustered_t": 0.9495
     },
     "needs_attention": {
-      "measured_icc": 0.12095800981706553,
+      "measured_icc": 0.12668618952793717,
       "measured_icc_ci95": [
-        0.019460869211401142,
-        0.2273937622838467
+        0.02582619619702694,
+        0.24020396184801995
       ],
-      "target_icc": 0.12095800981706553,
-      "tau": 0.6245272010564804,
-      "mean_observed_icc": 0.1221225579052802,
-      "true_sd_of_mean": 0.13606701742797714,
-      "mean_stderr_variations_independent": 0.11078097577853951,
-      "mean_stderr_clustered_by_scenario": 0.13491587920990203,
-      "kish_design_effect": 1.4884902316211208,
-      "coverage_95_variations_independent": 0.88975,
-      "coverage_95_clustered_t": 0.95025
+      "target_icc": 0.12668618952793717,
+      "tau": 0.6419029086828232,
+      "mean_observed_icc": 0.1282067193461949,
+      "true_sd_of_mean": 0.1376009247693283,
+      "mean_stderr_variations_independent": 0.1110798473833932,
+      "mean_stderr_clustered_by_scenario": 0.13640445023752645,
+      "kish_design_effect": 1.5128268773847795,
+      "coverage_95_variations_independent": 0.88675,
+      "coverage_95_clustered_t": 0.95
     },
     "unprompted_initiative": {
-      "measured_icc": 0.27900296672048347,
+      "measured_icc": 0.2844188936447965,
       "measured_icc_ci95": [
-        0.15370845088336804,
-        0.38519551279052616
+        0.16705219730140575,
+        0.3958777867064475
       ],
-      "target_icc": 0.27900296672048347,
-      "tau": 1.0513454228639603,
-      "mean_observed_icc": 0.2779545185129223,
-      "true_sd_of_mean": 0.17622131241332492,
-      "mean_stderr_variations_independent": 0.11987040092855177,
-      "mean_stderr_clustered_by_scenario": 0.17451873801146506,
-      "kish_design_effect": 2.111818074051689,
-      "coverage_95_variations_independent": 0.8215,
+      "target_icc": 0.2844188936447965,
+      "tau": 1.067290797829628,
+      "mean_observed_icc": 0.28370108019519125,
+      "true_sd_of_mean": 0.17789359764043747,
+      "mean_stderr_variations_independent": 0.12025892868831331,
+      "mean_stderr_clustered_by_scenario": 0.17605885761679696,
+      "kish_design_effect": 2.134804320780765,
+      "coverage_95_variations_independent": 0.81875,
       "coverage_95_clustered_t": 0.9485
     }
   }

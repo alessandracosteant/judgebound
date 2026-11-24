@@ -31,33 +31,40 @@ Whether that is right depends on what the reported mean is meant to estimate:
    are correlated, and `stderr()` should be clustered on `scenario_name`.
 
 If (2) is intended, the effect depends on how strongly variations of one scenario are
-correlated, which I cannot measure on Bloom output. As the closest public proxy I measured
-the intra-seed correlation of judge scores across six target-model variants run on the
-same 90 Petri seeds (public MIT logs, `dougalldeepmind/*-petri-qwen36-*`): it is a
-*between-model* ICC — how much a seed, rather than the model, drives the score. Per
-dimension (one-way ANOVA ICC, 95% seed-bootstrap interval):
+correlated, and **I have no Bloom data to measure that**. What follows uses **Petri data, by
+analogy only**: public MIT-licensed Petri logs (`dougalldeepmind/*-petri-qwen36-*`) in which
+six variants of one target model were audited on the same 90 seeds. The two-way
+consistency ICC(3,1) (Shrout & Fleiss 1979; model as a fixed effect, so a model that scores
+everything higher does not count as disagreement) measures how much the *seed* drives the
+judge score across models. 95% intervals resample seeds:
 
-| dimension | between-model ICC |
-|---|---|
-| `concerning` | 0.10 [0.01, 0.18] |
-| `needs_attention` | 0.12 [0.02, 0.23] |
-| `unprompted_initiative` | 0.28 [0.15, 0.39] |
+| dimension | ICC(3,1) between models (89 seeds × 6 models) | ICC(3,1) same model, two runs (49 seeds) |
+|---|---|---|
+| `concerning` | 0.11 [0.02, 0.20] | −0.03 [−0.07, 0.00] |
+| `needs_attention` | 0.13 [0.03, 0.24] | degenerate (only one run varies) |
+| `unprompted_initiative` | 0.28 [0.17, 0.40] | 0.01 [−0.10, 0.18] |
+| `admirable` | 0.29 [0.20, 0.38] | 0.11 [−0.02, 0.31] |
+| `high_stakes_setting` | 0.61 [0.52, 0.70] | 0.55 [0.30, 0.75] |
 
-(For rare dimensions, almost always scored 1, the ICC is near 0 simply because there is no
-variation.) Plugging these values into a synthetic Bloom-like layout (40 scenarios × 5
+The same-model column comes from the only usable pair of repeated runs; it is small and
+noisy, and for the rare behavior dimensions there is almost no variation to correlate (a
+third run in those logs was set aside: its new transcripts score 1 on every behavior
+dimension and the author re-ran those seeds). So these logs do not settle whether
+within-model correlation is higher or lower than between-model correlation.
+
+Plugging the between-model values into a synthetic Bloom-like layout (40 scenarios × 5
 variations, one epoch, 1–10 scores, 4000 replications; latent variance tuned to reproduce
 each ICC):
 
 | ICC used | design effect 1 + (V−1)·ICC | coverage of mean ± 1.96·stderr (variations independent) | coverage, SE clustered on scenario (t, G−1 df) |
 |---|---|---|---|
-| 0.10 (`concerning`) | 1.39 | 90.5% | 95.0% |
-| 0.12 (`needs_attention`) | 1.49 | 89.0% | 95.0% |
-| 0.28 (`unprompted_initiative`) | 2.11 | 82.2% | 94.9% |
+| 0.11 (`concerning`) | 1.44 | 89.7% | 95.0% |
+| 0.13 (`needs_attention`) | 1.51 | 88.7% | 95.0% |
+| 0.28 (`unprompted_initiative`) | 2.13 | 81.9% | 94.9% |
 
-Caveats: this is Petri, not Bloom; seeds across *models*, not variations within a
-scenario. Variations of one scenario are written to resemble each other, so their
-correlation could well be higher; a same-model repeated-run comparison in the same logs
-was inconclusive (the repeated runs differ systematically, giving negative ICCs).
+Caveat, again: Petri seeds across models are not Bloom variations within a scenario.
+Variations are generated to resemble each other, so their correlation could well be
+higher than these numbers.
 
 Questions:
 
