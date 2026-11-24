@@ -130,6 +130,22 @@ at x = 0, upper bound 1 at x = n. Finite-population correction through
 n_eff = n(N − 1)/(N − n), x_eff = x·n_eff/n, which equates the binomial variance at
 n_eff with the without-replacement variance p(1−p)/n · (N−n)/(N−1). Approximate.
 
+*Where Jeffreys fails at zero events.* The Beta(½, n + ½) upper quantile at level α is
+≈ χ²₁(1 − α)/(2n), against CP's ≈ ln(1/α)/n.
+
+| α | Jeffreys | CP |
+|---|---|---|
+| 0.05 | 1.92/n | 3.00/n |
+| 0.0125 | 3.12/n | 4.38/n |
+
+If the expected count n·p lies between the two thresholds, the bound fails whenever x = 0,
+with probability ≈ e^{−np}. That is up to 0.147 at α = 0.05 and up to 0.044 at α = 0.0125.
+With the FPC, n_eff replaces n.
+
+Jeffreys has nominal coverage on average over p, not at every p (Brown, Cai & DasGupta
+2001). In a stratified design, the stratum's n_h·p_h (or n_eff·p_h) decides, not the
+design's total n·p.
+
 ## 6. Stratified Horvitz–Thompson — `estimators/stratified.py`
 
 Strata h (bands of s, plus "missing"), sizes N_h, n_h drawn uniformly without
@@ -209,6 +225,78 @@ inequality is stated for tails beyond the mean, and our labels are not exactly
 independent (transcripts are drawn without replacement, so two labels can share a seed).
 `uniform-cp` is declared for E2 with guarantee "conjectured" and its E2 coverage is a
 pre-registered secondary hypothesis (docs/prereg.md).
+
+**A proven case: failures only at K = 0** (added after the Phase 2 results).
+
+*Setting.* S seeds with fixed rates p_s, m transcripts each (balanced, N = Sm), every
+transcript Y_i ~ Bernoulli(p_{s(i)}) independently, n transcripts labeled uniformly
+without replacement, K = labeled positives, p̄ = (1/S) Σ_s p_s.
+
+*Lemma.* For every z ∈ [0, 1], E[z^K] ≤ (1 − (1 − z) p̄)^n.
+
+*Proof.* Given the labeled set L (n distinct transcripts, independent Y's),
+E[z^K | L] = Π_{i∈L} (1 − (1 − z) p_{s(i)}) = exp(Σ_{i∈L} a_i) with
+a_i = log(1 − (1 − z) p_{s(i)}), fixed numbers attached to the N transcripts. L is a sample
+without replacement from them and exp is continuous and convex, so by Hoeffding (1963,
+Theorem 4) E[exp(Σ_{i∈L} a_i)] ≤ E[exp(Σ_{j≤n} a_{J_j})] with J_1..J_n i.i.d. uniform on
+{1..N} (sampling with replacement). The right side is ((1/N) Σ_i e^{a_i})^n =
+(1 − (1 − z)(1/N) Σ_i p_{s(i)})^n, and the transcript average of p_{s(i)} equals p̄ because
+every seed has m transcripts. When some p_s = 1 and z = 0, a_i = −∞; both sides are
+polynomials in z, so the inequality at z = 0 follows by letting z → 0+. ∎
+
+In words, K is larger than Bin(n, p̄) in the Laplace transform order. At z = 0:
+P(K = 0) ≤ (1 − p̄)^n.
+
+*Corollary.* The one-sided CP upper bound fails, U(K) < p̄, exactly when
+P_Bin(n,p̄)(X ≤ K) < α. This holds because U(k) solves P_Bin(n,U)(X ≤ k) = α and that cdf is
+decreasing in the rate. Write k* for the largest such k. If P_Bin(n,p̄)(X ≤ 1) ≥ α, then
+k* ≤ 0 and
+P(failure) = P(K = 0) ≤ (1 − p̄)^n = P_Bin(failure) < α, for any heterogeneity of the p_s.
+
+How far the corollary reaches:
+
+* In the Poisson limit the condition P_Bin(n,p̄)(X ≤ 1) ≥ α is n p̄ ≤ λ* = 4.744
+  (e^{−λ}(1 + λ) = 0.05).
+* Exactly, at p̄ = 1% it holds up to n = 472, and at p̄ = 0.5% up to n = 946 > N.
+* The failure set is empty (vacuous) when (1 − p̄)^n ≥ α, that is n p̄ ≲ 3.
+
+So the theorem covers 3 ≲ n p̄ ≤ 4.74, the band in which the primary regime (p ≤ 1%,
+n ≤ 400) is non-vacuous. "All positives in one seed" has p̄ ≤ 1/S and is vacuous for
+n ≤ log α / log(1 − 1/S): n ≤ 516 ≈ 3S for S = 173.
+
+Outside this band (k* ≥ 1), H3 remains a conjecture. Laplace order does not imply the tail
+inequality P(K ≤ k) ≤ P_Bin(X ≤ k) for k ≥ 1.
+
+*Exact check* (`scripts/h3_theorem.py`, `tests/test_h3_theorem.py`). The check uses
+two-level configurations with S = 173 and m = 5: j seeds at p_h and the rest at p_l.
+
+* H, the number of labeled transcripts from the high seeds, is
+  Hypergeometric(N, jm, n). Given H = h, K = Bin(h, p_h) + Bin(n − h, p_l). So P(K ≤ k) and
+  E[z^K] are finite sums.
+* The grid has 7344 configurations: j ≤ 170, p_l ∈ {0, 0.001, 0.003}, p_h ≤ 1, n ≤ N.
+  Of these, 3555 have a non-vacuous failure set, including 2986 with k* ≥ 1.
+* In every one, P(failure) ≤ P_Bin(n,p̄)(X ≤ k*). The largest ratio is 0.99998 and the
+  largest failure probability is 0.0499.
+* The lemma's inequality holds on a 21-point z grid up to rounding (2e−16).
+* The tests also check the lemma by full enumeration on arbitrary (not two-level) small
+  populations.
+
+*Literature* (searched before writing this, not exhaustive). The tools are classical:
+
+* Hoeffding (1963, Theorem 4): convex functions of sums without replacement versus with
+  replacement.
+* Hoeffding (1956): a sum of independent heterogeneous Bernoullis is less spread than
+  Bin(n, p̄). For c ≤ np̄ − 1, P(X ≤ c) ≤ P_Bin(n,p̄)(X ≤ c), as restated in Tang & Tang
+  (2023, Theorem 2.1) (TODO: verify against the 1956 paper).
+* Kemperman (1973) and Greene & Wellner (2017): convex-order extremality of the
+  hypergeometric among [0, 1] populations.
+
+None of these is stated for our mixture, a sample without replacement from transcripts
+whose outcomes are independent heterogeneous Bernoullis. Hoeffding (1956) alone does not
+give the corollary: it applies given L, with the random mean p̄_L, and averaging
+(1 − p̄_L)^n over L goes the wrong way by Jensen's inequality. We found no source for the
+lemma in this form and present it as a short consequence of Hoeffding (1963), not as a new
+result (TODO: ask a specialist whether it is folklore).
 
 **How E1 methods extend to E2 (not implemented).** Any valid E1 upper bound U₁ at level
 α₁ can be turned into an E2 bound by a union bound: given the seeds, K = Σ Y_i is a sum of
@@ -296,7 +384,13 @@ See docs/prereg.md (hierarchical generator, grid, metrics, success criterion).
 * Hoeffding, W. (1956). On the distribution of the number of successes in independent
   trials. *Annals of Mathematical Statistics*, 27(3), 713–721. (TODO: verify)
 * Hoeffding, W. (1963). Probability inequalities for sums of bounded random variables.
-  *JASA*, 58(301), 13–30.
+  *JASA*, 58(301), 13–30. (Theorem 4: sampling without vs with replacement, convex f.)
+* Greene, E., & Wellner, J. A. (2017). Exponential bounds for the hypergeometric
+  distribution. *Bernoulli*, 23(3), 1911–1950. arXiv:1507.08298. (TODO: verify pages)
+* Kemperman, J. H. B. (1973). Moment problems for sampling without replacement. I.
+  *Indagationes Mathematicae*, 35, 149–164.
+* Tang, W., & Tang, F. (2023). The Poisson binomial distribution — old & new.
+  *Statistical Science*, 38(1), 108–119. arXiv:1908.10024. (TODO: verify journal details)
 * Ottoboni, K., Stark, P. B., Lindeman, M., & McBurnett, N. (2018). Risk-limiting audits by
   stratified union-intersection tests of elections (SUITE). *E-Vote-ID 2018*, LNCS, Springer.
 * Spertus, J. V., & Stark, P. B. (2022). Sweeter than SUITE: Supermartingale stratified

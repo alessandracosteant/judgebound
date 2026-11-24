@@ -1,0 +1,28 @@
+{
+  "configurations": 7344,
+  "non_vacuous": 3555,
+  "non_vacuous_k_star_ge_1": 2986,
+  "max_ratio_fail_over_binomial": 0.9999805269165603,
+  "worst": {
+    "j": 170.0,
+    "p_l": 0.003,
+    "p_h": 0.005,
+    "n": 700.0,
+    "pbar": 0.0049653179190751445,
+    "n_pbar": 3.4757225433526013,
+    "k_star": 0.0,
+    "lemma_max_gap": -3.3306690738754696e-16,
+    "p_fail": 0.030672164758573785,
+    "p_fail_binomial": 0.030672762051828548,
+    "ratio": 0.9999805269165603
+  },
+  "max_p_fail": 0.04989976763660232,
+  "lemma_max_gap_over_z_grid": 2.220446049250313e-16,
+  "corollary_lambda_star_poisson": 4.743864518390578,
+  "corollary_n_max_at_p_0.01": 472,
+  "corollary_n_max_at_p_0.005": 946,
+  "one_seed_vacuous_up_to_n": 516,
+  "S": 173,
+  "m": 5,
+  "alpha": 0.05
+}
