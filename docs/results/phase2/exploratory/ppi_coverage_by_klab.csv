@@ -1,0 +1,21 @@
+method,family,K_lab,replicates,coverage
+cluster-ppi++,base,K_lab = 0,46771,0.10151589660259562
+cluster-ppi++,base,K_lab >= 1,133229,0.9327248572007596
+cluster-ppi++,conditional,K_lab = 0,9329,0.1777253724943724
+cluster-ppi++,conditional,K_lab >= 1,10671,0.9732921000843407
+cluster-ppi++,informative-bands,K_lab = 0,1946,0.13463514902363824
+cluster-ppi++,informative-bands,K_lab >= 1,3054,0.9554682383759004
+cluster-ppi++,informative-refusal,K_lab = 0,45296,0.10393853761921583
+cluster-ppi++,informative-refusal,K_lab >= 1,44704,0.961636542591267
+cluster-ppi++,judge-seed,K_lab = 0,43201,0.10754380685632277
+cluster-ppi++,judge-seed,K_lab >= 1,46799,0.9736960191457082
+ppi++,base,K_lab = 0,46771,0.0
+ppi++,base,K_lab >= 1,133229,0.9322144578132389
+ppi++,conditional,K_lab = 0,9329,0.0
+ppi++,conditional,K_lab >= 1,10671,0.9813513260238028
+ppi++,informative-bands,K_lab = 0,1946,0.0
+ppi++,informative-bands,K_lab >= 1,3054,0.9531761624099542
+ppi++,informative-refusal,K_lab = 0,45296,0.0
+ppi++,informative-refusal,K_lab >= 1,44704,0.9580127057981389
+ppi++,judge-seed,K_lab = 0,43201,0.0
+ppi++,judge-seed,K_lab >= 1,46799,0.9714951174170389
