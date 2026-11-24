@@ -1,0 +1,54 @@
+{
+  "inputs": {
+    "p": 0.01,
+    "sens": 0.9,
+    "spec": 0.98,
+    "N": 865,
+    "seeds": 173,
+    "budget": 50,
+    "target": 0.03,
+    "icc": 0.0,
+    "confidence": 0.95
+  },
+  "judge_positive_rate": 0.02880000000000002,
+  "designs": [
+    {
+      "name": "uniform",
+      "expected_upper": 0.08517387592494656,
+      "allocation": {
+        "all": 50
+      },
+      "labels_needed": 216,
+      "note": "exact, finite population of N transcripts"
+    },
+    {
+      "name": "stratified-neyman",
+      "expected_upper": 0.12748606290481165,
+      "allocation": {
+        "judge-": 35,
+        "judge+": 15
+      },
+      "labels_needed": 188,
+      "note": "exact, judge+/judge- strata, variance-optimal allocation"
+    },
+    {
+      "name": "stratified-min-upper",
+      "expected_upper": 0.10962594855132303,
+      "allocation": {
+        "judge-": 47,
+        "judge+": 3
+      },
+      "labels_needed": 189,
+      "note": "exact, judge+/judge- strata, bound-optimal allocation"
+    },
+    {
+      "name": "uniform-superpopulation",
+      "expected_upper": 0.08826527900841188,
+      "allocation": {
+        "all": 50
+      },
+      "labels_needed": 272,
+      "note": "approximate (CP with Kish n_eff), rate of the process"
+    }
+  ]
+}
