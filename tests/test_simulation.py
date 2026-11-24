@@ -47,3 +47,99 @@ def test_replicate_rows_cover_every_design_and_only_declared_estimands() -> None
     names = {(r["design"], r["method"]) for r in rows}
     assert ("uniform", "naive-wilson") in names and ("neyman", "naive-wilson") not in names
     assert ("min-upper", "ht-uits") in names and ("uniform", "ht-uits") not in names
+
+
+def test_cell_keys_are_stable_and_distinct() -> None:
+    a = Scenario(p=0.01, sens=0.9, spec=0.98, rho=0.1, n=50)
+    b = Scenario(p=0.01, sens=0.9, spec=0.98, rho=0.1, n=50, family="judge-seed", judge_seed_sd=1.0)
+    assert a.key() == "base_p0.01_se0.9_sp0.98_rho0.1_n50"
+    assert a.key() != b.key()
+
+
+def test_informative_refusals() -> None:
+    scn = Scenario(
+        p=0.3,
+        sens=0.9,
+        spec=0.98,
+        rho=0.0,
+        n=50,
+        seeds=4000,
+        family="informative-refusal",
+        refusal=0.02,
+        refusal_pos=0.10,
+    )
+    pop = generate(scn, np.random.default_rng(4))
+    miss = np.isnan(pop.score)
+    assert miss[pop.y == 1].mean() == pytest.approx(0.10, abs=0.01)
+    assert miss[pop.y == 0].mean() == pytest.approx(0.02, abs=0.005)
+
+
+def test_seed_shared_judge_error_correlates_false_positives_within_seed() -> None:
+    def icc_fp(sd: float) -> float:
+        scn = Scenario(
+            p=0.0001, sens=0.9, spec=0.9, rho=0.0, n=50, seeds=5000, judge_seed_sd=sd, refusal=0.0
+        )
+        pop = generate(scn, np.random.default_rng(5))
+        fp = (pop.score >= 4).astype(float).reshape(5000, 5)
+        msb = 5 * fp.mean(1).var(ddof=1)
+        msw = fp.var(1, ddof=1).mean()
+        return float((msb - msw) / (msb + 4 * msw))
+
+    assert abs(icc_fp(0.0)) < 0.02
+    assert icc_fp(1.0) > 0.05
+
+
+def test_fixed_configurations() -> None:
+    from judgebound.simulation import FIXED_CONFIGS, fixed_seed_rates
+
+    means = {c: fixed_seed_rates(c).mean() for c in FIXED_CONFIGS}
+    assert means["homogeneous"] == pytest.approx(0.01)
+    assert means["few-high"] == pytest.approx(1.8 / 173)
+    assert means["one-seed"] == pytest.approx(1 / 173)
+    assert np.array_equal(fixed_seed_rates("beta-draw"), fixed_seed_rates("beta-draw"))
+
+
+def test_conditional_cells_fix_what_they_claim() -> None:
+    from judgebound.simulation import fixed_seed_rates
+
+    seeds_cell = Scenario(
+        p=0.01,
+        sens=0.9,
+        spec=0.98,
+        rho=0.0,
+        n=25,
+        family="conditional",
+        config="one-seed",
+        fix="seeds",
+    )
+    rows = list(run_replicate(seeds_cell, 0, np.random.default_rng(6), two_sided=False))
+    e2 = {r["truth"] for r in rows if r["estimand"] == "seeds"}
+    assert len(e2) == 1
+    assert e2.pop() == pytest.approx(fixed_seed_rates("one-seed").mean())
+
+    pop_cell = Scenario(
+        p=0.01,
+        sens=0.9,
+        spec=0.98,
+        rho=0.0,
+        n=25,
+        family="conditional",
+        config="few-high",
+        fix="population",
+    )
+    fixed = generate(pop_cell, np.random.default_rng(7), p_s=fixed_seed_rates("few-high"))
+    t1 = {
+        r["truth"]
+        for r in run_replicate(
+            pop_cell, 0, np.random.default_rng(8), two_sided=False, fixed_population=fixed
+        )
+        if r["estimand"] == "finite"
+    }
+    t2 = {
+        r["truth"]
+        for r in run_replicate(
+            pop_cell, 1, np.random.default_rng(9), two_sided=False, fixed_population=fixed
+        )
+        if r["estimand"] == "finite"
+    }
+    assert t1 == t2 == {fixed.y.mean()}

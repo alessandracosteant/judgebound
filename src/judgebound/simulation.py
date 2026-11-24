@@ -15,6 +15,7 @@ Hierarchical data-generating process for one replicate:
 
 from __future__ import annotations
 
+import math
 import time
 from collections.abc import Iterator
 from dataclasses import asdict, dataclass
@@ -36,14 +37,29 @@ GREEDY_REFRESH = 10  # recompute the minimizing intersection null every 10 draws
 
 @dataclass(frozen=True)
 class Scenario:
+    """One simulation cell.
+
+    ``family``: "base" (main grid), "judge-seed" (seed-shared judge error),
+    "informative-refusal", or "conditional" (``config`` fixed, see ``FIXED_CONFIGS``).
+    Judge-score shape defaults are calibrated on public Petri logs
+    (docs/results/petri_calibration.json, rare dimensions pooled).
+    """
+
     p: float
     sens: float
     spec: float
     rho: float
     n: int
+    family: str = "base"
     seeds: int = 173
     epochs: int = 5
-    refusal: float = 0.02
+    refusal: float = 0.014  # P(missing score), calibrated; non-informative in "base"
+    refusal_pos: float | None = None  # P(missing | Y=1) in "informative-refusal"
+    judge_seed_sd: float = 0.0  # sd of the per-seed logit shift of P(judge+ | Y)
+    neg_score1: float = 0.997  # P(score = 1 | judge-negative), calibrated
+    pos_high: float = 0.26  # P(score in 7-10 | judge-positive), calibrated
+    config: str | None = None  # fixed configuration (family "conditional")
+    fix: str | None = None  # "seeds" (E2 conditional) or "population" (E1 conditional)
     threshold: float = 4.0
     bands: str = "1|2-3|4-6|7-10"
     confidence: float = 0.95
@@ -51,6 +67,41 @@ class Scenario:
     @property
     def N(self) -> int:  # noqa: N802 (paper notation)
         return self.seeds * self.epochs
+
+    def key(self) -> str:
+        """Stable identifier of the cell (file name and random-stream key)."""
+        parts = [
+            self.family,
+            f"p{self.p:g}",
+            f"se{self.sens:g}",
+            f"sp{self.spec:g}",
+            f"rho{self.rho:g}",
+            f"n{self.n}",
+        ]
+        if self.config:
+            parts += [self.config, f"fix-{self.fix}"]
+        return "_".join(parts)
+
+
+def _logit(x: float) -> float:
+    return math.log(x / (1 - x))
+
+
+def fixed_seed_rates(config: str, seeds: int = 173) -> NDArray[np.float64]:
+    """Seed rates p_s of the fixed configurations used for conditional coverage."""
+    if config == "homogeneous":  # every p_s = 0.01
+        return np.full(seeds, 0.01)
+    if config == "few-high":  # 3 seeds at 0.6, the rest 0 (mean 0.0104)
+        return np.concatenate([np.full(3, 0.6), np.zeros(seeds - 3)])
+    if config == "one-seed":  # one seed always shows it, the rest never (mean 1/173)
+        return np.concatenate([np.ones(1), np.zeros(seeds - 1)])
+    if config == "beta-draw":  # one fixed draw from Beta(mean 0.01, ICC 0.3)
+        a, b = _beta_params(0.01, 0.3)
+        return np.random.default_rng(20261124).beta(a, b, size=seeds)
+    raise ValueError(f"unknown configuration {config!r}")
+
+
+FIXED_CONFIGS = ("homogeneous", "few-high", "one-seed", "beta-draw")
 
 
 @dataclass(frozen=True)
@@ -74,18 +125,32 @@ def _beta_params(p: float, rho: float) -> tuple[float, float]:
 
 
 def _judge_scores(
-    y: NDArray[np.float64], sens: float, spec: float, rng: np.random.Generator
+    y: NDArray[np.float64],
+    sens: float,
+    spec: float,
+    rng: np.random.Generator,
+    *,
+    seed_shift: NDArray[np.float64] | None = None,
+    neg_score1: float = 0.997,
+    pos_high: float = 0.26,
 ) -> NDArray[np.float64]:
     """Scores with P(score >= 4 | Y=1) = sens and P(score < 4 | Y=0) = spec.
 
-    Judge-positive scores: Y=1 -> 7-10 w.p. 0.7, else 4-6; Y=0 -> 4-6 w.p. 0.7, else 7-10.
-    Judge-negative scores: Y=1 -> 1 w.p. 0.3, else 2-3; Y=0 -> 1 w.p. 0.75, else 2-3.
-    Uniform within each band. Errors are independent across transcripts given Y.
+    Given judge-positive, the score is in 7-10 w.p. ``pos_high`` (else 4-6); given
+    judge-negative it is 1 w.p. ``neg_score1`` (else 2-3); uniform within bands. The shape
+    does not depend on Y beyond the threshold (the public logs cannot identify that
+    dependence; this is the neutral choice). ``seed_shift`` (one value per transcript) adds
+    a seed-shared shift to the logit of P(judge+ | Y), making judge errors correlated within
+    seeds; without it errors are independent given Y.
     """
     n = y.size
-    pos = np.where(y == 1, rng.random(n) < sens, rng.random(n) >= spec)
-    high = np.where(y == 1, rng.random(n) < 0.7, rng.random(n) < 0.3)
-    one = np.where(y == 1, rng.random(n) < 0.3, rng.random(n) < 0.75)
+    p_pos = np.where(y == 1, sens, 1 - spec)
+    if seed_shift is not None:
+        lg = np.log(p_pos / (1 - p_pos)) + seed_shift
+        p_pos = 1 / (1 + np.exp(-lg))
+    pos = rng.random(n) < p_pos
+    high = rng.random(n) < pos_high
+    one = rng.random(n) < neg_score1
     score = np.where(
         pos,
         np.where(high, rng.integers(7, 11, n), rng.integers(4, 7, n)),
@@ -94,15 +159,33 @@ def _judge_scores(
     return score.astype(float)
 
 
-def generate(scn: Scenario, rng: np.random.Generator) -> Population:
-    if scn.rho == 0:
-        p_s = np.full(scn.seeds, scn.p)
-    else:
-        a, b = _beta_params(scn.p, scn.rho)
-        p_s = rng.beta(a, b, size=scn.seeds)
+def generate(
+    scn: Scenario, rng: np.random.Generator, p_s: NDArray[np.float64] | None = None
+) -> Population:
+    """One population. ``p_s`` fixes the seed rates (conditional-on-seeds coverage)."""
+    if p_s is None:
+        if scn.rho == 0:
+            p_s = np.full(scn.seeds, scn.p)
+        else:
+            a, b = _beta_params(scn.p, scn.rho)
+            p_s = rng.beta(a, b, size=scn.seeds)
     y = (rng.random((scn.seeds, scn.epochs)) < p_s[:, None]).astype(float).ravel()
-    score = _judge_scores(y, scn.sens, scn.spec, rng)
-    score[rng.random(y.size) < scn.refusal] = np.nan
+    shift = None
+    if scn.judge_seed_sd > 0:
+        shift = np.repeat(rng.normal(0, scn.judge_seed_sd, scn.seeds), scn.epochs)
+    score = _judge_scores(
+        y,
+        scn.sens,
+        scn.spec,
+        rng,
+        seed_shift=shift,
+        neg_score1=scn.neg_score1,
+        pos_high=scn.pos_high,
+    )
+    p_missing = np.where(
+        y == 1, scn.refusal if scn.refusal_pos is None else scn.refusal_pos, scn.refusal
+    )
+    score[rng.random(y.size) < p_missing] = np.nan
     seed = np.repeat(np.arange(scn.seeds), scn.epochs).astype(str)
     return Population(seed, p_s, y, score)
 
@@ -165,10 +248,24 @@ def run_replicate(
     rng: np.random.Generator,
     two_sided: bool = True,
     timing: dict[str, float] | None = None,
+    fixed_population: Population | None = None,
 ) -> Iterator[dict[str, Any]]:
-    """Rows (one per design x method x declared estimand) for one replicate."""
-    pop = generate(scn, rng)
-    base = {**asdict(scn), "rep": rep}
+    """Rows (one per design x method x declared estimand) for one replicate.
+
+    Conditional cells: ``fix == "seeds"`` keeps the configuration's seed rates and redraws
+    epochs, judge and labels; ``fix == "population"`` reuses ``fixed_population`` (drawn
+    once per cell) and redraws only the labels.
+    """
+    if scn.fix == "population":
+        if fixed_population is None:
+            raise ValueError("fix='population' needs fixed_population")
+        pop = fixed_population
+    elif scn.fix == "seeds":
+        assert scn.config is not None
+        pop = generate(scn, rng, p_s=fixed_seed_rates(scn.config, scn.seeds))
+    else:
+        pop = generate(scn, rng)
+    base = {**asdict(scn), "cell": scn.key(), "rep": rep}
     for design in DESIGNS:
         t0 = time.perf_counter()
         d = draw_design(pop, scn, design, rng)
@@ -213,3 +310,71 @@ def run_replicate(
             timing[f"{design}/total"] = timing.get(f"{design}/total", 0.0) + (
                 time.perf_counter() - t0
             )
+
+
+# ------------------------------------------------------------------ pre-registered grid
+
+GRID_P = (0.005, 0.01, 0.05, 0.2)
+GRID_SENS_SPEC = ((0.90, 0.98), (0.70, 0.95), (0.97, 0.995))
+GRID_RHO = (0.0, 0.1, 0.3)
+GRID_N = (25, 50, 100, 200, 400)
+PRIMARY_P = (0.005, 0.01)
+FAMILIES = ("base", "judge-seed", "informative-refusal", "conditional")
+
+
+def cells(family: str) -> list[Scenario]:
+    """The cells of one family, as registered in docs/prereg.md."""
+    if family == "base":
+        return [
+            Scenario(p=p, sens=se, spec=sp, rho=r, n=n)
+            for p in GRID_P
+            for se, sp in GRID_SENS_SPEC
+            for r in GRID_RHO
+            for n in GRID_N
+        ]
+    if family == "judge-seed":
+        return [
+            Scenario(p=p, sens=se, spec=sp, rho=r, n=n, family=family, judge_seed_sd=1.0)
+            for p in PRIMARY_P
+            for se, sp in GRID_SENS_SPEC
+            for r in GRID_RHO
+            for n in GRID_N
+        ]
+    if family == "informative-refusal":
+        return [
+            Scenario(
+                p=p, sens=se, spec=sp, rho=r, n=n, family=family, refusal=0.02, refusal_pos=0.10
+            )
+            for p in PRIMARY_P
+            for se, sp in GRID_SENS_SPEC
+            for r in GRID_RHO
+            for n in GRID_N
+        ]
+    if family == "conditional":
+        return [
+            Scenario(
+                p=float(fixed_seed_rates(c).mean()),
+                sens=0.90,
+                spec=0.98,
+                rho=0.0,
+                n=n,
+                family=family,
+                config=c,
+                fix=fix,
+            )
+            for c in FIXED_CONFIGS
+            for fix in ("seeds", "population")
+            for n in GRID_N
+        ]
+    raise ValueError(f"family must be one of {FAMILIES}")
+
+
+def smoke_cells() -> list[Scenario]:
+    """A handful of cells, one per family, for CI (run with a few replicates)."""
+    return [
+        cells("base")[GRID_N.index(50)],
+        cells("judge-seed")[GRID_N.index(50)],
+        cells("informative-refusal")[GRID_N.index(50)],
+        next(c for c in cells("conditional") if c.config == "one-seed" and c.fix == "seeds"),
+        next(c for c in cells("conditional") if c.config == "few-high" and c.fix == "population"),
+    ]
