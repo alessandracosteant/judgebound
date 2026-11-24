@@ -1,0 +1,17 @@
+{
+  "design": {
+    "scenarios": 40,
+    "variations_per_scenario": 5,
+    "replications": 4000,
+    "tau": 1.2,
+    "sigma": 1.6
+  },
+  "true_sd_of_mean": 0.1909900657136395,
+  "mean_stderr_variations_independent": 0.12371623896385346,
+  "mean_stderr_clustered_by_scenario": 0.1892873913012879,
+  "mean_observed_icc": 0.33174951330120644,
+  "kish_design_effect_1_plus_(V-1)icc": 2.326998053204826,
+  "observed_variance_ratio_clustered_over_iid": 2.360956061906396,
+  "coverage_95_variations_independent": 0.8015,
+  "coverage_95_clustered_t": 0.95
+}

@@ -8,46 +8,47 @@
     "budget": 50,
     "target": 0.03,
     "icc": 0.0,
-    "confidence": 0.95
+    "confidence": 0.95,
+    "sides": "upper"
   },
   "judge_positive_rate": 0.02880000000000002,
   "designs": [
     {
       "name": "uniform",
-      "expected_upper": 0.08517387592494656,
+      "expected_upper": 0.07178210108495853,
       "allocation": {
         "all": 50
       },
-      "labels_needed": 216,
+      "labels_needed": 177,
       "note": "exact, finite population of N transcripts"
     },
     {
       "name": "stratified-neyman",
-      "expected_upper": 0.12748606290481165,
+      "expected_upper": 0.11049125088733394,
       "allocation": {
         "judge-": 35,
         "judge+": 15
       },
-      "labels_needed": 188,
+      "labels_needed": 160,
       "note": "exact, judge+/judge- strata, variance-optimal allocation"
     },
     {
       "name": "stratified-min-upper",
-      "expected_upper": 0.10962594855132303,
+      "expected_upper": 0.09568625424169529,
       "allocation": {
-        "judge-": 47,
-        "judge+": 3
+        "judge-": 46,
+        "judge+": 4
       },
-      "labels_needed": 189,
+      "labels_needed": 160,
       "note": "exact, judge+/judge- strata, bound-optimal allocation"
     },
     {
       "name": "uniform-superpopulation",
-      "expected_upper": 0.08826527900841188,
+      "expected_upper": 0.07432033273823403,
       "allocation": {
         "all": 50
       },
-      "labels_needed": 272,
+      "labels_needed": 209,
       "note": "approximate (CP with Kish n_eff), rate of the process"
     }
   ]

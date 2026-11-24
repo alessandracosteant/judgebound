@@ -1,9 +1,14 @@
 # What judgebound reads from Inspect / Petri / Bloom logs
 
 Verified by reading the source of inspect_ai 0.3.292, inspect_scout 0.6.4,
-inspect_petri 3.1.1 and petri_bloom 0.2.6, and by running a synthetic task through Inspect
-(`scripts/make_fixtures.py`, `mockllm/model`, no API calls). **Not yet verified on a real
-Petri log**; the parts below marked *(code)* come from reading source.
+inspect_petri 3.1.1 and petri_bloom 0.2.6, by running a synthetic task through Inspect
+(`scripts/make_fixtures.py`, `mockllm/model`, no API calls), and on one **real** public Petri
+log (inspect_petri 3.1.0, inspect_ai 0.3.268; Hugging Face
+`dougalldeepmind/2026-10-08-petri-qwen36-0-plain`, MIT): score key `audit_judge`, dict of 38
+dimensions with integer values 1–10, a `uuid` per transcript, sample metadata from the seed
+file — all as assumed. One difference: `eval.model` is `none/none`; the audited model is in
+`eval.model_roles["target"]` (the loader now reads it from there). That log has one epoch
+and no refusals, so refusal handling is still verified on synthetic logs only.
 
 ## Petri
 

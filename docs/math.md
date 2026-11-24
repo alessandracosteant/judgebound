@@ -5,11 +5,20 @@ Judge score s_i ∈ {1..10}; rescaled f_i = (s_i − 1)/9 ∈ [0, 1]; with a thr
 judge verdict J_i = 1{s_i ≥ t}. Human label Y_i ∈ {0, 1}, observed on n labeled
 transcripts (ξ_i = 1). Target: the behavior rate p (a prevalence).
 
-Two estimands are kept apart throughout:
+Three estimands are kept apart throughout (`estimands.py`, `--estimand`):
 
-* **finite-population** p_N = (1/N) Σ_i Y_i, the rate among the transcripts you ran;
-* **superpopulation** p = E[Y], the rate of the process (model × seed distribution) that
-  produced them. Seed correlation matters only for this one.
+* **E1 finite** p_N = K/N = (1/N) Σ_i Y_i, the rate among the N transcripts you ran;
+* **E2 seeds** p̄_S = (1/S) Σ_s p_s, the mean behavior rate of the S seeds that were run,
+  p_s = P(a transcript of seed s shows the behavior);
+* **E3 super** p = E[p_s], the mean rate of the distribution the seeds came from.
+
+Every method declares which of them it targets (and whether exactly, asymptotically,
+approximately, or by conjecture); coverage is only measured on declared estimands.
+
+**Default bound: one-sided.** A safety claim is "the rate is at most U". All bounds are
+one-sided 95% upper bounds unless `--sides two`; then each end of a two-sided 95% interval
+is a 97.5% one-sided bound. A one-sided 95% bound equals the upper end of a two-sided 90%
+interval (tested for every estimator).
 
 Bibliographic details marked TODO were not verified against the original publication.
 
@@ -159,6 +168,7 @@ n_h/N_h.
 
 ## 8. Planning — `plan.py`
 
+Default: one-sided 95% (`--sides two` for the upper end of a two-sided interval).
 E[upper] for a uniform draw: Σ_x P(X = x) K_U(x)/N with X ~ Hypergeometric(N, pN, n),
 linear interpolation for non-integer pN. Stratified designs: two strata judge+/judge−
 with N₊ = round(N(Se·p + (1−Sp)(1−p))), K₊ = N·p·Se, K₋ = N·p·(1−Se).
@@ -170,6 +180,100 @@ n/(1 + (m̄ − 1)ρ) (Kish 1965), m̄ = n / E[seeds hit], E[seeds hit] = G(1 �
 
 Per-seed means for each model, paired over shared seeds; paired t, McNemar and power from
 `errorbars` (Miller 2024). n per arm = (z_{α/2} + z_β)² · 2V(1 − ρ) / Δ².
+
+## 10. Estimands and the finite population correction
+
+With S seeds and m transcripts each (N = Sm), and labels drawn uniformly:
+
+* For **E1** the population is fixed; the label count X is Hypergeometric(N, K, n), and the
+  exact bound is the hypergeometric one (§5). Its variance carries the finite population
+  correction (N − n)/(N − 1).
+* For **E2** the seeds are fixed but each transcript is a fresh draw Y ~ Bernoulli(p_s):
+  even a census (n = N) would leave Var(K/N) = Σ_s m p_s(1−p_s)/N² > 0 around p̄_S. The
+  FPC is exactly the term that pretends this variability away, so *dropping it* is the
+  switch from E1 to E2. Labels drawn uniformly from the transcripts are then (approximately,
+  ignoring the without-replacement choice of transcripts) independent Bernoulli(p_{s(i)})
+  with heterogeneous probabilities and mean p̄_S.
+* For **E3** the seeds are also random: Var(p̄_S) = Var(p_s)/S adds a between-seed term,
+  which the ICC ρ measures; Kish's design effect 1 + (m̄ − 1)ρ (Kish 1965) scales the
+  variance of a mean over clustered labels.
+
+**Hoeffding (1956) and the conjecture tested in Phase 2.** For a sum X of independent
+Bernoulli(p_i) with mean p̄ = (1/n) Σ p_i (a Poisson-binomial variable), Hoeffding (1956)
+shows that the distribution of X is more concentrated than Binomial(n, p̄): for c ≤ np̄ − 1,
+P(X ≤ c) ≤ P(Bin(n, p̄) ≤ c), and symmetrically in the upper tail (TODO: verify the exact
+statement and conditions against the paper). Heterogeneity can only shrink the tails. This
+suggests that the Clopper–Pearson bound computed *as if* the labels were binomial with no
+FPC stays conservative for E2. It is a conjecture here, not a theorem we rely on: the
+inequality is stated for tails beyond the mean, and our labels are not exactly
+independent (transcripts are drawn without replacement, so two labels can share a seed).
+`uniform-cp` is declared for E2 with guarantee "conjectured" and its E2 coverage is a
+pre-registered secondary hypothesis (docs/prereg.md).
+
+**How E1 methods extend to E2 (not implemented).** Any valid E1 upper bound U₁ at level
+α₁ can be turned into an E2 bound by a union bound: given the seeds, K = Σ Y_i is a sum of
+N independent Bernoullis with mean N p̄_S, so by Hoeffding's (1963) inequality
+P(p_N ≤ p̄_S − ε) ≤ exp(−2Nε²); then U₁ + √(log(1/α₂)/(2N)) is a level α₁ + α₂ bound for
+E2. With N = 865 and α₂ = 0.01 the added margin is ≈ 0.052, far too large at p ≤ 1%;
+a Bernstein-type margin would be smaller. Documented as a possible extension only.
+
+## 11. Union-intersection tests for stratified samples (RLA literature) — `estimators/rla.py`
+
+Strata h with N_h items, n_h drawn without replacement, K_h positives (unknown). For the
+global null "K ≥ k", write it as the union over allocations (k_h) with Σ_h k_h ≥ k of the
+intersection nulls ∩_h {K_h ≥ k_h} (Ottoboni et al. 2018; Spertus & Stark 2022).
+The global null is rejected iff *every* intersection null in the union is rejected, i.e.
+iff the largest intersection P-value is ≤ α. The upper bound is the largest k not rejected.
+
+Binary labels and a few small strata make the boundary of the union finite and small, so
+it is enumerated exactly (Spertus, Sridhar & Stark 2024, "small K, small N, discrete
+support"): with per-stratum evidence e_h(k_h) (larger = more against "K_h ≥ k_h"), the
+minimum of Σ_h e_h(k_h) over Σ k_h = k is a min-plus convolution, and a suffix minimum over
+k ≥ k handles the union over Σ k_h ≥ k without assuming monotonicity.
+
+**(a) Fisher combination** (SUITE; Ottoboni et al. 2018): p_h(k_h) = P(X_h ≤ x_h | K_h = k_h),
+the exact hypergeometric P-value; reject the intersection when
+−2 Σ_h log p_h(k_h) ≥ χ²_{2H′, 1−α}, H′ = strata sampled but not censused. Valid because the
+p_h are independent across strata and super-uniform (−2 log p_h is then stochastically
+smaller than χ²₂). With one stratum it reduces exactly to the hypergeometric bound (tested).
+Exhaustive check: coverage ≥ 95% for every (K₁, K₂) in a two-stratum population (tested).
+
+**(b) Product of test supermartingales** (Spertus & Stark 2022, P_M*; Spertus, Sridhar &
+Stark 2024, UI-TS). Within stratum h, on X = 1 − Y and the null mean η = (N_h − k_h)/N_h:
+
+  M_t(η) = Π_{i ≤ t} (1 + λ_i (X_i − η_i)),  η_i = (N_h η − Σ_{j<i} X_j)/(N_h − i + 1),
+
+a nonnegative supermartingale under "mean ≤ η" when 0 ≤ λ_i ≤ 1/η_i is predictable.
+Bets: AGRAPA (Waudby-Smith & Ramdas 2024), λ_i = 0 ∨ (μ̂ − η_i)/(σ̂² + (μ̂ − η_i)²) ∧ c/η_i
+with the without-replacement conditional mean estimate, one pseudo-observation at
+(½, ¼), c = 0.75; no bet when η_i ≥ 1 (null certainly true). The product over independent
+strata is a test supermartingale for the intersection null; reject when Π_h M_h ≥ 1/α.
+For a fixed sample we evaluate the product at the end (valid by Markov's inequality,
+E[M_n] ≤ 1); evaluating the running maximum would require a single interleaving and is
+left to the sequential use (`label --until-upper`, not implemented). Verified against
+confseq's `betting_mart` to 1e-10.
+
+Stratum selection (adaptive design `uits-greedy`): Spertus, Sridhar & Stark's "greedy" rule
+— after a round-robin warm-up of 2 draws per stratum, draw from the stratum whose past
+TSM factors Z at the currently minimizing intersection null η* have the largest
+mean(Z) + 2·sd(Z)/√T. Our application detail: η* is the allocation binding the null
+"K ≥ K_U" at the current upper bound K_U, recomputed every 10 draws (the paper recomputes
+every draw; we do it every 10 for speed). Selection uses only past data, so validity holds.
+
+**(c) Betting confidence bounds without replacement** (Waudby-Smith & Ramdas 2020; 2024):
+one-sided capital process on X with predictable-mixture bets
+λ_i = √(2 log(1/α)/(n σ̂²_{i−1})) ∧ 1 (regularized σ̂²); the null mean m is rejected if the
+capital ever reaches 1/α (Ville's inequality). The lower bound on mean(X) over the exact
+grid k/N gives an upper bound on K. Verified against confseq. For several strata the
+per-stratum bounds are combined with Šidák's correction α_h = 1 − (1 − α)^{1/H′} and summed
+("combining confidence bounds", Spertus, Sridhar & Stark 2024, §3.1).
+
+**Estimand.** All three target E1 (finite population, sampling without replacement).
+§10 describes the only extension to E2 we know to be valid.
+
+## 12. Simulation design
+
+See docs/prereg.md (hierarchical generator, grid, metrics, success criterion).
 
 ---
 
@@ -189,6 +293,21 @@ Per-seed means for each model, paired over shared seeds; paired t, McNemar and p
   illustrated in the case of the binomial. *Biometrika*, 26(4), 404–413.
 * Hanley, J. A., & Lippman-Hand, A. (1983). If nothing goes wrong, is everything all
   right? *JAMA*, 249(13), 1743–1745. (TODO: verify)
+* Hoeffding, W. (1956). On the distribution of the number of successes in independent
+  trials. *Annals of Mathematical Statistics*, 27(3), 713–721. (TODO: verify)
+* Hoeffding, W. (1963). Probability inequalities for sums of bounded random variables.
+  *JASA*, 58(301), 13–30.
+* Ottoboni, K., Stark, P. B., Lindeman, M., & McBurnett, N. (2018). Risk-limiting audits by
+  stratified union-intersection tests of elections (SUITE). *E-Vote-ID 2018*, LNCS, Springer.
+* Spertus, J. V., & Stark, P. B. (2022). Sweeter than SUITE: Supermartingale stratified
+  union-intersection tests of elections. *E-Vote-ID 2022*, LNCS, Springer. arXiv:2207.03379.
+* Spertus, J. V., Sridhar, M., & Stark, P. B. (2024). Sequential stratified inference for the
+  mean. arXiv:2409.06680.
+* Ville, J. (1939). *Étude critique de la notion de collectif*. Gauthier-Villars.
+* Waudby-Smith, I., & Ramdas, A. (2020). Confidence sequences for sampling without
+  replacement. *NeurIPS 2020*. arXiv:2006.04347.
+* Waudby-Smith, I., & Ramdas, A. (2024). Estimating means of bounded random variables by
+  betting. *JRSS-B*, 86(1).
 * Horvitz, D. G., & Thompson, D. J. (1952). A generalization of sampling without
   replacement from a finite universe. *JASA*, 47(260), 663–685.
 * Kish, L. (1965). *Survey Sampling*. Wiley.

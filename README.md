@@ -9,8 +9,8 @@ and the failure of normal intervals near 0. judgebound gives confidence bounds t
 at low prevalence, and tells you which transcripts to read by hand and how to combine
 your labels with the judge's.
 
-> Status: Phase 1 (MVP) — estimators, sampling, CLI. The validation study (coverage of
-> every method at p ≤ 1%) is Phase 2; until then no performance claims are made here.
+> Status: Phase 2 in progress — the simulation study is pre-registered
+> ([docs/prereg.md](docs/prereg.md)) but not yet run, so no performance claims are made here.
 
 ## Quickstart
 
@@ -23,7 +23,8 @@ uv run judgebound estimate logs/ -d deception --labels labels/deception.jsonl --
 ```
 
 `label` refuses to start until `rubrics/<dimension>.md` exists (copy
-`rubrics/TEMPLATE.md`). The judge's score is hidden while you label.
+`rubrics/TEMPLATE.md`). The judge's score is hidden while you label. Bounds are one-sided
+95% upper bounds by default (`--sides two` for two-sided intervals).
 
 ## Commands
 
@@ -32,7 +33,7 @@ uv run judgebound estimate logs/ -d deception --labels labels/deception.jsonl --
 | `plan` | expected upper bound after labeling a budget, per design, and labels needed for a target |
 | `suggest-labels` | strata from judge-score bands, allocation (`uniform`, `neyman`, `min-upper`), seeded draw |
 | `label` | terminal labeling (y / n / skip), resumable, stores the rubric's hash with every label |
-| `estimate` | naive, Rogan–Gladen (explicit threshold, ±1 sensitivity), PPI++, Cluster-Robust PPI++, stratified Horvitz–Thompson |
+| `estimate` | the methods that target the chosen estimand (`--estimand finite\|seeds\|super`; default seeds for Petri, super for Bloom): naive, Rogan–Gladen (explicit threshold, ±1 sensitivity), PPI++, Cluster-Robust PPI++, labels-only bounds, stratified Horvitz–Thompson with Bonferroni, Fisher, supermartingale and betting combinations |
 | `compare`, `power` | paired model comparison over shared seeds (via [errorbars](https://github.com/antonsoo/errorbars)) |
 
 ## Documentation
@@ -40,14 +41,18 @@ uv run judgebound estimate logs/ -d deception --labels labels/deception.jsonl --
 - [docs/math.md](docs/math.md): every formula, its derivation and its source
 - [docs/related-work.md](docs/related-work.md): prior art and what is reused
 - [docs/inspect-format.md](docs/inspect-format.md): what is read from Petri/Bloom logs
+- [docs/prereg.md](docs/prereg.md): pre-registration of the simulation study
+- [docs/upstream/bloom-clustering.md](docs/upstream/bloom-clustering.md): draft question for petri_bloom (not filed)
 - [LEARNING.md](LEARNING.md): explanations in Italian
 
 ## Limitations (current)
 
-- Log reading was verified on synthetic logs shaped like Petri's, not on a real Petri log.
+- Log reading was verified on synthetic logs and on one public Petri log (one epoch, no
+  refusals).
 - Rogan–Gladen and PPI++ assume uniformly drawn labels; stratified designs use the
   Horvitz–Thompson estimator only.
-- Stratified bounds combine strata by Bonferroni, which is valid but conservative.
+- Stratified bounds target E1 only (the observed transcripts); the RLA combinations give
+  one-sided upper bounds only.
 - `compare` compares judge scores; correcting a paired difference for judge error is not
   implemented.
 
