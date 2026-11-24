@@ -115,9 +115,9 @@ base,base_p0.01_se0.7_sp0.95_rho0_n200,uniform,cluster-ppi++,super,asymptotic,20
 base,base_p0.01_se0.7_sp0.95_rho0_n200,uniform,ppi++,seeds,asymptotic,200,0.01,876,1000,916,direct,9910,15,5.2659300099264e-20,,,,,True,confirmed (level 1)
 base,base_p0.01_se0.7_sp0.95_rho0_n25,uniform,cluster-ppi++,super,asymptotic,25,0.01,438,1000,916,direct,9910,20,0.0,,,,,True,confirmed (level 1)
 base,base_p0.01_se0.7_sp0.95_rho0_n25,uniform,ppi++,seeds,asymptotic,25,0.01,224,1000,916,direct,9910,15,0.0,,,,,True,confirmed (level 1)
-base,base_p0.01_se0.7_sp0.95_rho0_n400,min-upper,ht-bonferroni-jeffreys,finite,approximate,400,0.01,932,1000,916,rerun,9910,3,0.007407716199192093,,,,,False,pending re-run
-base,base_p0.01_se0.7_sp0.95_rho0_n400,uniform,cluster-ppi++,super,asymptotic,400,0.01,899,1000,916,direct,9910,20,3.9082087230192854e-11,,,,,True,confirmed (level 1)
-base,base_p0.01_se0.7_sp0.95_rho0_n400,uniform,ppi++,seeds,asymptotic,400,0.01,907,1000,916,direct,9910,15,1.3217533831304644e-08,,,,,True,confirmed (level 1)
+base,base_p0.01_se0.7_sp0.95_rho0_n400,min-upper,ht-bonferroni-jeffreys,finite,approximate,400,0.01,932,1000,916,rerun,9910,3,0.007407716199192093,3752.0,4000.0,0.00042082607108175014,0.938,True,confirmed (level 2)
+base,base_p0.01_se0.7_sp0.95_rho0_n400,uniform,cluster-ppi++,super,asymptotic,400,0.01,899,1000,916,direct,9910,20,3.9082087230192854e-11,3562.0,4000.0,3.0723248050487334e-51,0.8905,True,confirmed (level 1)
+base,base_p0.01_se0.7_sp0.95_rho0_n400,uniform,ppi++,seeds,asymptotic,400,0.01,907,1000,916,direct,9910,15,1.3217533831304644e-08,3573.0,4000.0,3.0739202722388784e-47,0.89325,True,confirmed (level 1)
 base,base_p0.01_se0.7_sp0.95_rho0_n50,uniform,cluster-ppi++,super,asymptotic,50,0.01,446,1000,916,direct,9910,20,0.0,,,,,True,confirmed (level 1)
 base,base_p0.01_se0.7_sp0.95_rho0_n50,uniform,ppi++,seeds,asymptotic,50,0.01,391,1000,916,direct,9910,15,0.0,,,,,True,confirmed (level 1)
 base,base_p0.01_se0.97_sp0.995_rho0.1_n100,uniform,cluster-ppi++,super,asymptotic,100,0.01,578,1000,916,direct,9910,20,1.7906933930276517e-268,,,,,True,confirmed (level 1)
@@ -182,14 +182,14 @@ base,base_p0.01_se0.9_sp0.98_rho0_n50,uniform,cluster-ppi++,super,asymptotic,50,
 base,base_p0.01_se0.9_sp0.98_rho0_n50,uniform,ppi++,seeds,asymptotic,50,0.01,391,1000,916,direct,9910,15,0.0,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.7_sp0.95_rho0.1_n100,uniform,cluster-ppi++,super,asymptotic,100,0.05,863,1000,916,direct,9910,20,5.795801525966335e-26,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.7_sp0.95_rho0.1_n100,uniform,ppi++,seeds,asymptotic,100,0.05,856,1000,916,direct,9910,15,1.9837256131786323e-29,,,,,True,confirmed (level 1)
-base,base_p0.05_se0.7_sp0.95_rho0.1_n200,neyman,ht-bonferroni-jeffreys,finite,approximate,200,0.05,923,1000,916,rerun,9910,7,0.00015945477154370296,,,,,False,pending re-run
-base,base_p0.05_se0.7_sp0.95_rho0.1_n200,uniform,cluster-ppi++,super,asymptotic,200,0.05,900,1000,916,direct,9910,20,8.410251084877745e-11,,,,,True,confirmed (level 1)
-base,base_p0.05_se0.7_sp0.95_rho0.1_n200,uniform,ppi++,seeds,asymptotic,200,0.05,901,1000,916,direct,9910,15,1.7904014112103855e-10,,,,,True,confirmed (level 1)
+base,base_p0.05_se0.7_sp0.95_rho0.1_n200,neyman,ht-bonferroni-jeffreys,finite,approximate,200,0.05,923,1000,916,rerun,9910,7,0.00015945477154370296,3755.0,4000.0,0.0008594546340889133,0.93875,True,confirmed (level 2)
+base,base_p0.05_se0.7_sp0.95_rho0.1_n200,uniform,cluster-ppi++,super,asymptotic,200,0.05,900,1000,916,direct,9910,20,8.410251084877745e-11,3638.0,4000.0,1.6619817762025944e-26,0.9095,True,confirmed (level 1)
+base,base_p0.05_se0.7_sp0.95_rho0.1_n200,uniform,ppi++,seeds,asymptotic,200,0.05,901,1000,916,direct,9910,15,1.7904014112103855e-10,3635.0,4000.0,2.3934046324025293e-27,0.90875,True,confirmed (level 1)
 base,base_p0.05_se0.7_sp0.95_rho0.1_n25,uniform,cluster-ppi++,super,asymptotic,25,0.05,722,1000,916,direct,9910,20,2.7214672936729747e-123,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.7_sp0.95_rho0.1_n25,uniform,ppi++,seeds,asymptotic,25,0.05,710,1000,916,direct,9910,15,7.93963635864959e-134,,,,,True,confirmed (level 1)
-base,base_p0.05_se0.7_sp0.95_rho0.1_n400,neyman,ht-bonferroni-jeffreys,finite,approximate,400,0.05,932,1000,916,rerun,9910,7,0.007407716199192093,,,,,False,pending re-run
-base,base_p0.05_se0.7_sp0.95_rho0.1_n400,uniform,cluster-ppi++,super,asymptotic,400,0.05,916,1000,916,direct,9910,20,3.847004977367603e-06,,,,,True,confirmed (level 1)
-base,base_p0.05_se0.7_sp0.95_rho0.1_n400,uniform,ppi++,seeds,asymptotic,400,0.05,925,1000,916,rerun,9910,15,0.0004113434417590803,,,,,False,pending re-run
+base,base_p0.05_se0.7_sp0.95_rho0.1_n400,neyman,ht-bonferroni-jeffreys,finite,approximate,400,0.05,932,1000,916,rerun,9910,7,0.007407716199192093,3750.0,4000.0,0.00025624786650337424,0.9375,True,confirmed (level 2)
+base,base_p0.05_se0.7_sp0.95_rho0.1_n400,uniform,cluster-ppi++,super,asymptotic,400,0.05,916,1000,916,direct,9910,20,3.847004977367603e-06,3650.0,4000.0,2.942930638984066e-23,0.9125,True,confirmed (level 1)
+base,base_p0.05_se0.7_sp0.95_rho0.1_n400,uniform,ppi++,seeds,asymptotic,400,0.05,925,1000,916,rerun,9910,15,0.0004113434417590803,3705.0,4000.0,6.140043836704517e-11,0.92625,True,confirmed (level 2)
 base,base_p0.05_se0.7_sp0.95_rho0.1_n50,uniform,cluster-ppi++,super,asymptotic,50,0.05,855,1000,916,direct,9910,20,6.141694455254681e-30,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.7_sp0.95_rho0.1_n50,uniform,ppi++,seeds,asymptotic,50,0.05,823,1000,916,direct,9910,15,5.737169057267895e-48,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.7_sp0.95_rho0.3_n100,uniform,cluster-ppi++,super,asymptotic,100,0.05,860,1000,916,direct,9910,20,1.9915872381105284e-27,,,,,True,confirmed (level 1)
@@ -203,14 +203,14 @@ base,base_p0.05_se0.7_sp0.95_rho0.3_n50,uniform,cluster-ppi++,super,asymptotic,5
 base,base_p0.05_se0.7_sp0.95_rho0.3_n50,uniform,ppi++,seeds,asymptotic,50,0.05,841,1000,916,direct,9910,15,2.0135910732275024e-37,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.7_sp0.95_rho0_n100,uniform,cluster-ppi++,super,asymptotic,100,0.05,902,1000,916,direct,9910,20,3.7701983351807905e-10,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.7_sp0.95_rho0_n100,uniform,ppi++,seeds,asymptotic,100,0.05,884,1000,916,direct,9910,15,1.1502640877765127e-16,,,,,True,confirmed (level 1)
-base,base_p0.05_se0.7_sp0.95_rho0_n200,neyman,ht-bonferroni-jeffreys,finite,approximate,200,0.05,931,1000,916,rerun,9910,7,0.005108727486328285,,,,,False,pending re-run
-base,base_p0.05_se0.7_sp0.95_rho0_n200,uniform,cluster-ppi++,super,asymptotic,200,0.05,894,1000,916,direct,9910,20,7.223731675274369e-13,,,,,True,confirmed (level 1)
-base,base_p0.05_se0.7_sp0.95_rho0_n200,uniform,ppi++,seeds,asymptotic,200,0.05,896,1000,916,direct,9910,15,3.678882378242193e-12,,,,,True,confirmed (level 1)
+base,base_p0.05_se0.7_sp0.95_rho0_n200,neyman,ht-bonferroni-jeffreys,finite,approximate,200,0.05,931,1000,916,rerun,9910,7,0.005108727486328285,3722.0,4000.0,4.770941793015404e-08,0.9305,True,confirmed (level 2)
+base,base_p0.05_se0.7_sp0.95_rho0_n200,uniform,cluster-ppi++,super,asymptotic,200,0.05,894,1000,916,direct,9910,20,7.223731675274369e-13,3627.0,4000.0,1.1965681621228e-29,0.90675,True,confirmed (level 1)
+base,base_p0.05_se0.7_sp0.95_rho0_n200,uniform,ppi++,seeds,asymptotic,200,0.05,896,1000,916,direct,9910,15,3.678882378242193e-12,3599.0,4000.0,2.470511781354865e-38,0.89975,True,confirmed (level 1)
 base,base_p0.05_se0.7_sp0.95_rho0_n25,uniform,cluster-ppi++,super,asymptotic,25,0.05,731,1000,916,direct,9910,20,1.356910289750424e-115,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.7_sp0.95_rho0_n25,uniform,ppi++,seeds,asymptotic,25,0.05,719,1000,916,direct,9910,15,6.758837838258912e-126,,,,,True,confirmed (level 1)
-base,base_p0.05_se0.7_sp0.95_rho0_n400,neyman,ht-bonferroni-jeffreys,finite,approximate,400,0.05,934,1000,916,rerun,9910,7,0.014930406206287663,,,,,False,pending re-run
-base,base_p0.05_se0.7_sp0.95_rho0_n400,uniform,cluster-ppi++,super,asymptotic,400,0.05,917,1000,916,rerun,9910,20,6.802573092085227e-06,,,,,False,pending re-run
-base,base_p0.05_se0.7_sp0.95_rho0_n400,uniform,ppi++,seeds,asymptotic,400,0.05,916,1000,916,direct,9910,15,3.847004977367603e-06,,,,,True,confirmed (level 1)
+base,base_p0.05_se0.7_sp0.95_rho0_n400,neyman,ht-bonferroni-jeffreys,finite,approximate,400,0.05,934,1000,916,rerun,9910,7,0.014930406206287663,3768.0,4000.0,0.012464842302816423,0.942,False,not confirmed
+base,base_p0.05_se0.7_sp0.95_rho0_n400,uniform,cluster-ppi++,super,asymptotic,400,0.05,917,1000,916,rerun,9910,20,6.802573092085227e-06,3676.0,4000.0,6.83907576573145e-17,0.919,True,confirmed (level 2)
+base,base_p0.05_se0.7_sp0.95_rho0_n400,uniform,ppi++,seeds,asymptotic,400,0.05,916,1000,916,direct,9910,15,3.847004977367603e-06,3673.0,4000.0,1.408351834044503e-17,0.91825,True,confirmed (level 1)
 base,base_p0.05_se0.7_sp0.95_rho0_n50,uniform,cluster-ppi++,super,asymptotic,50,0.05,860,1000,916,direct,9910,20,1.9915872381105284e-27,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.7_sp0.95_rho0_n50,uniform,ppi++,seeds,asymptotic,50,0.05,849,1000,916,direct,9910,15,4.581349167614046e-33,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.97_sp0.995_rho0.1_n100,uniform,cluster-ppi++,super,asymptotic,100,0.05,890,1000,916,direct,9910,20,2.4628031393313457e-14,,,,,True,confirmed (level 1)
@@ -219,23 +219,23 @@ base,base_p0.05_se0.97_sp0.995_rho0.1_n200,uniform,cluster-ppi++,super,asymptoti
 base,base_p0.05_se0.97_sp0.995_rho0.1_n200,uniform,ppi++,seeds,asymptotic,200,0.05,897,1000,916,direct,9910,15,8.17324946980132e-12,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.97_sp0.995_rho0.1_n25,uniform,cluster-ppi++,super,asymptotic,25,0.05,665,1000,916,direct,9910,20,5.614895304735923e-176,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.97_sp0.995_rho0.1_n25,uniform,ppi++,seeds,asymptotic,25,0.05,686,1000,916,direct,9910,15,8.466614354280519e-156,,,,,True,confirmed (level 1)
-base,base_p0.05_se0.97_sp0.995_rho0.1_n400,uniform,cluster-ppi++,super,asymptotic,400,0.05,886,1000,916,direct,9910,20,7.155238590511341e-16,,,,,True,confirmed (level 1)
-base,base_p0.05_se0.97_sp0.995_rho0.1_n400,uniform,ppi++,seeds,asymptotic,400,0.05,917,1000,916,rerun,9910,15,6.802573092085227e-06,,,,,False,pending re-run
-base,base_p0.05_se0.97_sp0.995_rho0.1_n400,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,400,0.05,925,1000,916,rerun,9910,19,0.0004113434417590803,,,,,False,pending re-run
+base,base_p0.05_se0.97_sp0.995_rho0.1_n400,uniform,cluster-ppi++,super,asymptotic,400,0.05,886,1000,916,direct,9910,20,7.155238590511341e-16,3576.0,4000.0,3.5894393040564505e-46,0.894,True,confirmed (level 1)
+base,base_p0.05_se0.97_sp0.995_rho0.1_n400,uniform,ppi++,seeds,asymptotic,400,0.05,917,1000,916,rerun,9910,15,6.802573092085227e-06,3669.0,4000.0,1.6358959073414829e-18,0.91725,True,confirmed (level 2)
+base,base_p0.05_se0.97_sp0.995_rho0.1_n400,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,400,0.05,925,1000,916,rerun,9910,19,0.0004113434417590803,3719.0,4000.0,1.5920930381510103e-08,0.92975,True,confirmed (level 2)
 base,base_p0.05_se0.97_sp0.995_rho0.1_n50,uniform,cluster-ppi++,super,asymptotic,50,0.05,864,1000,916,direct,9910,20,1.7532946028233314e-25,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.97_sp0.995_rho0.1_n50,uniform,ppi++,seeds,asymptotic,50,0.05,856,1000,916,direct,9910,15,1.9837256131786323e-29,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.97_sp0.995_rho0.3_n100,uniform,cluster-ppi++,super,asymptotic,100,0.05,879,1000,916,direct,9910,20,1.0092112201749438e-18,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.97_sp0.995_rho0.3_n100,uniform,ppi++,seeds,asymptotic,100,0.05,880,1000,916,direct,9910,15,2.6514781041944248e-18,,,,,True,confirmed (level 1)
-base,base_p0.05_se0.97_sp0.995_rho0.3_n200,uniform,cluster-ppi++,super,asymptotic,200,0.05,851,1000,916,direct,9910,20,5.212431471219959e-32,,,,,True,confirmed (level 1)
-base,base_p0.05_se0.97_sp0.995_rho0.3_n200,uniform,ppi++,seeds,asymptotic,200,0.05,912,1000,916,direct,9910,15,3.4811280236199654e-07,,,,,True,confirmed (level 1)
-base,base_p0.05_se0.97_sp0.995_rho0.3_n200,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,200,0.05,923,1000,916,rerun,9910,19,0.00015945477154370296,,,,,False,pending re-run
-base,base_p0.05_se0.97_sp0.995_rho0.3_n200,uniform,rogan-gladen-delta-cluster,super,asymptotic,200,0.05,923,1000,916,rerun,9910,8,0.00015945477154370296,,,,,False,pending re-run
+base,base_p0.05_se0.97_sp0.995_rho0.3_n200,uniform,cluster-ppi++,super,asymptotic,200,0.05,851,1000,916,direct,9910,20,5.212431471219959e-32,3520.0,4000.0,1.0127469681727671e-67,0.88,True,confirmed (level 1)
+base,base_p0.05_se0.97_sp0.995_rho0.3_n200,uniform,ppi++,seeds,asymptotic,200,0.05,912,1000,916,direct,9910,15,3.4811280236199654e-07,3658.0,4000.0,3.3658965736880277e-21,0.9145,True,confirmed (level 1)
+base,base_p0.05_se0.97_sp0.995_rho0.3_n200,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,200,0.05,923,1000,916,rerun,9910,19,0.00015945477154370296,3758.0,4000.0,0.0016928693502580802,0.9395,True,confirmed (level 2)
+base,base_p0.05_se0.97_sp0.995_rho0.3_n200,uniform,rogan-gladen-delta-cluster,super,asymptotic,200,0.05,923,1000,916,rerun,9910,8,0.00015945477154370296,3761.0,4000.0,0.003215422265939498,0.94025,True,confirmed (level 2)
 base,base_p0.05_se0.97_sp0.995_rho0.3_n25,uniform,cluster-ppi++,super,asymptotic,25,0.05,670,1000,916,direct,9910,20,4.291232384820251e-171,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.97_sp0.995_rho0.3_n25,uniform,ppi++,seeds,asymptotic,25,0.05,690,1000,916,direct,9910,15,4.6941227281562365e-152,,,,,True,confirmed (level 1)
-base,base_p0.05_se0.97_sp0.995_rho0.3_n400,uniform,cluster-ppi++,super,asymptotic,400,0.05,884,1000,916,direct,9910,20,1.1502640877765127e-16,,,,,True,confirmed (level 1)
-base,base_p0.05_se0.97_sp0.995_rho0.3_n400,uniform,ppi++,seeds,asymptotic,400,0.05,930,1000,916,rerun,9910,15,0.0034743586988461453,,,,,False,pending re-run
-base,base_p0.05_se0.97_sp0.995_rho0.3_n400,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,400,0.05,928,1000,916,rerun,9910,19,0.0015415873669927234,,,,,False,pending re-run
-base,base_p0.05_se0.97_sp0.995_rho0.3_n400,uniform,rogan-gladen-delta-cluster,super,asymptotic,400,0.05,935,1000,916,rerun,9910,8,0.020749899365538903,,,,,False,pending re-run
+base,base_p0.05_se0.97_sp0.995_rho0.3_n400,uniform,cluster-ppi++,super,asymptotic,400,0.05,884,1000,916,direct,9910,20,1.1502640877765127e-16,3465.0,4000.0,5.1100234195011284e-92,0.86625,True,confirmed (level 1)
+base,base_p0.05_se0.97_sp0.995_rho0.3_n400,uniform,ppi++,seeds,asymptotic,400,0.05,930,1000,916,rerun,9910,15,0.0034743586988461453,3724.0,4000.0,9.733396230162065e-08,0.931,True,confirmed (level 2)
+base,base_p0.05_se0.97_sp0.995_rho0.3_n400,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,400,0.05,928,1000,916,rerun,9910,19,0.0015415873669927234,3703.0,4000.0,2.619950572145235e-11,0.92575,True,confirmed (level 2)
+base,base_p0.05_se0.97_sp0.995_rho0.3_n400,uniform,rogan-gladen-delta-cluster,super,asymptotic,400,0.05,935,1000,916,rerun,9910,8,0.020749899365538903,3737.0,4000.0,6.929262391756015e-06,0.93425,True,confirmed (level 2)
 base,base_p0.05_se0.97_sp0.995_rho0.3_n50,uniform,cluster-ppi++,super,asymptotic,50,0.05,816,1000,916,direct,9910,20,2.478607937172231e-52,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.97_sp0.995_rho0.3_n50,uniform,ppi++,seeds,asymptotic,50,0.05,806,1000,916,direct,9910,15,8.237637642182516e-59,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.97_sp0.995_rho0_n100,uniform,cluster-ppi++,super,asymptotic,100,0.05,886,1000,916,direct,9910,20,7.155238590511341e-16,,,,,True,confirmed (level 1)
@@ -244,8 +244,8 @@ base,base_p0.05_se0.97_sp0.995_rho0_n200,uniform,cluster-ppi++,super,asymptotic,
 base,base_p0.05_se0.97_sp0.995_rho0_n200,uniform,ppi++,seeds,asymptotic,200,0.05,904,1000,916,direct,9910,15,1.6175370626624211e-09,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.97_sp0.995_rho0_n25,uniform,cluster-ppi++,super,asymptotic,25,0.05,635,1000,916,direct,9910,20,2.755206725542231e-206,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.97_sp0.995_rho0_n25,uniform,ppi++,seeds,asymptotic,25,0.05,657,1000,916,direct,9910,15,6.841160385602089e-184,,,,,True,confirmed (level 1)
-base,base_p0.05_se0.97_sp0.995_rho0_n400,uniform,cluster-ppi++,super,asymptotic,400,0.05,917,1000,916,rerun,9910,20,6.802573092085227e-06,,,,,False,pending re-run
-base,base_p0.05_se0.97_sp0.995_rho0_n400,uniform,ppi++,seeds,asymptotic,400,0.05,915,1000,916,direct,9910,15,2.148849613209731e-06,,,,,True,confirmed (level 1)
+base,base_p0.05_se0.97_sp0.995_rho0_n400,uniform,cluster-ppi++,super,asymptotic,400,0.05,917,1000,916,rerun,9910,20,6.802573092085227e-06,3632.0,4000.0,3.3554090154586256e-28,0.908,True,confirmed (level 2)
+base,base_p0.05_se0.97_sp0.995_rho0_n400,uniform,ppi++,seeds,asymptotic,400,0.05,915,1000,916,direct,9910,15,2.148849613209731e-06,3625.0,4000.0,3.0895283453545605e-30,0.90625,True,confirmed (level 1)
 base,base_p0.05_se0.97_sp0.995_rho0_n50,uniform,cluster-ppi++,super,asymptotic,50,0.05,835,1000,916,direct,9910,20,7.951756466733041e-41,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.97_sp0.995_rho0_n50,uniform,ppi++,seeds,asymptotic,50,0.05,836,1000,916,direct,9910,15,2.989662276990389e-40,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.9_sp0.98_rho0.1_n100,uniform,cluster-ppi++,super,asymptotic,100,0.05,885,1000,916,direct,9910,20,2.8827314955990774e-16,,,,,True,confirmed (level 1)
@@ -254,11 +254,11 @@ base,base_p0.05_se0.9_sp0.98_rho0.1_n200,uniform,cluster-ppi++,super,asymptotic,
 base,base_p0.05_se0.9_sp0.98_rho0.1_n200,uniform,ppi++,seeds,asymptotic,200,0.05,898,1000,916,direct,9910,15,1.7967766616996465e-11,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.9_sp0.98_rho0.1_n25,uniform,cluster-ppi++,super,asymptotic,25,0.05,672,1000,916,direct,9910,20,3.73402483242796e-169,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.9_sp0.98_rho0.1_n25,uniform,ppi++,seeds,asymptotic,25,0.05,665,1000,916,direct,9910,15,5.614895304735923e-176,,,,,True,confirmed (level 1)
-base,base_p0.05_se0.9_sp0.98_rho0.1_n400,min-upper,ht-bonferroni-jeffreys,finite,approximate,400,0.05,920,1000,916,rerun,9910,3,3.4886449757935225e-05,,,,,False,pending re-run
-base,base_p0.05_se0.9_sp0.98_rho0.1_n400,neyman,ht-bonferroni-jeffreys,finite,approximate,400,0.05,902,1000,916,direct,9910,7,3.7701983351807905e-10,,,,,True,confirmed (level 1)
-base,base_p0.05_se0.9_sp0.98_rho0.1_n400,uniform,cluster-ppi++,super,asymptotic,400,0.05,909,1000,916,direct,9910,20,5.0649899888677466e-08,,,,,True,confirmed (level 1)
-base,base_p0.05_se0.9_sp0.98_rho0.1_n400,uniform,ppi++,seeds,asymptotic,400,0.05,931,1000,916,rerun,9910,15,0.005108727486328285,,,,,False,pending re-run
-base,base_p0.05_se0.9_sp0.98_rho0.1_n400,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,400,0.05,935,1000,916,rerun,9910,19,0.020749899365538903,,,,,False,pending re-run
+base,base_p0.05_se0.9_sp0.98_rho0.1_n400,min-upper,ht-bonferroni-jeffreys,finite,approximate,400,0.05,920,1000,916,rerun,9910,3,3.4886449757935225e-05,3697.0,4000.0,1.86989197228031e-12,0.92425,True,confirmed (level 2)
+base,base_p0.05_se0.9_sp0.98_rho0.1_n400,neyman,ht-bonferroni-jeffreys,finite,approximate,400,0.05,902,1000,916,direct,9910,7,3.7701983351807905e-10,3625.0,4000.0,3.0895283453545605e-30,0.90625,True,confirmed (level 1)
+base,base_p0.05_se0.9_sp0.98_rho0.1_n400,uniform,cluster-ppi++,super,asymptotic,400,0.05,909,1000,916,direct,9910,20,5.0649899888677466e-08,3636.0,4000.0,4.579863485847595e-27,0.909,True,confirmed (level 1)
+base,base_p0.05_se0.9_sp0.98_rho0.1_n400,uniform,ppi++,seeds,asymptotic,400,0.05,931,1000,916,rerun,9910,15,0.005108727486328285,3667.0,4000.0,5.467789484654805e-19,0.91675,True,confirmed (level 2)
+base,base_p0.05_se0.9_sp0.98_rho0.1_n400,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,400,0.05,935,1000,916,rerun,9910,19,0.020749899365538903,3764.0,4000.0,0.0058886305819254685,0.941,False,not confirmed
 base,base_p0.05_se0.9_sp0.98_rho0.1_n50,uniform,cluster-ppi++,super,asymptotic,50,0.05,871,1000,916,direct,9910,20,3.203093378713916e-22,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.9_sp0.98_rho0.1_n50,uniform,ppi++,seeds,asymptotic,50,0.05,855,1000,916,direct,9910,15,6.141694455254681e-30,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.9_sp0.98_rho0.3_n100,uniform,cluster-ppi++,super,asymptotic,100,0.05,872,1000,916,direct,9910,20,9.04631251199399e-22,,,,,True,confirmed (level 1)
@@ -267,11 +267,11 @@ base,base_p0.05_se0.9_sp0.98_rho0.3_n200,uniform,cluster-ppi++,super,asymptotic,
 base,base_p0.05_se0.9_sp0.98_rho0.3_n200,uniform,ppi++,seeds,asymptotic,200,0.05,915,1000,916,direct,9910,15,2.148849613209731e-06,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.9_sp0.98_rho0.3_n25,uniform,cluster-ppi++,super,asymptotic,25,0.05,667,1000,916,direct,9910,20,5.11087059101415e-174,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.9_sp0.98_rho0.3_n25,uniform,ppi++,seeds,asymptotic,25,0.05,672,1000,916,direct,9910,15,3.73402483242796e-169,,,,,True,confirmed (level 1)
-base,base_p0.05_se0.9_sp0.98_rho0.3_n400,min-upper,ht-bonferroni-jeffreys,finite,approximate,400,0.05,911,1000,916,direct,9910,3,1.8526674186006942e-07,,,,,True,confirmed (level 1)
-base,base_p0.05_se0.9_sp0.98_rho0.3_n400,neyman,ht-bonferroni-jeffreys,finite,approximate,400,0.05,925,1000,916,rerun,9910,7,0.0004113434417590803,,,,,False,pending re-run
-base,base_p0.05_se0.9_sp0.98_rho0.3_n400,uniform,cluster-ppi++,super,asymptotic,400,0.05,880,1000,916,direct,9910,20,2.6514781041944248e-18,,,,,True,confirmed (level 1)
-base,base_p0.05_se0.9_sp0.98_rho0.3_n400,uniform,ppi++,seeds,asymptotic,400,0.05,925,1000,916,rerun,9910,15,0.0004113434417590803,,,,,False,pending re-run
-base,base_p0.05_se0.9_sp0.98_rho0.3_n400,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,400,0.05,932,1000,916,rerun,9910,19,0.007407716199192093,,,,,False,pending re-run
+base,base_p0.05_se0.9_sp0.98_rho0.3_n400,min-upper,ht-bonferroni-jeffreys,finite,approximate,400,0.05,911,1000,916,direct,9910,3,1.8526674186006942e-07,3718.0,4000.0,1.0961455173609311e-08,0.9295,True,confirmed (level 1)
+base,base_p0.05_se0.9_sp0.98_rho0.3_n400,neyman,ht-bonferroni-jeffreys,finite,approximate,400,0.05,925,1000,916,rerun,9910,7,0.0004113434417590803,3684.0,4000.0,3.996798819741002e-15,0.921,True,confirmed (level 2)
+base,base_p0.05_se0.9_sp0.98_rho0.3_n400,uniform,cluster-ppi++,super,asymptotic,400,0.05,880,1000,916,direct,9910,20,2.6514781041944248e-18,3501.0,4000.0,8.863741877961457e-76,0.87525,True,confirmed (level 1)
+base,base_p0.05_se0.9_sp0.98_rho0.3_n400,uniform,ppi++,seeds,asymptotic,400,0.05,925,1000,916,rerun,9910,15,0.0004113434417590803,3721.0,4000.0,3.321548984049228e-08,0.93025,True,confirmed (level 2)
+base,base_p0.05_se0.9_sp0.98_rho0.3_n400,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,400,0.05,932,1000,916,rerun,9910,19,0.007407716199192093,3699.0,4000.0,4.571752691750951e-12,0.92475,True,confirmed (level 2)
 base,base_p0.05_se0.9_sp0.98_rho0.3_n50,uniform,cluster-ppi++,super,asymptotic,50,0.05,853,1000,916,direct,9910,20,5.748059788447827e-31,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.9_sp0.98_rho0.3_n50,uniform,ppi++,seeds,asymptotic,50,0.05,839,1000,916,direct,9910,15,1.5211863795036306e-38,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.9_sp0.98_rho0_n100,uniform,cluster-ppi++,super,asymptotic,100,0.05,891,1000,916,direct,9910,20,5.819110470172783e-14,,,,,True,confirmed (level 1)
@@ -280,171 +280,171 @@ base,base_p0.05_se0.9_sp0.98_rho0_n200,uniform,cluster-ppi++,super,asymptotic,20
 base,base_p0.05_se0.9_sp0.98_rho0_n200,uniform,ppi++,seeds,asymptotic,200,0.05,894,1000,916,direct,9910,15,7.223731675274369e-13,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.9_sp0.98_rho0_n25,uniform,cluster-ppi++,super,asymptotic,25,0.05,657,1000,916,direct,9910,20,6.841160385602089e-184,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.9_sp0.98_rho0_n25,uniform,ppi++,seeds,asymptotic,25,0.05,661,1000,916,direct,9910,15,6.422597682330947e-180,,,,,True,confirmed (level 1)
-base,base_p0.05_se0.9_sp0.98_rho0_n400,min-upper,ht-bonferroni-jeffreys,finite,approximate,400,0.05,918,1000,916,rerun,9910,3,1.1879839886104167e-05,,,,,False,pending re-run
-base,base_p0.05_se0.9_sp0.98_rho0_n400,neyman,ht-bonferroni-jeffreys,finite,approximate,400,0.05,916,1000,916,direct,9910,7,3.847004977367603e-06,,,,,True,confirmed (level 1)
-base,base_p0.05_se0.9_sp0.98_rho0_n400,uniform,cluster-ppi++,super,asymptotic,400,0.05,897,1000,916,direct,9910,20,8.17324946980132e-12,,,,,True,confirmed (level 1)
-base,base_p0.05_se0.9_sp0.98_rho0_n400,uniform,ppi++,seeds,asymptotic,400,0.05,894,1000,916,direct,9910,15,7.223731675274369e-13,,,,,True,confirmed (level 1)
+base,base_p0.05_se0.9_sp0.98_rho0_n400,min-upper,ht-bonferroni-jeffreys,finite,approximate,400,0.05,918,1000,916,rerun,9910,3,1.1879839886104167e-05,3700.0,4000.0,7.1110170613481426e-12,0.925,True,confirmed (level 2)
+base,base_p0.05_se0.9_sp0.98_rho0_n400,neyman,ht-bonferroni-jeffreys,finite,approximate,400,0.05,916,1000,916,direct,9910,7,3.847004977367603e-06,3653.0,4000.0,1.7816218482766491e-22,0.91325,True,confirmed (level 1)
+base,base_p0.05_se0.9_sp0.98_rho0_n400,uniform,cluster-ppi++,super,asymptotic,400,0.05,897,1000,916,direct,9910,20,8.17324946980132e-12,3669.0,4000.0,1.6358959073414829e-18,0.91725,True,confirmed (level 1)
+base,base_p0.05_se0.9_sp0.98_rho0_n400,uniform,ppi++,seeds,asymptotic,400,0.05,894,1000,916,direct,9910,15,7.223731675274369e-13,3674.0,4000.0,2.3927719149402016e-17,0.9185,True,confirmed (level 1)
 base,base_p0.05_se0.9_sp0.98_rho0_n50,uniform,cluster-ppi++,super,asymptotic,50,0.05,827,1000,916,direct,9910,20,1.541036693797738e-45,,,,,True,confirmed (level 1)
 base,base_p0.05_se0.9_sp0.98_rho0_n50,uniform,ppi++,seeds,asymptotic,50,0.05,815,1000,916,direct,9910,15,5.742658765243476e-53,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.1_n100,uniform,cluster-ppi++,super,asymptotic,100,0.2,928,1000,916,rerun,9910,20,0.0015415873669927234,,,,,False,pending re-run
-base,base_p0.2_se0.7_sp0.95_rho0.1_n100,uniform,naive-cluster-wilson,super,asymptotic,100,0.2,619,1000,916,direct,9910,15,3.8259493268656196e-223,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.1_n100,uniform,naive-wilson,seeds,asymptotic,100,0.2,576,1000,916,direct,9910,11,9.218016303895736e-271,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.1_n100,uniform,ppi++,seeds,asymptotic,100,0.2,935,1000,916,rerun,9910,15,0.020749899365538903,,,,,False,pending re-run
+base,base_p0.2_se0.7_sp0.95_rho0.1_n100,uniform,cluster-ppi++,super,asymptotic,100,0.2,928,1000,916,rerun,9910,20,0.0015415873669927234,3716.0,4000.0,5.1387894310681895e-09,0.929,True,confirmed (level 2)
+base,base_p0.2_se0.7_sp0.95_rho0.1_n100,uniform,naive-cluster-wilson,super,asymptotic,100,0.2,619,1000,916,direct,9910,15,3.8259493268656196e-223,2513.0,4000.0,0.0,0.62825,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0.1_n100,uniform,naive-wilson,seeds,asymptotic,100,0.2,576,1000,916,direct,9910,11,9.218016303895736e-271,2325.0,4000.0,0.0,0.58125,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0.1_n100,uniform,ppi++,seeds,asymptotic,100,0.2,935,1000,916,rerun,9910,15,0.020749899365538903,3703.0,4000.0,2.619950572145235e-11,0.92575,True,confirmed (level 2)
 base,base_p0.2_se0.7_sp0.95_rho0.1_n200,uniform,naive-cluster-wilson,super,asymptotic,200,0.2,609,1000,916,direct,9910,15,6.41702726669105e-234,,,,,True,confirmed (level 1)
 base,base_p0.2_se0.7_sp0.95_rho0.1_n200,uniform,naive-wilson,seeds,asymptotic,200,0.2,555,1000,916,direct,9910,11,3.230911668116406e-295,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.1_n25,uniform,cluster-ppi++,super,asymptotic,25,0.2,881,1000,916,direct,9910,20,6.9016126054026164e-18,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.1_n25,uniform,naive-cluster-wilson,super,asymptotic,25,0.2,621,1000,916,direct,9910,15,5.197759034950555e-221,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.1_n25,uniform,naive-wilson,seeds,asymptotic,25,0.2,580,1000,916,direct,9910,11,3.42210384239813e-266,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.1_n25,uniform,ppi++,seeds,asymptotic,25,0.2,865,1000,916,direct,9910,15,5.259512105003513e-25,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.1_n25,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,25,0.2,902,1000,916,direct,9910,19,3.7701983351807905e-10,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.1_n25,uniform,rogan-gladen-delta,seeds,asymptotic,25,0.2,916,1000,916,direct,9910,2,3.847004977367603e-06,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.1_n25,uniform,rogan-gladen-delta-cluster,super,asymptotic,25,0.2,918,1000,916,rerun,9910,8,1.1879839886104167e-05,,,,,False,pending re-run
+base,base_p0.2_se0.7_sp0.95_rho0.1_n25,uniform,cluster-ppi++,super,asymptotic,25,0.2,881,1000,916,direct,9910,20,6.9016126054026164e-18,3516.0,4000.0,2.1847602120841507e-69,0.879,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0.1_n25,uniform,naive-cluster-wilson,super,asymptotic,25,0.2,621,1000,916,direct,9910,15,5.197759034950555e-221,2477.0,4000.0,0.0,0.61925,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0.1_n25,uniform,naive-wilson,seeds,asymptotic,25,0.2,580,1000,916,direct,9910,11,3.42210384239813e-266,2302.0,4000.0,0.0,0.5755,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0.1_n25,uniform,ppi++,seeds,asymptotic,25,0.2,865,1000,916,direct,9910,15,5.259512105003513e-25,3457.0,4000.0,8.567152303643383e-96,0.86425,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0.1_n25,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,25,0.2,902,1000,916,direct,9910,19,3.7701983351807905e-10,3622.0,4000.0,3.965868409706144e-31,0.9055,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0.1_n25,uniform,rogan-gladen-delta,seeds,asymptotic,25,0.2,916,1000,916,direct,9910,2,3.847004977367603e-06,3651.0,4000.0,5.38029520665846e-23,0.91275,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0.1_n25,uniform,rogan-gladen-delta-cluster,super,asymptotic,25,0.2,918,1000,916,rerun,9910,8,1.1879839886104167e-05,3650.0,4000.0,2.942930638984066e-23,0.9125,True,confirmed (level 2)
 base,base_p0.2_se0.7_sp0.95_rho0.1_n400,uniform,naive-cluster-wilson,super,asymptotic,400,0.2,601,1000,916,direct,9910,15,1.1371334115092665e-242,,,,,True,confirmed (level 1)
 base,base_p0.2_se0.7_sp0.95_rho0.1_n400,uniform,naive-wilson,seeds,asymptotic,400,0.2,582,1000,916,direct,9910,11,6.433453437568421e-264,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.1_n50,uniform,cluster-ppi++,super,asymptotic,50,0.2,903,1000,916,direct,9910,20,7.852570286933632e-10,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.1_n50,uniform,naive-cluster-wilson,super,asymptotic,50,0.2,612,1000,916,direct,9910,15,1.1459172294248307e-230,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.1_n50,uniform,naive-wilson,seeds,asymptotic,50,0.2,558,1000,916,direct,9910,11,1.1234146751229406e-291,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.1_n50,uniform,ppi++,seeds,asymptotic,50,0.2,891,1000,916,direct,9910,15,5.819110470172783e-14,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.1_n50,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,50,0.2,929,1000,916,rerun,9910,19,0.0023303005476086377,,,,,False,pending re-run
-base,base_p0.2_se0.7_sp0.95_rho0.3_n100,uniform,cluster-ppi++,super,asymptotic,100,0.2,916,1000,916,direct,9910,20,3.847004977367603e-06,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.3_n100,uniform,naive-cluster-wilson,super,asymptotic,100,0.2,671,1000,916,direct,9910,15,4.012002923251031e-170,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.3_n100,uniform,naive-wilson,seeds,asymptotic,100,0.2,570,1000,916,direct,9910,11,1.1399957054361844e-277,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.3_n100,uniform,ppi++,seeds,asymptotic,100,0.2,919,1000,916,rerun,9910,15,2.0487436910132218e-05,,,,,False,pending re-run
-base,base_p0.2_se0.7_sp0.95_rho0.3_n200,uniform,cluster-ppi++,super,asymptotic,200,0.2,927,1000,916,rerun,9910,20,0.0010059773196300155,,,,,False,pending re-run
-base,base_p0.2_se0.7_sp0.95_rho0.3_n200,uniform,naive-cluster-wilson,super,asymptotic,200,0.2,681,1000,916,direct,9910,15,1.5946483178568656e-160,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.3_n200,uniform,naive-wilson,seeds,asymptotic,200,0.2,604,1000,916,direct,9910,11,2.245107686793188e-239,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.3_n200,uniform,ppi++,seeds,asymptotic,200,0.2,935,1000,916,rerun,9910,15,0.020749899365538903,,,,,False,pending re-run
-base,base_p0.2_se0.7_sp0.95_rho0.3_n25,uniform,cluster-ppi++,super,asymptotic,25,0.2,887,1000,916,direct,9910,20,1.7588440808752574e-15,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.3_n25,uniform,naive-cluster-wilson,super,asymptotic,25,0.2,672,1000,916,direct,9910,15,3.73402483242796e-169,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.3_n25,uniform,naive-wilson,seeds,asymptotic,25,0.2,569,1000,916,direct,9910,11,7.932594079283869e-279,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.3_n25,uniform,ppi++,seeds,asymptotic,25,0.2,875,1000,916,direct,9910,15,1.9322570638936057e-20,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.3_n25,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,25,0.2,929,1000,916,rerun,9910,19,0.0023303005476086377,,,,,False,pending re-run
-base,base_p0.2_se0.7_sp0.95_rho0.3_n25,uniform,rogan-gladen-delta,seeds,asymptotic,25,0.2,928,1000,916,rerun,9910,2,0.0015415873669927234,,,,,False,pending re-run
-base,base_p0.2_se0.7_sp0.95_rho0.3_n25,uniform,rogan-gladen-delta-cluster,super,asymptotic,25,0.2,920,1000,916,rerun,9910,8,3.4886449757935225e-05,,,,,False,pending re-run
-base,base_p0.2_se0.7_sp0.95_rho0.3_n400,uniform,cluster-ppi++,super,asymptotic,400,0.2,918,1000,916,rerun,9910,20,1.1879839886104167e-05,,,,,False,pending re-run
-base,base_p0.2_se0.7_sp0.95_rho0.3_n400,uniform,naive-cluster-wilson,super,asymptotic,400,0.2,683,1000,916,direct,9910,15,1.2551360112564533e-158,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.3_n400,uniform,naive-wilson,seeds,asymptotic,400,0.2,553,1000,916,direct,9910,11,1.3795371396785845e-297,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.3_n50,uniform,cluster-ppi++,super,asymptotic,50,0.2,912,1000,916,direct,9910,20,3.4811280236199654e-07,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.3_n50,uniform,naive-cluster-wilson,super,asymptotic,50,0.2,666,1000,916,direct,9910,15,5.36898893518519e-175,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.3_n50,uniform,naive-wilson,seeds,asymptotic,50,0.2,563,1000,916,direct,9910,11,8.267693417091168e-286,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.3_n50,uniform,ppi++,seeds,asymptotic,50,0.2,900,1000,916,direct,9910,15,8.410251084877745e-11,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0.3_n50,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,50,0.2,924,1000,916,rerun,9910,19,0.00025780724936102096,,,,,False,pending re-run
-base,base_p0.2_se0.7_sp0.95_rho0_n100,uniform,naive-cluster-wilson,super,asymptotic,100,0.2,600,1000,916,direct,9910,15,8.989127960279954e-244,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0_n100,uniform,naive-wilson,seeds,asymptotic,100,0.2,585,1000,916,direct,9910,11,1.608044690238761e-260,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0_n100,uniform,ppi++,seeds,asymptotic,100,0.2,930,1000,916,rerun,9910,15,0.0034743586988461453,,,,,False,pending re-run
-base,base_p0.2_se0.7_sp0.95_rho0_n200,uniform,cluster-ppi++,super,asymptotic,200,0.2,923,1000,916,rerun,9910,20,0.00015945477154370296,,,,,False,pending re-run
-base,base_p0.2_se0.7_sp0.95_rho0_n200,uniform,naive-cluster-wilson,super,asymptotic,200,0.2,570,1000,916,direct,9910,15,1.1399957054361844e-277,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0_n200,uniform,naive-wilson,seeds,asymptotic,200,0.2,562,1000,916,direct,9910,11,5.591618356386898e-287,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0_n200,uniform,ppi++,seeds,asymptotic,200,0.2,917,1000,916,rerun,9910,15,6.802573092085227e-06,,,,,False,pending re-run
-base,base_p0.2_se0.7_sp0.95_rho0_n25,uniform,cluster-ppi++,super,asymptotic,25,0.2,875,1000,916,direct,9910,20,1.9322570638936057e-20,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0_n25,uniform,naive-cluster-wilson,super,asymptotic,25,0.2,576,1000,916,direct,9910,15,9.218016303895736e-271,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0_n25,uniform,naive-wilson,seeds,asymptotic,25,0.2,547,1000,916,direct,9910,11,9.74703047912004e-305,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0_n25,uniform,ppi++,seeds,asymptotic,25,0.2,849,1000,916,direct,9910,15,4.581349167614046e-33,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0_n25,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,25,0.2,903,1000,916,direct,9910,19,7.852570286933632e-10,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0_n25,uniform,rogan-gladen-delta,seeds,asymptotic,25,0.2,916,1000,916,direct,9910,2,3.847004977367603e-06,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0_n25,uniform,rogan-gladen-delta-cluster,super,asymptotic,25,0.2,918,1000,916,rerun,9910,8,1.1879839886104167e-05,,,,,False,pending re-run
+base,base_p0.2_se0.7_sp0.95_rho0.1_n50,uniform,cluster-ppi++,super,asymptotic,50,0.2,903,1000,916,direct,9910,20,7.852570286933632e-10,3647.0,4000.0,4.727764498967181e-24,0.91175,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0.1_n50,uniform,naive-cluster-wilson,super,asymptotic,50,0.2,612,1000,916,direct,9910,15,1.1459172294248307e-230,2491.0,4000.0,0.0,0.62275,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0.1_n50,uniform,naive-wilson,seeds,asymptotic,50,0.2,558,1000,916,direct,9910,11,1.1234146751229406e-291,2275.0,4000.0,0.0,0.56875,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0.1_n50,uniform,ppi++,seeds,asymptotic,50,0.2,891,1000,916,direct,9910,15,5.819110470172783e-14,3604.0,4000.0,1.0329479611558349e-36,0.901,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0.1_n50,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,50,0.2,929,1000,916,rerun,9910,19,0.0023303005476086377,3733.0,4000.0,1.997998195733476e-06,0.93325,True,confirmed (level 2)
+base,base_p0.2_se0.7_sp0.95_rho0.3_n100,uniform,cluster-ppi++,super,asymptotic,100,0.2,916,1000,916,direct,9910,20,3.847004977367603e-06,3672.0,4000.0,8.26224137728624e-18,0.918,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0.3_n100,uniform,naive-cluster-wilson,super,asymptotic,100,0.2,671,1000,916,direct,9910,15,4.012002923251031e-170,2701.0,4000.0,0.0,0.67525,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0.3_n100,uniform,naive-wilson,seeds,asymptotic,100,0.2,570,1000,916,direct,9910,11,1.1399957054361844e-277,2324.0,4000.0,0.0,0.581,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0.3_n100,uniform,ppi++,seeds,asymptotic,100,0.2,919,1000,916,rerun,9910,15,2.0487436910132218e-05,3682.0,4000.0,1.4748380188206171e-15,0.9205,True,confirmed (level 2)
+base,base_p0.2_se0.7_sp0.95_rho0.3_n200,uniform,cluster-ppi++,super,asymptotic,200,0.2,927,1000,916,rerun,9910,20,0.0010059773196300155,3721.0,4000.0,3.321548984049228e-08,0.93025,True,confirmed (level 2)
+base,base_p0.2_se0.7_sp0.95_rho0.3_n200,uniform,naive-cluster-wilson,super,asymptotic,200,0.2,681,1000,916,direct,9910,15,1.5946483178568656e-160,2728.0,4000.0,0.0,0.682,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0.3_n200,uniform,naive-wilson,seeds,asymptotic,200,0.2,604,1000,916,direct,9910,11,2.245107686793188e-239,2309.0,4000.0,0.0,0.57725,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0.3_n200,uniform,ppi++,seeds,asymptotic,200,0.2,935,1000,916,rerun,9910,15,0.020749899365538903,3775.0,4000.0,0.03959906961359544,0.94375,False,not confirmed
+base,base_p0.2_se0.7_sp0.95_rho0.3_n25,uniform,cluster-ppi++,super,asymptotic,25,0.2,887,1000,916,direct,9910,20,1.7588440808752574e-15,3525.0,4000.0,1.1616545905950389e-65,0.88125,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0.3_n25,uniform,naive-cluster-wilson,super,asymptotic,25,0.2,672,1000,916,direct,9910,15,3.73402483242796e-169,2721.0,4000.0,0.0,0.68025,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0.3_n25,uniform,naive-wilson,seeds,asymptotic,25,0.2,569,1000,916,direct,9910,11,7.932594079283869e-279,2278.0,4000.0,0.0,0.5695,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0.3_n25,uniform,ppi++,seeds,asymptotic,25,0.2,875,1000,916,direct,9910,15,1.9322570638936057e-20,3463.0,4000.0,5.889811038293531e-93,0.86575,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0.3_n25,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,25,0.2,929,1000,916,rerun,9910,19,0.0023303005476086377,3656.0,4000.0,1.0487522471611394e-21,0.914,True,confirmed (level 2)
+base,base_p0.2_se0.7_sp0.95_rho0.3_n25,uniform,rogan-gladen-delta,seeds,asymptotic,25,0.2,928,1000,916,rerun,9910,2,0.0015415873669927234,3692.0,4000.0,1.882314846487065e-13,0.923,True,confirmed (level 2)
+base,base_p0.2_se0.7_sp0.95_rho0.3_n25,uniform,rogan-gladen-delta-cluster,super,asymptotic,25,0.2,920,1000,916,rerun,9910,8,3.4886449757935225e-05,3692.0,4000.0,1.882314846487065e-13,0.923,True,confirmed (level 2)
+base,base_p0.2_se0.7_sp0.95_rho0.3_n400,uniform,cluster-ppi++,super,asymptotic,400,0.2,918,1000,916,rerun,9910,20,1.1879839886104167e-05,3712.0,4000.0,1.080780474793785e-09,0.928,True,confirmed (level 2)
+base,base_p0.2_se0.7_sp0.95_rho0.3_n400,uniform,naive-cluster-wilson,super,asymptotic,400,0.2,683,1000,916,direct,9910,15,1.2551360112564533e-158,2732.0,4000.0,0.0,0.683,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0.3_n400,uniform,naive-wilson,seeds,asymptotic,400,0.2,553,1000,916,direct,9910,11,1.3795371396785845e-297,2295.0,4000.0,0.0,0.57375,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0.3_n50,uniform,cluster-ppi++,super,asymptotic,50,0.2,912,1000,916,direct,9910,20,3.4811280236199654e-07,3677.0,4000.0,1.1505247969569813e-16,0.91925,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0.3_n50,uniform,naive-cluster-wilson,super,asymptotic,50,0.2,666,1000,916,direct,9910,15,5.36898893518519e-175,2720.0,4000.0,0.0,0.68,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0.3_n50,uniform,naive-wilson,seeds,asymptotic,50,0.2,563,1000,916,direct,9910,11,8.267693417091168e-286,2287.0,4000.0,0.0,0.57175,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0.3_n50,uniform,ppi++,seeds,asymptotic,50,0.2,900,1000,916,direct,9910,15,8.410251084877745e-11,3624.0,4000.0,1.5630376886006517e-30,0.906,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0.3_n50,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,50,0.2,924,1000,916,rerun,9910,19,0.00025780724936102096,3766.0,4000.0,0.008637361611133883,0.9415,False,not confirmed
+base,base_p0.2_se0.7_sp0.95_rho0_n100,uniform,naive-cluster-wilson,super,asymptotic,100,0.2,600,1000,916,direct,9910,15,8.989127960279954e-244,2411.0,4000.0,0.0,0.60275,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0_n100,uniform,naive-wilson,seeds,asymptotic,100,0.2,585,1000,916,direct,9910,11,1.608044690238761e-260,2339.0,4000.0,0.0,0.58475,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0_n100,uniform,ppi++,seeds,asymptotic,100,0.2,930,1000,916,rerun,9910,15,0.0034743586988461453,3685.0,4000.0,6.546383006935489e-15,0.92125,True,confirmed (level 2)
+base,base_p0.2_se0.7_sp0.95_rho0_n200,uniform,cluster-ppi++,super,asymptotic,200,0.2,923,1000,916,rerun,9910,20,0.00015945477154370296,3734.0,4000.0,2.7423900695263785e-06,0.9335,True,confirmed (level 2)
+base,base_p0.2_se0.7_sp0.95_rho0_n200,uniform,naive-cluster-wilson,super,asymptotic,200,0.2,570,1000,916,direct,9910,15,1.1399957054361844e-277,2330.0,4000.0,0.0,0.5825,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0_n200,uniform,naive-wilson,seeds,asymptotic,200,0.2,562,1000,916,direct,9910,11,5.591618356386898e-287,2253.0,4000.0,0.0,0.56325,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0_n200,uniform,ppi++,seeds,asymptotic,200,0.2,917,1000,916,rerun,9910,15,6.802573092085227e-06,3697.0,4000.0,1.86989197228031e-12,0.92425,True,confirmed (level 2)
+base,base_p0.2_se0.7_sp0.95_rho0_n25,uniform,cluster-ppi++,super,asymptotic,25,0.2,875,1000,916,direct,9910,20,1.9322570638936057e-20,3531.0,4000.0,3.1802777929968456e-63,0.88275,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0_n25,uniform,naive-cluster-wilson,super,asymptotic,25,0.2,576,1000,916,direct,9910,15,9.218016303895736e-271,2355.0,4000.0,0.0,0.58875,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0_n25,uniform,naive-wilson,seeds,asymptotic,25,0.2,547,1000,916,direct,9910,11,9.74703047912004e-305,2289.0,4000.0,0.0,0.57225,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0_n25,uniform,ppi++,seeds,asymptotic,25,0.2,849,1000,916,direct,9910,15,4.581349167614046e-33,3434.0,4000.0,5.644448103333048e-107,0.8585,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0_n25,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,25,0.2,903,1000,916,direct,9910,19,7.852570286933632e-10,3569.0,4000.0,1.1187918809010222e-48,0.89225,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0_n25,uniform,rogan-gladen-delta,seeds,asymptotic,25,0.2,916,1000,916,direct,9910,2,3.847004977367603e-06,3659.0,4000.0,6.0015219834767046e-21,0.91475,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0_n25,uniform,rogan-gladen-delta-cluster,super,asymptotic,25,0.2,918,1000,916,rerun,9910,8,1.1879839886104167e-05,3652.0,4000.0,9.805860499169522e-23,0.913,True,confirmed (level 2)
 base,base_p0.2_se0.7_sp0.95_rho0_n400,uniform,naive-cluster-wilson,super,asymptotic,400,0.2,577,1000,916,direct,9910,15,1.2874126270509626e-269,,,,,True,confirmed (level 1)
 base,base_p0.2_se0.7_sp0.95_rho0_n400,uniform,naive-wilson,seeds,asymptotic,400,0.2,560,1000,916,direct,9910,11,2.526731498622347e-289,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0_n50,uniform,cluster-ppi++,super,asymptotic,50,0.2,909,1000,916,direct,9910,20,5.0649899888677466e-08,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0_n50,uniform,naive-cluster-wilson,super,asymptotic,50,0.2,590,1000,916,direct,9910,15,6.817826317536607e-255,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0_n50,uniform,naive-wilson,seeds,asymptotic,50,0.2,573,1000,916,direct,9910,11,3.301768520221306e-274,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0_n50,uniform,ppi++,seeds,asymptotic,50,0.2,902,1000,916,direct,9910,15,3.7701983351807905e-10,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.7_sp0.95_rho0_n50,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,50,0.2,934,1000,916,rerun,9910,19,0.014930406206287663,,,,,False,pending re-run
-base,base_p0.2_se0.97_sp0.995_rho0.1_n100,uniform,cluster-ppi++,super,asymptotic,100,0.2,925,1000,916,rerun,9910,20,0.0004113434417590803,,,,,False,pending re-run
-base,base_p0.2_se0.97_sp0.995_rho0.1_n100,uniform,ppi++,seeds,asymptotic,100,0.2,927,1000,916,rerun,9910,15,0.0010059773196300155,,,,,False,pending re-run
-base,base_p0.2_se0.97_sp0.995_rho0.1_n200,uniform,cluster-ppi++,super,asymptotic,200,0.2,923,1000,916,rerun,9910,20,0.00015945477154370296,,,,,False,pending re-run
-base,base_p0.2_se0.97_sp0.995_rho0.1_n200,uniform,naive-cluster-wilson,super,asymptotic,200,0.2,922,1000,916,rerun,9910,15,9.733741713276653e-05,,,,,False,pending re-run
-base,base_p0.2_se0.97_sp0.995_rho0.1_n200,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,200,0.2,934,1000,916,rerun,9910,19,0.014930406206287663,,,,,False,pending re-run
-base,base_p0.2_se0.97_sp0.995_rho0.1_n25,uniform,cluster-ppi++,super,asymptotic,25,0.2,885,1000,916,direct,9910,20,2.8827314955990774e-16,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.97_sp0.995_rho0.1_n25,uniform,naive-cluster-wilson,super,asymptotic,25,0.2,925,1000,916,rerun,9910,15,0.0004113434417590803,,,,,False,pending re-run
-base,base_p0.2_se0.97_sp0.995_rho0.1_n25,uniform,naive-wilson,seeds,asymptotic,25,0.2,934,1000,916,rerun,9910,11,0.014930406206287663,,,,,False,pending re-run
-base,base_p0.2_se0.97_sp0.995_rho0.1_n25,uniform,ppi++,seeds,asymptotic,25,0.2,857,1000,916,direct,9910,15,6.356077625663162e-29,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.97_sp0.995_rho0.1_n25,uniform,rogan-gladen-delta,seeds,asymptotic,25,0.2,935,1000,916,rerun,9910,2,0.020749899365538903,,,,,False,pending re-run
-base,base_p0.2_se0.97_sp0.995_rho0.1_n25,uniform,rogan-gladen-delta-cluster,super,asymptotic,25,0.2,932,1000,916,rerun,9910,8,0.007407716199192093,,,,,False,pending re-run
-base,base_p0.2_se0.97_sp0.995_rho0.1_n400,uniform,cluster-ppi++,super,asymptotic,400,0.2,934,1000,916,rerun,9910,20,0.014930406206287663,,,,,False,pending re-run
-base,base_p0.2_se0.97_sp0.995_rho0.1_n400,uniform,naive-wilson,seeds,asymptotic,400,0.2,935,1000,916,rerun,9910,11,0.020749899365538903,,,,,False,pending re-run
-base,base_p0.2_se0.97_sp0.995_rho0.1_n50,uniform,cluster-ppi++,super,asymptotic,50,0.2,920,1000,916,rerun,9910,20,3.4886449757935225e-05,,,,,False,pending re-run
-base,base_p0.2_se0.97_sp0.995_rho0.1_n50,uniform,naive-cluster-wilson,super,asymptotic,50,0.2,932,1000,916,rerun,9910,15,0.007407716199192093,,,,,False,pending re-run
-base,base_p0.2_se0.97_sp0.995_rho0.1_n50,uniform,ppi++,seeds,asymptotic,50,0.2,905,1000,916,direct,9910,15,3.294972180849795e-09,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.97_sp0.995_rho0.1_n50,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,50,0.2,919,1000,916,rerun,9910,19,2.0487436910132218e-05,,,,,False,pending re-run
-base,base_p0.2_se0.97_sp0.995_rho0.1_n50,uniform,rogan-gladen-delta-cluster,super,asymptotic,50,0.2,927,1000,916,rerun,9910,8,0.0010059773196300155,,,,,False,pending re-run
+base,base_p0.2_se0.7_sp0.95_rho0_n50,uniform,cluster-ppi++,super,asymptotic,50,0.2,909,1000,916,direct,9910,20,5.0649899888677466e-08,3669.0,4000.0,1.6358959073414829e-18,0.91725,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0_n50,uniform,naive-cluster-wilson,super,asymptotic,50,0.2,590,1000,916,direct,9910,15,6.817826317536607e-255,2371.0,4000.0,0.0,0.59275,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0_n50,uniform,naive-wilson,seeds,asymptotic,50,0.2,573,1000,916,direct,9910,11,3.301768520221306e-274,2306.0,4000.0,0.0,0.5765,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0_n50,uniform,ppi++,seeds,asymptotic,50,0.2,902,1000,916,direct,9910,15,3.7701983351807905e-10,3616.0,4000.0,6.044575806920911e-33,0.904,True,confirmed (level 1)
+base,base_p0.2_se0.7_sp0.95_rho0_n50,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,50,0.2,934,1000,916,rerun,9910,19,0.014930406206287663,3764.0,4000.0,0.0058886305819254685,0.941,False,not confirmed
+base,base_p0.2_se0.97_sp0.995_rho0.1_n100,uniform,cluster-ppi++,super,asymptotic,100,0.2,925,1000,916,rerun,9910,20,0.0004113434417590803,3718.0,4000.0,1.0961455173609311e-08,0.9295,True,confirmed (level 2)
+base,base_p0.2_se0.97_sp0.995_rho0.1_n100,uniform,ppi++,seeds,asymptotic,100,0.2,927,1000,916,rerun,9910,15,0.0010059773196300155,3702.0,4000.0,1.7023192753903788e-11,0.9255,True,confirmed (level 2)
+base,base_p0.2_se0.97_sp0.995_rho0.1_n200,uniform,cluster-ppi++,super,asymptotic,200,0.2,923,1000,916,rerun,9910,20,0.00015945477154370296,3725.0,4000.0,1.3824604292903852e-07,0.93125,True,confirmed (level 2)
+base,base_p0.2_se0.97_sp0.995_rho0.1_n200,uniform,naive-cluster-wilson,super,asymptotic,200,0.2,922,1000,916,rerun,9910,15,9.733741713276653e-05,3734.0,4000.0,2.7423900695263785e-06,0.9335,True,confirmed (level 2)
+base,base_p0.2_se0.97_sp0.995_rho0.1_n200,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,200,0.2,934,1000,916,rerun,9910,19,0.014930406206287663,3768.0,4000.0,0.012464842302816423,0.942,False,not confirmed
+base,base_p0.2_se0.97_sp0.995_rho0.1_n25,uniform,cluster-ppi++,super,asymptotic,25,0.2,885,1000,916,direct,9910,20,2.8827314955990774e-16,3574.0,4000.0,6.992061075673344e-47,0.8935,True,confirmed (level 1)
+base,base_p0.2_se0.97_sp0.995_rho0.1_n25,uniform,naive-cluster-wilson,super,asymptotic,25,0.2,925,1000,916,rerun,9910,15,0.0004113434417590803,3741.0,4000.0,2.2586128748926e-05,0.93525,True,confirmed (level 2)
+base,base_p0.2_se0.97_sp0.995_rho0.1_n25,uniform,naive-wilson,seeds,asymptotic,25,0.2,934,1000,916,rerun,9910,11,0.014930406206287663,3791.0,4000.0,0.2665129827645219,0.94775,False,not confirmed
+base,base_p0.2_se0.97_sp0.995_rho0.1_n25,uniform,ppi++,seeds,asymptotic,25,0.2,857,1000,916,direct,9910,15,6.356077625663162e-29,3436.0,4000.0,5.53158575488579e-106,0.859,True,confirmed (level 1)
+base,base_p0.2_se0.97_sp0.995_rho0.1_n25,uniform,rogan-gladen-delta,seeds,asymptotic,25,0.2,935,1000,916,rerun,9910,2,0.020749899365538903,3808.0,4000.0,0.7290334142871127,0.952,False,not confirmed
+base,base_p0.2_se0.97_sp0.995_rho0.1_n25,uniform,rogan-gladen-delta-cluster,super,asymptotic,25,0.2,932,1000,916,rerun,9910,8,0.007407716199192093,3747.0,4000.0,0.00011817247989447069,0.93675,True,confirmed (level 2)
+base,base_p0.2_se0.97_sp0.995_rho0.1_n400,uniform,cluster-ppi++,super,asymptotic,400,0.2,934,1000,916,rerun,9910,20,0.014930406206287663,3676.0,4000.0,6.83907576573145e-17,0.919,True,confirmed (level 2)
+base,base_p0.2_se0.97_sp0.995_rho0.1_n400,uniform,naive-wilson,seeds,asymptotic,400,0.2,935,1000,916,rerun,9910,11,0.020749899365538903,3778.0,4000.0,0.061159279591076234,0.9445,False,not confirmed
+base,base_p0.2_se0.97_sp0.995_rho0.1_n50,uniform,cluster-ppi++,super,asymptotic,50,0.2,920,1000,916,rerun,9910,20,3.4886449757935225e-05,3706.0,4000.0,9.349523226302887e-11,0.9265,True,confirmed (level 2)
+base,base_p0.2_se0.97_sp0.995_rho0.1_n50,uniform,naive-cluster-wilson,super,asymptotic,50,0.2,932,1000,916,rerun,9910,15,0.007407716199192093,3755.0,4000.0,0.0008594546340889133,0.93875,True,confirmed (level 2)
+base,base_p0.2_se0.97_sp0.995_rho0.1_n50,uniform,ppi++,seeds,asymptotic,50,0.2,905,1000,916,direct,9910,15,3.294972180849795e-09,3643.0,4000.0,3.955224379953921e-25,0.91075,True,confirmed (level 1)
+base,base_p0.2_se0.97_sp0.995_rho0.1_n50,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,50,0.2,919,1000,916,rerun,9910,19,2.0487436910132218e-05,3739.0,4000.0,1.2608040839855324e-05,0.93475,True,confirmed (level 2)
+base,base_p0.2_se0.97_sp0.995_rho0.1_n50,uniform,rogan-gladen-delta-cluster,super,asymptotic,50,0.2,927,1000,916,rerun,9910,8,0.0010059773196300155,3771.0,4000.0,0.02096065754217237,0.94275,False,not confirmed
 base,base_p0.2_se0.97_sp0.995_rho0.3_n200,uniform,cluster-ppi++,super,asymptotic,200,0.2,914,1000,916,direct,9910,20,1.1856853323622915e-06,,,,,True,confirmed (level 1)
 base,base_p0.2_se0.97_sp0.995_rho0.3_n25,uniform,cluster-ppi++,super,asymptotic,25,0.2,892,1000,916,direct,9910,20,1.3611613252877104e-13,,,,,True,confirmed (level 1)
 base,base_p0.2_se0.97_sp0.995_rho0.3_n25,uniform,ppi++,seeds,asymptotic,25,0.2,857,1000,916,direct,9910,15,6.356077625663162e-29,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.97_sp0.995_rho0.3_n400,uniform,cluster-ppi++,super,asymptotic,400,0.2,927,1000,916,rerun,9910,20,0.0010059773196300155,,,,,False,pending re-run
-base,base_p0.2_se0.97_sp0.995_rho0.3_n50,uniform,cluster-ppi++,super,asymptotic,50,0.2,910,1000,916,direct,9910,20,9.743965305004235e-08,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.97_sp0.995_rho0.3_n50,uniform,naive-cluster-wilson,super,asymptotic,50,0.2,922,1000,916,rerun,9910,15,9.733741713276653e-05,,,,,False,pending re-run
-base,base_p0.2_se0.97_sp0.995_rho0.3_n50,uniform,ppi++,seeds,asymptotic,50,0.2,915,1000,916,direct,9910,15,2.148849613209731e-06,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.97_sp0.995_rho0.3_n50,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,50,0.2,929,1000,916,rerun,9910,19,0.0023303005476086377,,,,,False,pending re-run
-base,base_p0.2_se0.97_sp0.995_rho0.3_n50,uniform,rogan-gladen-delta-cluster,super,asymptotic,50,0.2,930,1000,916,rerun,9910,8,0.0034743586988461453,,,,,False,pending re-run
-base,base_p0.2_se0.97_sp0.995_rho0_n100,uniform,cluster-ppi++,super,asymptotic,100,0.2,920,1000,916,rerun,9910,20,3.4886449757935225e-05,,,,,False,pending re-run
-base,base_p0.2_se0.97_sp0.995_rho0_n100,uniform,ppi++,seeds,asymptotic,100,0.2,908,1000,916,direct,9910,15,2.6023714014274917e-08,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.97_sp0.995_rho0_n100,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,100,0.2,934,1000,916,rerun,9910,19,0.014930406206287663,,,,,False,pending re-run
-base,base_p0.2_se0.97_sp0.995_rho0_n200,uniform,naive-wilson,seeds,asymptotic,200,0.2,932,1000,916,rerun,9910,11,0.007407716199192093,,,,,False,pending re-run
+base,base_p0.2_se0.97_sp0.995_rho0.3_n400,uniform,cluster-ppi++,super,asymptotic,400,0.2,927,1000,916,rerun,9910,20,0.0010059773196300155,3698.0,4000.0,2.9289343375787807e-12,0.9245,True,confirmed (level 2)
+base,base_p0.2_se0.97_sp0.995_rho0.3_n50,uniform,cluster-ppi++,super,asymptotic,50,0.2,910,1000,916,direct,9910,20,9.743965305004235e-08,3653.0,4000.0,1.7816218482766491e-22,0.91325,True,confirmed (level 1)
+base,base_p0.2_se0.97_sp0.995_rho0.3_n50,uniform,naive-cluster-wilson,super,asymptotic,50,0.2,922,1000,916,rerun,9910,15,9.733741713276653e-05,3748.0,4000.0,0.0001535644209032147,0.937,True,confirmed (level 2)
+base,base_p0.2_se0.97_sp0.995_rho0.3_n50,uniform,ppi++,seeds,asymptotic,50,0.2,915,1000,916,direct,9910,15,2.148849613209731e-06,3643.0,4000.0,3.955224379953921e-25,0.91075,True,confirmed (level 1)
+base,base_p0.2_se0.97_sp0.995_rho0.3_n50,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,50,0.2,929,1000,916,rerun,9910,19,0.0023303005476086377,3724.0,4000.0,9.733396230162065e-08,0.931,True,confirmed (level 2)
+base,base_p0.2_se0.97_sp0.995_rho0.3_n50,uniform,rogan-gladen-delta-cluster,super,asymptotic,50,0.2,930,1000,916,rerun,9910,8,0.0034743586988461453,3746.0,4000.0,9.057751528020701e-05,0.9365,True,confirmed (level 2)
+base,base_p0.2_se0.97_sp0.995_rho0_n100,uniform,cluster-ppi++,super,asymptotic,100,0.2,920,1000,916,rerun,9910,20,3.4886449757935225e-05,3710.0,4000.0,4.84941605720123e-10,0.9275,True,confirmed (level 2)
+base,base_p0.2_se0.97_sp0.995_rho0_n100,uniform,ppi++,seeds,asymptotic,100,0.2,908,1000,916,direct,9910,15,2.6023714014274917e-08,3685.0,4000.0,6.546383006935489e-15,0.92125,True,confirmed (level 1)
+base,base_p0.2_se0.97_sp0.995_rho0_n100,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,100,0.2,934,1000,916,rerun,9910,19,0.014930406206287663,3714.0,4000.0,2.3739555452068244e-09,0.9285,True,confirmed (level 2)
+base,base_p0.2_se0.97_sp0.995_rho0_n200,uniform,naive-wilson,seeds,asymptotic,200,0.2,932,1000,916,rerun,9910,11,0.007407716199192093,3746.0,4000.0,9.057751528020701e-05,0.9365,True,confirmed (level 2)
 base,base_p0.2_se0.97_sp0.995_rho0_n25,uniform,cluster-ppi++,super,asymptotic,25,0.2,896,1000,916,direct,9910,20,3.678882378242193e-12,,,,,True,confirmed (level 1)
 base,base_p0.2_se0.97_sp0.995_rho0_n25,uniform,ppi++,seeds,asymptotic,25,0.2,869,1000,916,direct,9910,15,3.911610188938737e-23,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.97_sp0.995_rho0_n400,neyman,ht-bonferroni-jeffreys,finite,approximate,400,0.2,930,1000,916,rerun,9910,7,0.0034743586988461453,,,,,False,pending re-run
-base,base_p0.2_se0.97_sp0.995_rho0_n400,uniform,cluster-ppi++,super,asymptotic,400,0.2,932,1000,916,rerun,9910,20,0.007407716199192093,,,,,False,pending re-run
-base,base_p0.2_se0.97_sp0.995_rho0_n400,uniform,ppi++,seeds,asymptotic,400,0.2,934,1000,916,rerun,9910,15,0.014930406206287663,,,,,False,pending re-run
-base,base_p0.2_se0.97_sp0.995_rho0_n50,uniform,cluster-ppi++,super,asymptotic,50,0.2,910,1000,916,direct,9910,20,9.743965305004235e-08,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.97_sp0.995_rho0_n50,uniform,ppi++,seeds,asymptotic,50,0.2,895,1000,916,direct,9910,15,1.63867626431071e-12,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.97_sp0.995_rho0_n50,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,50,0.2,934,1000,916,rerun,9910,19,0.014930406206287663,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0.1_n100,uniform,naive-cluster-wilson,super,asymptotic,100,0.2,910,1000,916,direct,9910,15,9.743965305004235e-08,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.9_sp0.98_rho0.1_n100,uniform,naive-wilson,seeds,asymptotic,100,0.2,917,1000,916,rerun,9910,11,6.802573092085227e-06,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0.1_n200,uniform,naive-cluster-wilson,super,asymptotic,200,0.2,915,1000,916,direct,9910,15,2.148849613209731e-06,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.9_sp0.98_rho0.1_n200,uniform,naive-wilson,seeds,asymptotic,200,0.2,931,1000,916,rerun,9910,11,0.005108727486328285,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0.1_n25,uniform,cluster-ppi++,super,asymptotic,25,0.2,885,1000,916,direct,9910,20,2.8827314955990774e-16,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.9_sp0.98_rho0.1_n25,uniform,naive-cluster-wilson,super,asymptotic,25,0.2,921,1000,916,rerun,9910,15,5.8650292894374975e-05,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0.1_n25,uniform,naive-wilson,seeds,asymptotic,25,0.2,919,1000,916,rerun,9910,11,2.0487436910132218e-05,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0.1_n25,uniform,ppi++,seeds,asymptotic,25,0.2,853,1000,916,direct,9910,15,5.748059788447827e-31,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.9_sp0.98_rho0.1_n25,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,25,0.2,932,1000,916,rerun,9910,19,0.007407716199192093,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0.1_n400,neyman,ht-bonferroni-jeffreys,finite,approximate,400,0.2,929,1000,916,rerun,9910,7,0.0023303005476086377,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0.1_n400,uniform,cluster-ppi++,super,asymptotic,400,0.2,928,1000,916,rerun,9910,20,0.0015415873669927234,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0.1_n400,uniform,naive-cluster-wilson,super,asymptotic,400,0.2,916,1000,916,direct,9910,15,3.847004977367603e-06,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.9_sp0.98_rho0.1_n400,uniform,naive-wilson,seeds,asymptotic,400,0.2,927,1000,916,rerun,9910,11,0.0010059773196300155,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0.1_n50,uniform,cluster-ppi++,super,asymptotic,50,0.2,917,1000,916,rerun,9910,20,6.802573092085227e-06,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0.1_n50,uniform,naive-cluster-wilson,super,asymptotic,50,0.2,926,1000,916,rerun,9910,15,0.0006476167399958361,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0.1_n50,uniform,naive-wilson,seeds,asymptotic,50,0.2,917,1000,916,rerun,9910,11,6.802573092085227e-06,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0.1_n50,uniform,ppi++,seeds,asymptotic,50,0.2,898,1000,916,direct,9910,15,1.7967766616996465e-11,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.9_sp0.98_rho0.1_n50,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,50,0.2,910,1000,916,direct,9910,19,9.743965305004235e-08,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.9_sp0.98_rho0.3_n100,uniform,cluster-ppi++,super,asymptotic,100,0.2,928,1000,916,rerun,9910,20,0.0015415873669927234,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0.3_n100,uniform,naive-cluster-wilson,super,asymptotic,100,0.2,924,1000,916,rerun,9910,15,0.00025780724936102096,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0.3_n100,uniform,naive-wilson,seeds,asymptotic,100,0.2,935,1000,916,rerun,9910,11,0.020749899365538903,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0.3_n100,uniform,ppi++,seeds,asymptotic,100,0.2,929,1000,916,rerun,9910,15,0.0023303005476086377,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0.3_n200,uniform,cluster-ppi++,super,asymptotic,200,0.2,922,1000,916,rerun,9910,20,9.733741713276653e-05,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0.3_n200,uniform,naive-cluster-wilson,super,asymptotic,200,0.2,920,1000,916,rerun,9910,15,3.4886449757935225e-05,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0.3_n200,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,200,0.2,933,1000,916,rerun,9910,19,0.010591310429653025,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0.3_n25,uniform,cluster-ppi++,super,asymptotic,25,0.2,898,1000,916,direct,9910,20,1.7967766616996465e-11,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.9_sp0.98_rho0.3_n25,uniform,naive-cluster-wilson,super,asymptotic,25,0.2,929,1000,916,rerun,9910,15,0.0023303005476086377,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0.3_n25,uniform,ppi++,seeds,asymptotic,25,0.2,862,1000,916,direct,9910,15,1.8999533315913558e-26,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.9_sp0.98_rho0.3_n400,uniform,cluster-ppi++,super,asymptotic,400,0.2,914,1000,916,direct,9910,20,1.1856853323622915e-06,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.9_sp0.98_rho0.3_n400,uniform,naive-cluster-wilson,super,asymptotic,400,0.2,921,1000,916,rerun,9910,15,5.8650292894374975e-05,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0.3_n400,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,400,0.2,928,1000,916,rerun,9910,19,0.0015415873669927234,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0.3_n50,uniform,cluster-ppi++,super,asymptotic,50,0.2,913,1000,916,direct,9910,20,6.463369131607046e-07,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.9_sp0.98_rho0.3_n50,uniform,naive-cluster-wilson,super,asymptotic,50,0.2,920,1000,916,rerun,9910,15,3.4886449757935225e-05,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0.3_n50,uniform,ppi++,seeds,asymptotic,50,0.2,911,1000,916,direct,9910,15,1.8526674186006942e-07,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.9_sp0.98_rho0.3_n50,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,50,0.2,935,1000,916,rerun,9910,19,0.020749899365538903,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0_n100,uniform,cluster-ppi++,super,asymptotic,100,0.2,931,1000,916,rerun,9910,20,0.005108727486328285,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0_n100,uniform,naive-cluster-wilson,super,asymptotic,100,0.2,931,1000,916,rerun,9910,15,0.005108727486328285,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0_n100,uniform,naive-wilson,seeds,asymptotic,100,0.2,922,1000,916,rerun,9910,11,9.733741713276653e-05,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0_n100,uniform,ppi++,seeds,asymptotic,100,0.2,934,1000,916,rerun,9910,15,0.014930406206287663,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0_n200,uniform,cluster-ppi++,super,asymptotic,200,0.2,931,1000,916,rerun,9910,20,0.005108727486328285,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0_n200,uniform,naive-cluster-wilson,super,asymptotic,200,0.2,919,1000,916,rerun,9910,15,2.0487436910132218e-05,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0_n200,uniform,naive-wilson,seeds,asymptotic,200,0.2,912,1000,916,direct,9910,11,3.4811280236199654e-07,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.9_sp0.98_rho0_n200,uniform,ppi++,seeds,asymptotic,200,0.2,933,1000,916,rerun,9910,15,0.010591310429653025,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0_n25,uniform,cluster-ppi++,super,asymptotic,25,0.2,877,1000,916,direct,9910,20,1.4221612405426252e-19,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.9_sp0.98_rho0_n25,uniform,naive-cluster-wilson,super,asymptotic,25,0.2,915,1000,916,direct,9910,15,2.148849613209731e-06,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.9_sp0.98_rho0_n25,uniform,naive-wilson,seeds,asymptotic,25,0.2,906,1000,916,direct,9910,11,6.636882101741856e-09,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.9_sp0.98_rho0_n25,uniform,ppi++,seeds,asymptotic,25,0.2,834,1000,916,direct,9910,15,2.09979211922069e-41,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.9_sp0.98_rho0_n25,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,25,0.2,935,1000,916,rerun,9910,19,0.020749899365538903,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0_n400,uniform,cluster-ppi++,super,asymptotic,400,0.2,931,1000,916,rerun,9910,20,0.005108727486328285,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0_n400,uniform,naive-cluster-wilson,super,asymptotic,400,0.2,921,1000,916,rerun,9910,15,5.8650292894374975e-05,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0_n400,uniform,naive-wilson,seeds,asymptotic,400,0.2,917,1000,916,rerun,9910,11,6.802573092085227e-06,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0_n50,uniform,cluster-ppi++,super,asymptotic,50,0.2,904,1000,916,direct,9910,20,1.6175370626624211e-09,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.9_sp0.98_rho0_n50,uniform,naive-cluster-wilson,super,asymptotic,50,0.2,919,1000,916,rerun,9910,15,2.0487436910132218e-05,,,,,False,pending re-run
-base,base_p0.2_se0.9_sp0.98_rho0_n50,uniform,naive-wilson,seeds,asymptotic,50,0.2,914,1000,916,direct,9910,11,1.1856853323622915e-06,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.9_sp0.98_rho0_n50,uniform,ppi++,seeds,asymptotic,50,0.2,892,1000,916,direct,9910,15,1.3611613252877104e-13,,,,,True,confirmed (level 1)
-base,base_p0.2_se0.9_sp0.98_rho0_n50,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,50,0.2,914,1000,916,direct,9910,19,1.1856853323622915e-06,,,,,True,confirmed (level 1)
+base,base_p0.2_se0.97_sp0.995_rho0_n400,neyman,ht-bonferroni-jeffreys,finite,approximate,400,0.2,930,1000,916,rerun,9910,7,0.0034743586988461453,3729.0,4000.0,5.417860621542424e-07,0.93225,True,confirmed (level 2)
+base,base_p0.2_se0.97_sp0.995_rho0_n400,uniform,cluster-ppi++,super,asymptotic,400,0.2,932,1000,916,rerun,9910,20,0.007407716199192093,3723.0,4000.0,6.827265407562336e-08,0.93075,True,confirmed (level 2)
+base,base_p0.2_se0.97_sp0.995_rho0_n400,uniform,ppi++,seeds,asymptotic,400,0.2,934,1000,916,rerun,9910,15,0.014930406206287663,3728.0,4000.0,3.8725697192687286e-07,0.932,True,confirmed (level 2)
+base,base_p0.2_se0.97_sp0.995_rho0_n50,uniform,cluster-ppi++,super,asymptotic,50,0.2,910,1000,916,direct,9910,20,9.743965305004235e-08,3660.0,4000.0,1.0667155051788035e-20,0.915,True,confirmed (level 1)
+base,base_p0.2_se0.97_sp0.995_rho0_n50,uniform,ppi++,seeds,asymptotic,50,0.2,895,1000,916,direct,9910,15,1.63867626431071e-12,3599.0,4000.0,2.470511781354865e-38,0.89975,True,confirmed (level 1)
+base,base_p0.2_se0.97_sp0.995_rho0_n50,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,50,0.2,934,1000,916,rerun,9910,19,0.014930406206287663,3710.0,4000.0,4.84941605720123e-10,0.9275,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0.1_n100,uniform,naive-cluster-wilson,super,asymptotic,100,0.2,910,1000,916,direct,9910,15,9.743965305004235e-08,3658.0,4000.0,3.3658965736880277e-21,0.9145,True,confirmed (level 1)
+base,base_p0.2_se0.9_sp0.98_rho0.1_n100,uniform,naive-wilson,seeds,asymptotic,100,0.2,917,1000,916,rerun,9910,11,6.802573092085227e-06,3676.0,4000.0,6.83907576573145e-17,0.919,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0.1_n200,uniform,naive-cluster-wilson,super,asymptotic,200,0.2,915,1000,916,direct,9910,15,2.148849613209731e-06,3691.0,4000.0,1.1769657416584301e-13,0.92275,True,confirmed (level 1)
+base,base_p0.2_se0.9_sp0.98_rho0.1_n200,uniform,naive-wilson,seeds,asymptotic,200,0.2,931,1000,916,rerun,9910,11,0.005108727486328285,3693.0,4000.0,3.0000248279268003e-13,0.92325,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0.1_n25,uniform,cluster-ppi++,super,asymptotic,25,0.2,885,1000,916,direct,9910,20,2.8827314955990774e-16,3567.0,4000.0,2.101520294828155e-49,0.89175,True,confirmed (level 1)
+base,base_p0.2_se0.9_sp0.98_rho0.1_n25,uniform,naive-cluster-wilson,super,asymptotic,25,0.2,921,1000,916,rerun,9910,15,5.8650292894374975e-05,3688.0,4000.0,2.8186617037954052e-14,0.922,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0.1_n25,uniform,naive-wilson,seeds,asymptotic,25,0.2,919,1000,916,rerun,9910,11,2.0487436910132218e-05,3715.0,4000.0,3.49914695029504e-09,0.92875,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0.1_n25,uniform,ppi++,seeds,asymptotic,25,0.2,853,1000,916,direct,9910,15,5.748059788447827e-31,3444.0,4000.0,4.697892065648134e-102,0.861,True,confirmed (level 1)
+base,base_p0.2_se0.9_sp0.98_rho0.1_n25,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,25,0.2,932,1000,916,rerun,9910,19,0.007407716199192093,3749.0,4000.0,0.00019876490464550638,0.93725,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0.1_n400,neyman,ht-bonferroni-jeffreys,finite,approximate,400,0.2,929,1000,916,rerun,9910,7,0.0023303005476086377,3758.0,4000.0,0.0016928693502580802,0.9395,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0.1_n400,uniform,cluster-ppi++,super,asymptotic,400,0.2,928,1000,916,rerun,9910,20,0.0015415873669927234,3717.0,4000.0,7.519072139234246e-09,0.92925,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0.1_n400,uniform,naive-cluster-wilson,super,asymptotic,400,0.2,916,1000,916,direct,9910,15,3.847004977367603e-06,3702.0,4000.0,1.7023192753903788e-11,0.9255,True,confirmed (level 1)
+base,base_p0.2_se0.9_sp0.98_rho0.1_n400,uniform,naive-wilson,seeds,asymptotic,400,0.2,927,1000,916,rerun,9910,11,0.0010059773196300155,3688.0,4000.0,2.8186617037954052e-14,0.922,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0.1_n50,uniform,cluster-ppi++,super,asymptotic,50,0.2,917,1000,916,rerun,9910,20,6.802573092085227e-06,3652.0,4000.0,9.805860499169522e-23,0.913,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0.1_n50,uniform,naive-cluster-wilson,super,asymptotic,50,0.2,926,1000,916,rerun,9910,15,0.0006476167399958361,3669.0,4000.0,1.6358959073414829e-18,0.91725,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0.1_n50,uniform,naive-wilson,seeds,asymptotic,50,0.2,917,1000,916,rerun,9910,11,6.802573092085227e-06,3687.0,4000.0,1.7384837272384347e-14,0.92175,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0.1_n50,uniform,ppi++,seeds,asymptotic,50,0.2,898,1000,916,direct,9910,15,1.7967766616996465e-11,3597.0,4000.0,5.44365002097504e-39,0.89925,True,confirmed (level 1)
+base,base_p0.2_se0.9_sp0.98_rho0.1_n50,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,50,0.2,910,1000,916,direct,9910,19,9.743965305004235e-08,3680.0,4000.0,5.369686748284769e-16,0.92,True,confirmed (level 1)
+base,base_p0.2_se0.9_sp0.98_rho0.3_n100,uniform,cluster-ppi++,super,asymptotic,100,0.2,928,1000,916,rerun,9910,20,0.0015415873669927234,3692.0,4000.0,1.882314846487065e-13,0.923,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0.3_n100,uniform,naive-cluster-wilson,super,asymptotic,100,0.2,924,1000,916,rerun,9910,15,0.00025780724936102096,3712.0,4000.0,1.080780474793785e-09,0.928,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0.3_n100,uniform,naive-wilson,seeds,asymptotic,100,0.2,935,1000,916,rerun,9910,11,0.020749899365538903,3755.0,4000.0,0.0008594546340889133,0.93875,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0.3_n100,uniform,ppi++,seeds,asymptotic,100,0.2,929,1000,916,rerun,9910,15,0.0023303005476086377,3720.0,4000.0,2.3038843858655462e-08,0.93,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0.3_n200,uniform,cluster-ppi++,super,asymptotic,200,0.2,922,1000,916,rerun,9910,20,9.733741713276653e-05,3714.0,4000.0,2.3739555452068244e-09,0.9285,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0.3_n200,uniform,naive-cluster-wilson,super,asymptotic,200,0.2,920,1000,916,rerun,9910,15,3.4886449757935225e-05,3679.0,4000.0,3.223855031489782e-16,0.91975,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0.3_n200,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,200,0.2,933,1000,916,rerun,9910,19,0.010591310429653025,3779.0,4000.0,0.0701287087970291,0.94475,False,not confirmed
+base,base_p0.2_se0.9_sp0.98_rho0.3_n25,uniform,cluster-ppi++,super,asymptotic,25,0.2,898,1000,916,direct,9910,20,1.7967766616996465e-11,3542.0,4000.0,7.466014631179363e-59,0.8855,True,confirmed (level 1)
+base,base_p0.2_se0.9_sp0.98_rho0.3_n25,uniform,naive-cluster-wilson,super,asymptotic,25,0.2,929,1000,916,rerun,9910,15,0.0023303005476086377,3712.0,4000.0,1.080780474793785e-09,0.928,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0.3_n25,uniform,ppi++,seeds,asymptotic,25,0.2,862,1000,916,direct,9910,15,1.8999533315913558e-26,3443.0,4000.0,1.5272952472422095e-102,0.86075,True,confirmed (level 1)
+base,base_p0.2_se0.9_sp0.98_rho0.3_n400,uniform,cluster-ppi++,super,asymptotic,400,0.2,914,1000,916,direct,9910,20,1.1856853323622915e-06,3708.0,4000.0,2.1446786414274138e-10,0.927,True,confirmed (level 1)
+base,base_p0.2_se0.9_sp0.98_rho0.3_n400,uniform,naive-cluster-wilson,super,asymptotic,400,0.2,921,1000,916,rerun,9910,15,5.8650292894374975e-05,3717.0,4000.0,7.519072139234246e-09,0.92925,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0.3_n400,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,400,0.2,928,1000,916,rerun,9910,19,0.0015415873669927234,3788.0,4000.0,0.20110620869015058,0.947,False,not confirmed
+base,base_p0.2_se0.9_sp0.98_rho0.3_n50,uniform,cluster-ppi++,super,asymptotic,50,0.2,913,1000,916,direct,9910,20,6.463369131607046e-07,3639.0,4000.0,3.1517909340801496e-26,0.90975,True,confirmed (level 1)
+base,base_p0.2_se0.9_sp0.98_rho0.3_n50,uniform,naive-cluster-wilson,super,asymptotic,50,0.2,920,1000,916,rerun,9910,15,3.4886449757935225e-05,3699.0,4000.0,4.571752691750951e-12,0.92475,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0.3_n50,uniform,ppi++,seeds,asymptotic,50,0.2,911,1000,916,direct,9910,15,1.8526674186006942e-07,3616.0,4000.0,6.044575806920911e-33,0.904,True,confirmed (level 1)
+base,base_p0.2_se0.9_sp0.98_rho0.3_n50,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,50,0.2,935,1000,916,rerun,9910,19,0.020749899365538903,3688.0,4000.0,2.8186617037954052e-14,0.922,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0_n100,uniform,cluster-ppi++,super,asymptotic,100,0.2,931,1000,916,rerun,9910,20,0.005108727486328285,3703.0,4000.0,2.619950572145235e-11,0.92575,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0_n100,uniform,naive-cluster-wilson,super,asymptotic,100,0.2,931,1000,916,rerun,9910,15,0.005108727486328285,3687.0,4000.0,1.7384837272384347e-14,0.92175,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0_n100,uniform,naive-wilson,seeds,asymptotic,100,0.2,922,1000,916,rerun,9910,11,9.733741713276653e-05,3662.0,4000.0,3.338020116182015e-20,0.9155,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0_n100,uniform,ppi++,seeds,asymptotic,100,0.2,934,1000,916,rerun,9910,15,0.014930406206287663,3687.0,4000.0,1.7384837272384347e-14,0.92175,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0_n200,uniform,cluster-ppi++,super,asymptotic,200,0.2,931,1000,916,rerun,9910,20,0.005108727486328285,3719.0,4000.0,1.5920930381510103e-08,0.92975,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0_n200,uniform,naive-cluster-wilson,super,asymptotic,200,0.2,919,1000,916,rerun,9910,15,2.0487436910132218e-05,3689.0,4000.0,4.554442415378492e-14,0.92225,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0_n200,uniform,naive-wilson,seeds,asymptotic,200,0.2,912,1000,916,direct,9910,11,3.4811280236199654e-07,3659.0,4000.0,6.0015219834767046e-21,0.91475,True,confirmed (level 1)
+base,base_p0.2_se0.9_sp0.98_rho0_n200,uniform,ppi++,seeds,asymptotic,200,0.2,933,1000,916,rerun,9910,15,0.010591310429653025,3709.0,4000.0,3.23078923916754e-10,0.92725,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0_n25,uniform,cluster-ppi++,super,asymptotic,25,0.2,877,1000,916,direct,9910,20,1.4221612405426252e-19,3568.0,4000.0,4.855138049529302e-49,0.892,True,confirmed (level 1)
+base,base_p0.2_se0.9_sp0.98_rho0_n25,uniform,naive-cluster-wilson,super,asymptotic,25,0.2,915,1000,916,direct,9910,15,2.148849613209731e-06,3686.0,4000.0,1.0686171764493266e-14,0.9215,True,confirmed (level 1)
+base,base_p0.2_se0.9_sp0.98_rho0_n25,uniform,naive-wilson,seeds,asymptotic,25,0.2,906,1000,916,direct,9910,11,6.636882101741856e-09,3661.0,4000.0,1.8899875516495082e-20,0.91525,True,confirmed (level 1)
+base,base_p0.2_se0.9_sp0.98_rho0_n25,uniform,ppi++,seeds,asymptotic,25,0.2,834,1000,916,direct,9910,15,2.09979211922069e-41,3427.0,4000.0,1.7960462722344953e-110,0.85675,True,confirmed (level 1)
+base,base_p0.2_se0.9_sp0.98_rho0_n25,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,25,0.2,935,1000,916,rerun,9910,19,0.020749899365538903,3747.0,4000.0,0.00011817247989447069,0.93675,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0_n400,uniform,cluster-ppi++,super,asymptotic,400,0.2,931,1000,916,rerun,9910,20,0.005108727486328285,3754.0,4000.0,0.0006801309835829879,0.9385,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0_n400,uniform,naive-cluster-wilson,super,asymptotic,400,0.2,921,1000,916,rerun,9910,15,5.8650292894374975e-05,3709.0,4000.0,3.23078923916754e-10,0.92725,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0_n400,uniform,naive-wilson,seeds,asymptotic,400,0.2,917,1000,916,rerun,9910,11,6.802573092085227e-06,3679.0,4000.0,3.223855031489782e-16,0.91975,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0_n50,uniform,cluster-ppi++,super,asymptotic,50,0.2,904,1000,916,direct,9910,20,1.6175370626624211e-09,3677.0,4000.0,1.1505247969569813e-16,0.91925,True,confirmed (level 1)
+base,base_p0.2_se0.9_sp0.98_rho0_n50,uniform,naive-cluster-wilson,super,asymptotic,50,0.2,919,1000,916,rerun,9910,15,2.0487436910132218e-05,3677.0,4000.0,1.1505247969569813e-16,0.91925,True,confirmed (level 2)
+base,base_p0.2_se0.9_sp0.98_rho0_n50,uniform,naive-wilson,seeds,asymptotic,50,0.2,914,1000,916,direct,9910,11,1.1856853323622915e-06,3649.0,4000.0,1.6047625131827398e-23,0.91225,True,confirmed (level 1)
+base,base_p0.2_se0.9_sp0.98_rho0_n50,uniform,ppi++,seeds,asymptotic,50,0.2,892,1000,916,direct,9910,15,1.3611613252877104e-13,3645.0,4000.0,1.3758381664405331e-24,0.91125,True,confirmed (level 1)
+base,base_p0.2_se0.9_sp0.98_rho0_n50,uniform,rogan-gladen-bootstrap-cluster,super,asymptotic,50,0.2,914,1000,916,direct,9910,19,1.1856853323622915e-06,3634.0,4000.0,1.247050718757789e-27,0.9085,True,confirmed (level 1)
 conditional,conditional_p0.00357833_se0.9_sp0.98_rho0_n100_beta-draw_fix-seeds,uniform,ppi++,seeds,asymptotic,100,0.0035783335001947168,326,1000,916,direct,9910,1,0.0,,,,,True,confirmed (level 1)
 conditional,conditional_p0.00357833_se0.9_sp0.98_rho0_n200_beta-draw_fix-seeds,uniform,ppi++,seeds,asymptotic,200,0.0035783335001947168,507,1000,916,direct,9910,1,0.0,,,,,True,confirmed (level 1)
 conditional,conditional_p0.00357833_se0.9_sp0.98_rho0_n25_beta-draw_fix-seeds,uniform,ppi++,seeds,asymptotic,25,0.0035783335001947168,86,1000,916,direct,9910,1,0.0,,,,,True,confirmed (level 1)
@@ -457,7 +457,7 @@ conditional,conditional_p0.00578035_se0.9_sp0.98_rho0_n50_one-seed_fix-seeds,uni
 conditional,conditional_p0.0104046_se0.9_sp0.98_rho0_n100_few-high_fix-seeds,uniform,ppi++,seeds,asymptotic,100,0.010404624277456646,683,1000,916,direct,9910,1,1.2551360112564533e-158,,,,,True,confirmed (level 1)
 conditional,conditional_p0.0104046_se0.9_sp0.98_rho0_n200_few-high_fix-seeds,uniform,ppi++,seeds,asymptotic,200,0.010404624277456646,874,1000,916,direct,9910,1,7.02658116220027e-21,,,,,True,confirmed (level 1)
 conditional,conditional_p0.0104046_se0.9_sp0.98_rho0_n25_few-high_fix-seeds,uniform,ppi++,seeds,asymptotic,25,0.010404624277456646,226,1000,916,direct,9910,1,0.0,,,,,True,confirmed (level 1)
-conditional,conditional_p0.0104046_se0.9_sp0.98_rho0_n400_few-high_fix-seeds,uniform,ppi++,seeds,asymptotic,400,0.010404624277456646,932,1000,916,rerun,9910,1,0.007407716199192093,,,,,False,pending re-run
+conditional,conditional_p0.0104046_se0.9_sp0.98_rho0_n400_few-high_fix-seeds,uniform,ppi++,seeds,asymptotic,400,0.010404624277456646,932,1000,916,rerun,9910,1,0.007407716199192093,3684.0,4000.0,3.996798819741002e-15,0.921,True,confirmed (level 2)
 conditional,conditional_p0.0104046_se0.9_sp0.98_rho0_n50_few-high_fix-seeds,uniform,ppi++,seeds,asymptotic,50,0.010404624277456646,412,1000,916,direct,9910,1,0.0,,,,,True,confirmed (level 1)
 conditional,conditional_p0.01_se0.9_sp0.98_rho0_n100_homogeneous_fix-seeds,uniform,ppi++,seeds,asymptotic,100,0.01,629,1000,916,direct,9910,1,1.4937648447217892e-212,,,,,True,confirmed (level 1)
 conditional,conditional_p0.01_se0.9_sp0.98_rho0_n200_homogeneous_fix-seeds,uniform,ppi++,seeds,asymptotic,200,0.01,853,1000,916,direct,9910,1,5.748059788447827e-31,,,,,True,confirmed (level 1)
@@ -590,9 +590,9 @@ informative-refusal,informative-refusal_p0.01_se0.7_sp0.95_rho0_n200,uniform,clu
 informative-refusal,informative-refusal_p0.01_se0.7_sp0.95_rho0_n200,uniform,ppi++,seeds,asymptotic,200,0.01,822,1000,916,direct,9910,0,1.3931006450344948e-48,,,,,True,confirmed (level 1)
 informative-refusal,informative-refusal_p0.01_se0.7_sp0.95_rho0_n25,uniform,cluster-ppi++,super,asymptotic,25,0.01,433,1000,916,direct,9910,0,0.0,,,,,True,confirmed (level 1)
 informative-refusal,informative-refusal_p0.01_se0.7_sp0.95_rho0_n25,uniform,ppi++,seeds,asymptotic,25,0.01,189,1000,916,direct,9910,0,0.0,,,,,True,confirmed (level 1)
-informative-refusal,informative-refusal_p0.01_se0.7_sp0.95_rho0_n400,neyman,ht-bonferroni-jeffreys,finite,approximate,400,0.01,933,1000,916,rerun,9910,1,0.010591310429653025,,,,,False,pending re-run
-informative-refusal,informative-refusal_p0.01_se0.7_sp0.95_rho0_n400,uniform,cluster-ppi++,super,asymptotic,400,0.01,856,1000,916,direct,9910,0,1.9837256131786323e-29,,,,,True,confirmed (level 1)
-informative-refusal,informative-refusal_p0.01_se0.7_sp0.95_rho0_n400,uniform,ppi++,seeds,asymptotic,400,0.01,867,1000,916,direct,9910,0,4.6140889660699564e-24,,,,,True,confirmed (level 1)
+informative-refusal,informative-refusal_p0.01_se0.7_sp0.95_rho0_n400,neyman,ht-bonferroni-jeffreys,finite,approximate,400,0.01,933,1000,916,rerun,9910,1,0.010591310429653025,3780.0,4000.0,0.08009236838321843,0.945,False,not confirmed
+informative-refusal,informative-refusal_p0.01_se0.7_sp0.95_rho0_n400,uniform,cluster-ppi++,super,asymptotic,400,0.01,856,1000,916,direct,9910,0,1.9837256131786323e-29,3494.0,4000.0,7.729784902844665e-79,0.8735,True,confirmed (level 1)
+informative-refusal,informative-refusal_p0.01_se0.7_sp0.95_rho0_n400,uniform,ppi++,seeds,asymptotic,400,0.01,867,1000,916,direct,9910,0,4.6140889660699564e-24,3506.0,4000.0,1.2684058466397715e-73,0.8765,True,confirmed (level 1)
 informative-refusal,informative-refusal_p0.01_se0.7_sp0.95_rho0_n50,uniform,cluster-ppi++,super,asymptotic,50,0.01,417,1000,916,direct,9910,0,0.0,,,,,True,confirmed (level 1)
 informative-refusal,informative-refusal_p0.01_se0.7_sp0.95_rho0_n50,uniform,ppi++,seeds,asymptotic,50,0.01,360,1000,916,direct,9910,0,0.0,,,,,True,confirmed (level 1)
 informative-refusal,informative-refusal_p0.01_se0.97_sp0.995_rho0.1_n100,uniform,cluster-ppi++,super,asymptotic,100,0.01,567,1000,916,direct,9910,0,3.794329073067848e-281,,,,,True,confirmed (level 1)
@@ -751,9 +751,9 @@ judge-seed,judge-seed_p0.01_se0.7_sp0.95_rho0.1_n200,uniform,cluster-ppi++,super
 judge-seed,judge-seed_p0.01_se0.7_sp0.95_rho0.1_n200,uniform,ppi++,seeds,asymptotic,200,0.01,813,1000,916,direct,9910,0,3.0223597106290536e-54,,,,,True,confirmed (level 1)
 judge-seed,judge-seed_p0.01_se0.7_sp0.95_rho0.1_n25,uniform,cluster-ppi++,super,asymptotic,25,0.01,364,1000,916,direct,9910,0,0.0,,,,,True,confirmed (level 1)
 judge-seed,judge-seed_p0.01_se0.7_sp0.95_rho0.1_n25,uniform,ppi++,seeds,asymptotic,25,0.01,227,1000,916,direct,9910,0,0.0,,,,,True,confirmed (level 1)
-judge-seed,judge-seed_p0.01_se0.7_sp0.95_rho0.1_n400,neyman,ht-bonferroni-jeffreys,finite,approximate,400,0.01,927,1000,916,rerun,9910,1,0.0010059773196300155,,,,,False,pending re-run
-judge-seed,judge-seed_p0.01_se0.7_sp0.95_rho0.1_n400,uniform,cluster-ppi++,super,asymptotic,400,0.01,880,1000,916,direct,9910,0,2.6514781041944248e-18,,,,,True,confirmed (level 1)
-judge-seed,judge-seed_p0.01_se0.7_sp0.95_rho0.1_n400,uniform,ppi++,seeds,asymptotic,400,0.01,863,1000,916,direct,9910,0,5.795801525966335e-26,,,,,True,confirmed (level 1)
+judge-seed,judge-seed_p0.01_se0.7_sp0.95_rho0.1_n400,neyman,ht-bonferroni-jeffreys,finite,approximate,400,0.01,927,1000,916,rerun,9910,1,0.0010059773196300155,3716.0,4000.0,5.1387894310681895e-09,0.929,True,confirmed (level 2)
+judge-seed,judge-seed_p0.01_se0.7_sp0.95_rho0.1_n400,uniform,cluster-ppi++,super,asymptotic,400,0.01,880,1000,916,direct,9910,0,2.6514781041944248e-18,3491.0,4000.0,3.649717052579718e-80,0.87275,True,confirmed (level 1)
+judge-seed,judge-seed_p0.01_se0.7_sp0.95_rho0.1_n400,uniform,ppi++,seeds,asymptotic,400,0.01,863,1000,916,direct,9910,0,5.795801525966335e-26,3491.0,4000.0,3.649717052579718e-80,0.87275,True,confirmed (level 1)
 judge-seed,judge-seed_p0.01_se0.7_sp0.95_rho0.1_n50,uniform,cluster-ppi++,super,asymptotic,50,0.01,431,1000,916,direct,9910,0,0.0,,,,,True,confirmed (level 1)
 judge-seed,judge-seed_p0.01_se0.7_sp0.95_rho0.1_n50,uniform,ppi++,seeds,asymptotic,50,0.01,407,1000,916,direct,9910,0,0.0,,,,,True,confirmed (level 1)
 judge-seed,judge-seed_p0.01_se0.7_sp0.95_rho0.3_n100,uniform,cluster-ppi++,super,asymptotic,100,0.01,630,1000,916,direct,9910,0,1.6720568076943924e-211,,,,,True,confirmed (level 1)
@@ -762,9 +762,9 @@ judge-seed,judge-seed_p0.01_se0.7_sp0.95_rho0.3_n200,uniform,cluster-ppi++,super
 judge-seed,judge-seed_p0.01_se0.7_sp0.95_rho0.3_n200,uniform,ppi++,seeds,asymptotic,200,0.01,808,1000,916,direct,9910,0,1.7136893652723078e-57,,,,,True,confirmed (level 1)
 judge-seed,judge-seed_p0.01_se0.7_sp0.95_rho0.3_n25,uniform,cluster-ppi++,super,asymptotic,25,0.01,356,1000,916,direct,9910,0,0.0,,,,,True,confirmed (level 1)
 judge-seed,judge-seed_p0.01_se0.7_sp0.95_rho0.3_n25,uniform,ppi++,seeds,asymptotic,25,0.01,214,1000,916,direct,9910,0,0.0,,,,,True,confirmed (level 1)
-judge-seed,judge-seed_p0.01_se0.7_sp0.95_rho0.3_n400,min-upper,ht-bonferroni-jeffreys,finite,approximate,400,0.01,935,1000,916,rerun,9910,1,0.020749899365538903,,,,,False,pending re-run
-judge-seed,judge-seed_p0.01_se0.7_sp0.95_rho0.3_n400,uniform,cluster-ppi++,super,asymptotic,400,0.01,819,1000,916,direct,9910,0,1.9151179921023836e-50,,,,,True,confirmed (level 1)
-judge-seed,judge-seed_p0.01_se0.7_sp0.95_rho0.3_n400,uniform,ppi++,seeds,asymptotic,400,0.01,854,1000,916,direct,9910,0,1.886376562292125e-30,,,,,True,confirmed (level 1)
+judge-seed,judge-seed_p0.01_se0.7_sp0.95_rho0.3_n400,min-upper,ht-bonferroni-jeffreys,finite,approximate,400,0.01,935,1000,916,rerun,9910,1,0.020749899365538903,3771.0,4000.0,0.02096065754217237,0.94275,True,confirmed (level 2)
+judge-seed,judge-seed_p0.01_se0.7_sp0.95_rho0.3_n400,uniform,cluster-ppi++,super,asymptotic,400,0.01,819,1000,916,direct,9910,0,1.9151179921023836e-50,3349.0,4000.0,2.838875163563507e-152,0.83725,True,confirmed (level 1)
+judge-seed,judge-seed_p0.01_se0.7_sp0.95_rho0.3_n400,uniform,ppi++,seeds,asymptotic,400,0.01,854,1000,916,direct,9910,0,1.886376562292125e-30,3501.0,4000.0,8.863741877961457e-76,0.87525,True,confirmed (level 1)
 judge-seed,judge-seed_p0.01_se0.7_sp0.95_rho0.3_n50,uniform,cluster-ppi++,super,asymptotic,50,0.01,433,1000,916,direct,9910,0,0.0,,,,,True,confirmed (level 1)
 judge-seed,judge-seed_p0.01_se0.7_sp0.95_rho0.3_n50,uniform,ppi++,seeds,asymptotic,50,0.01,395,1000,916,direct,9910,0,0.0,,,,,True,confirmed (level 1)
 judge-seed,judge-seed_p0.01_se0.7_sp0.95_rho0_n100,uniform,cluster-ppi++,super,asymptotic,100,0.01,630,1000,916,direct,9910,0,1.6720568076943924e-211,,,,,True,confirmed (level 1)
