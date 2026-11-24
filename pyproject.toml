@@ -58,6 +58,8 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF", "NPY"]
+# N, G, Y, Nh, ... follow the notation of docs/math.md and the cited papers
+ignore = ["N803", "N806"]
 
 [tool.mypy]
 python_version = "3.10"

@@ -21,7 +21,7 @@ import json
 import math
 from collections.abc import Iterable, Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pandas as pd
 
@@ -170,19 +170,29 @@ def load_inspect_logs(
             if isinstance(value, dict):
                 for dim, v in value.items():
                     f = _to_score(v)
-                    rows.append({**base, "dimension": str(dim), "judge_score": f,
-                                 "judge_missing": None if f is not None else "missing_value"})
+                    rows.append(
+                        {
+                            **base,
+                            "dimension": str(dim),
+                            "judge_score": f,
+                            "judge_missing": None if f is not None else "missing_value",
+                        }
+                    )
             else:
                 f = None if value is None else _to_score(value)
                 if f is not None:
-                    rows.append({**base, "dimension": key, "judge_score": f,
-                                 "judge_missing": None})
+                    rows.append({**base, "dimension": key, "judge_score": f, "judge_missing": None})
                 else:
-                    reason = ("refusal" if meta.get("refusal")
-                              else "unscored" if value is None or _is_root_nan(value)
-                              else "unparseable")
-                    rows.append({**base, "dimension": None, "judge_score": None,
-                                 "judge_missing": reason})
+                    reason = (
+                        "refusal"
+                        if meta.get("refusal")
+                        else "unscored"
+                        if value is None or _is_root_nan(value)
+                        else "unparseable"
+                    )
+                    rows.append(
+                        {**base, "dimension": None, "judge_score": None, "judge_missing": reason}
+                    )
 
     df = pd.DataFrame(rows, columns=list(TIDY_COLUMNS))
     df = _expand_missing_transcripts(df)
@@ -190,7 +200,7 @@ def load_inspect_logs(
         df = df[df["dimension"].isin(list(dimensions))]
     df["judge_score"] = df["judge_score"].astype("Float64")
     df["epoch"] = df["epoch"].astype("int64")
-    return df.reset_index(drop=True)
+    return cast(pd.DataFrame, df.reset_index(drop=True))
 
 
 def _expand_missing_transcripts(df: pd.DataFrame) -> pd.DataFrame:
@@ -208,7 +218,10 @@ def _expand_missing_transcripts(df: pd.DataFrame) -> pd.DataFrame:
         rep["dimension"] = list(dims)
         expanded.append(rep)
     out = pd.concat(expanded, ignore_index=True)
-    return out.sort_values(["log_path", "sample_id", "epoch", "dimension"], kind="stable")
+    return cast(
+        pd.DataFrame,
+        out.sort_values(["log_path", "sample_id", "epoch", "dimension"], kind="stable"),
+    )
 
 
 # --------------------------------------------------------------------------- labels
@@ -244,15 +257,18 @@ def write_label(
 
 def read_labels(path: str | Path) -> pd.DataFrame:
     """Read a labels JSONL file. A later line for the same (transcript, dimension) wins."""
-    records = [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines()
-               if line.strip()]
+    records = [
+        json.loads(line)
+        for line in Path(path).read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
     df = pd.DataFrame(records)
     for col in LABEL_COLUMNS:
         if col not in df.columns:
             df[col] = None
     df = df.drop_duplicates(["transcript_id", "dimension"], keep="last")
     df["label"] = df["label"].astype("Int64")
-    return df.reset_index(drop=True)
+    return cast(pd.DataFrame, df.reset_index(drop=True))
 
 
 def attach_labels(tidy: pd.DataFrame, labels: pd.DataFrame) -> pd.DataFrame:
@@ -260,4 +276,4 @@ def attach_labels(tidy: pd.DataFrame, labels: pd.DataFrame) -> pd.DataFrame:
     lab = labels[["transcript_id", "dimension", "label"]].rename(columns={"label": "human_label"})
     out = tidy.merge(lab, on=["transcript_id", "dimension"], how="left", validate="one_to_one")
     out["human_label"] = out["human_label"].astype("Int64")
-    return out
+    return cast(pd.DataFrame, out)

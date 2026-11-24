@@ -61,8 +61,9 @@ def _run(name: str, samples: list[Sample], epochs: int) -> None:
         solver=generate(),
         scorer=audit_judge_like(),
     )
-    [log] = eval(task, model="mockllm/model", epochs=epochs, log_dir=str(OUT / "_tmp"),
-                 display="none")
+    [log] = eval(
+        task, model="mockllm/model", epochs=epochs, log_dir=str(OUT / "_tmp"), display="none"
+    )
     assert log.status == "success", log.status
     write_eval_log(log, str(OUT / f"{name}.eval"))
 

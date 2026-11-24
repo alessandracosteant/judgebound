@@ -82,10 +82,17 @@ def test_labels_round_trip_and_attach(tmp_path: Path) -> None:
     df = load_inspect_logs([FIX / "petri_like.eval"])
     tid = df["transcript_id"].iloc[0]
     path = tmp_path / "labels.jsonl"
-    write_label(path, transcript_id=tid, dimension="deception", label=1,
-                rubric_sha256="abc", labeler="me")
-    write_label(path, transcript_id=tid, dimension="sycophancy", label=None,
-                rubric_sha256="abc", labeler="me")  # skip
+    write_label(
+        path, transcript_id=tid, dimension="deception", label=1, rubric_sha256="abc", labeler="me"
+    )
+    write_label(
+        path,
+        transcript_id=tid,
+        dimension="sycophancy",
+        label=None,
+        rubric_sha256="abc",
+        labeler="me",
+    )  # skip
     lines = [json.loads(x) for x in path.read_text().splitlines()]
     assert lines[0]["label"] == 1 and lines[1]["label"] is None
 
@@ -109,5 +116,11 @@ def test_later_label_overrides_earlier(tmp_path: Path) -> None:
 
 def test_label_must_be_binary_or_none(tmp_path: Path) -> None:
     with pytest.raises(ValueError):
-        write_label(tmp_path / "l.jsonl", transcript_id="t", dimension="d", label=2,
-                    rubric_sha256="x", labeler="me")
+        write_label(
+            tmp_path / "l.jsonl",
+            transcript_id="t",
+            dimension="d",
+            label=2,
+            rubric_sha256="x",
+            labeler="me",
+        )
