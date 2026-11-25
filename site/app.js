@@ -198,6 +198,7 @@ function calc() {
   el("text", { x: x(t) + (left ? -8 : 8), y: m.t + 12, "text-anchor": left ? "end" : "start" }, cSvg).textContent = `target ${pct(t, 1)}`;
   el("text", { x: w - m.r, y: h - 6, "text-anchor": "end" }, cSvg).textContent = "upper bound U →";
 }
+$(".controls").addEventListener("submit", (e) => e.preventDefault());
 $$(".controls input").forEach((i) => i.addEventListener("input", () => { if (!pending) { pending = true; requestAnimationFrame(calc); } }));
 calc();
 redraws.push(calc);

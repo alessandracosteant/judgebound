@@ -28,6 +28,8 @@ reproduce:
 	uv run python scripts/derived_numbers.py > /dev/null
 	uv run python scripts/site_data.py
 	uv run python scripts/site_reference.py
+	uv run python scripts/make_og_image.py
+	uv run python scripts/make_readme_header.py
 	uv run python scripts/check_docs_numbers.py
 	@echo "wrote docs/results/"
 

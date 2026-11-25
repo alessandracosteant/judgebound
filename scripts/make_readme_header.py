@@ -15,7 +15,7 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parents[1]
-FONT = ROOT / "assets/fonts/InstrumentSerif-Regular.ttf"
+FONT = ROOT / "assets/fonts/instrument-serif/InstrumentSerif-Regular.ttf"
 OUT = ROOT / "docs/assets/header.svg"
 
 

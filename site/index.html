@@ -2,13 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>judgebound — honest bounds for LLM-judge audits</title>
 <meta name="description" content="Confidence bounds on LLM-judge behavior rates from a few human labels. Independent project, not affiliated with Anthropic.">
-<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/instrument-serif-regular.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="website">
+<meta property="og:title" content="judgebound — honest bounds for LLM-judge audits">
+<meta property="og:description" content="Confidence bounds on LLM-judge behavior rates from a few human labels. Independent project, not affiliated with Anthropic.">
+<meta property="og:url" content="https://alessandracosteant.github.io/judgebound/">
+<meta property="og:image" content="https://alessandracosteant.github.io/judgebound/figures/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="judgebound: a field of transcripts, a few of them drawn for labeling.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/inter/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-serif/regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<script>try{const t=localStorage.getItem("jb-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="theme.js"></script>
 </head>
 <body>
 <a class="skip" href="#calc">Skip to the calculator</a>
@@ -62,7 +72,7 @@
   <p class="kicker reveal">03 · Plan your labels</p>
   <h2 class="reveal">Before reading a single transcript.</h2>
   <div class="calc reveal">
-    <form class="card controls" aria-label="Calculator inputs" onsubmit="return false">
+    <form class="card controls" aria-label="Calculator inputs">
       <label class="slider"><span>true rate p</span><input id="c-p" type="range" min="1" max="200" value="10"><output id="o-p">1.0%</output></label>
       <label class="slider"><span>labels n</span><input id="c-n" type="range" min="10" max="865" value="50"><output id="o-n">50</output></label>
       <label class="slider"><span>transcripts N</span><input id="c-N" type="range" min="100" max="3000" step="5" value="865"><output id="o-N">865</output></label>
@@ -140,14 +150,14 @@ uv run judgebound label --design labels/design.json --labels labels/deception.js
 uv run judgebound estimate logs/ -d deception --labels labels/deception.jsonl \
     --design labels/design.json --format line</code></pre>
   <ul class="links reveal">
-    <li><a href="https://github.com/&lt;OWNER&gt;/judgebound/blob/main/docs/report.md">Simulation report</a></li>
-    <li><a href="https://github.com/&lt;OWNER&gt;/judgebound/blob/main/docs/math.md">Every formula and its source</a></li>
-    <li><a href="https://github.com/&lt;OWNER&gt;/judgebound/blob/main/docs/prereg.md">Pre-registration and deviations</a></li>
-    <li><a href="https://github.com/&lt;OWNER&gt;/judgebound">Source code (MIT)</a></li>
+    <li><a href="https://github.com/alessandracosteant/judgebound/blob/main/docs/report.md">Simulation report</a></li>
+    <li><a href="https://github.com/alessandracosteant/judgebound/blob/main/docs/math.md">Every formula and its source</a></li>
+    <li><a href="https://github.com/alessandracosteant/judgebound/blob/main/docs/prereg.md">Pre-registration and deviations</a></li>
+    <li><a href="https://github.com/alessandracosteant/judgebound">Source code (MIT)</a></li>
   </ul>
   <pre class="reveal cite"><code>@software{judgebound,
   title  = {judgebound: confidence bounds on LLM-judge behavior rates},
-  author = {&lt;NOME COGNOME&gt;},
+  author = {Alessandra Costeant},
   year   = {2026},
   note   = {Independent project, not affiliated with Anthropic}
 }</code></pre>
@@ -155,7 +165,8 @@ uv run judgebound estimate logs/ -d deception --labels labels/deception.jsonl \
 </main>
 
 <footer class="foot">
-  <p>judgebound · MIT license · Independent project, not affiliated with Anthropic. Fonts: Instrument Serif and Inter (SIL Open Font License).</p>
+  <p>judgebound · MIT license · Independent project, not affiliated with Anthropic.</p>
+  <p>Fonts: Instrument Serif (<a href="fonts/instrument-serif/OFL.txt">SIL Open Font License</a>) and Inter (<a href="fonts/inter/OFL.txt">SIL Open Font License</a>), subsetted; the license files ship next to the fonts.</p>
 </footer>
 <script type="module" src="app.js"></script>
 </body>

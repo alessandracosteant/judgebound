@@ -50,22 +50,25 @@ def main() -> None:
         f = src / f"InstrumentSerif-{style}.ttf"
         # the italic is used only for the large figures (digits and signs)
         uni = UNICODES if style == "Regular" else DIGITS
-        _subset(TTFont(f), WEB / f"instrument-serif-{style.lower()}.woff2", "woff2", uni)
+        _subset(TTFont(f), WEB / "instrument-serif" / f"{style.lower()}.woff2", "woff2", uni)
         if style == "Regular":
-            _subset(TTFont(f), MPL / "InstrumentSerif-Regular.ttf", None)
+            _subset(TTFont(f), MPL / "instrument-serif" / "InstrumentSerif-Regular.ttf", None)
     # subset the variable font first (instancing first breaks the subsetter on Inter)
     tmp = WEB / "_inter_subset.ttf"
     _subset(TTFont(src / "Inter[opsz,wght].ttf"), tmp, None)
     web = instancer.instantiateVariableFont(TTFont(tmp), {"opsz": 14, "wght": (400, 650)})
     web.flavor = "woff2"
-    web.save(WEB / "inter-var.woff2")
+    (WEB / "inter").mkdir(parents=True, exist_ok=True)
+    web.save(WEB / "inter" / "inter-var.woff2")
+    (MPL / "inter").mkdir(parents=True, exist_ok=True)
     for w, name in ((400, "Regular"), (600, "SemiBold")):
         static = instancer.instantiateVariableFont(TTFont(tmp), {"opsz": 14, "wght": w})
-        static.save(MPL / f"Inter-{name}.ttf")
+        static.save(MPL / "inter" / f"Inter-{name}.ttf")
     tmp.unlink()
-    for lic, dst in (("OFL.txt", "OFL-InstrumentSerif.txt"), ("OFL-inter.txt", "OFL-Inter.txt")):
+    # every font folder carries its own license
+    for lic, folder in (("OFL.txt", "instrument-serif"), ("OFL-inter.txt", "inter")):
         for d in (WEB, MPL):
-            shutil.copy(src / lic, d / dst)
+            shutil.copy(src / lic, d / folder / "OFL.txt")
 
 
 if __name__ == "__main__":

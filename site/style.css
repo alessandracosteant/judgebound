@@ -1,6 +1,7 @@
-@font-face{font-family:"Instrument Serif";src:url(fonts/instrument-serif-regular.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"Instrument Serif";font-style:italic;src:url(fonts/instrument-serif-italic.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Inter;src:url(fonts/inter-var.woff2) format("woff2");font-weight:400 650;font-display:swap}
+/* fonts: SIL Open Font License 1.1, see fonts/instrument-serif/OFL.txt and fonts/inter/OFL.txt */
+@font-face{font-family:"Instrument Serif";src:url(fonts/instrument-serif/regular.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Instrument Serif";font-style:italic;src:url(fonts/instrument-serif/italic.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/inter/inter-var.woff2) format("woff2");font-weight:400 650;font-display:swap}
 
 /* one accent; dark by default, light on request or by system preference */
 :root{--bg:#0e1116;--surface:#151a22;--ink:#e9ecef;--muted:#a3acb8;--faint:#262d38;--line:#3a4352;--accent:#5ab4e5;--glow:rgba(90,180,229,.18);color-scheme:dark}

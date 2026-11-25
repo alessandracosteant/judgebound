@@ -30,7 +30,7 @@ LINESTYLE = {"uniform": "-", "neyman": "--", "min-upper": ":", "uits-greedy": "-
 
 def apply() -> None:
     """Register the OFL fonts shipped in assets/fonts and set the rcParams."""
-    for f in FONTS.glob("*.ttf"):
+    for f in FONTS.rglob("*.ttf"):
         font_manager.fontManager.addfont(str(f))
     mpl.rcParams.update(
         {
