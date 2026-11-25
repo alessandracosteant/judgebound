@@ -46,9 +46,9 @@ stratified designs). `label` refuses to start until `rubrics/<dimension>.md` exi
 
 In the pre-registered simulation study ([docs/report.md](docs/report.md)), drawing the
 labels uniformly at random was never more than 2.71 percentage points of expected upper
-bound behind
-the best of 13 (design, combination) options, over the whole grid (p from 0.5% to 20%,
-n from 25 to 400). Every fixed stratified design was at least 9.7 points behind somewhere.
+bound behind the best of 13 (design, combination) options, over the whole grid (p from
+0.5% to 20%, n from 25 to 400). Every fixed stratified design was at least 9.7 points
+behind somewhere.
 
 In the study grid, stratifying by judge score helped in two cases:
 
