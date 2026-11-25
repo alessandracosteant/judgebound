@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -41,13 +42,13 @@ from judgebound.analysis import (
 
 # Reference categorical palette, fixed order (dataviz skill, references/palette.md);
 # designs also differ by marker so identity is never color alone.
-SURFACE, INK, MUTED, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df"
-DESIGN_STYLE = {
-    "uniform": ("#2a78d6", "o", "uniform"),
-    "neyman": ("#eb6834", "s", "Neyman"),
-    "min-upper": ("#1baf7a", "^", "min-upper"),
-    "uits-greedy": ("#eda100", "D", "UI-TS greedy"),
-}
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import plot_theme
+
+plot_theme.apply()
+SURFACE, INK, MUTED, GRID = plot_theme.SURFACE, plot_theme.INK, plot_theme.MUTED, plot_theme.GRID
+DESIGN_STYLE = plot_theme.DESIGN_STYLE
+LINESTYLE = plot_theme.LINESTYLE
 COMBO_TITLE = {
     "ht-bonferroni-exact": "Bonferroni (exact)",
     "ht-fisher": "Fisher",
@@ -108,7 +109,8 @@ def fig_main(summary: pd.DataFrame, path: Path, family: str = "base") -> None:
                     color=color,
                     marker=marker,
                     markersize=5,
-                    linewidth=2,
+                    linewidth=2.4 if design == "uniform" else 1.6,
+                    linestyle=LINESTYLE[design],
                     capsize=0,
                     label=label,
                 )
