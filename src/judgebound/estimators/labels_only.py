@@ -3,11 +3,12 @@
 * ``uniform_hypergeom`` (E1): exact hypergeometric bound on K among the N transcripts.
 * ``uniform_betting`` (E1): Waudby-Smith & Ramdas betting bound, sampling without
   replacement (anytime-valid; uses the labeling order).
-* ``uniform_cp`` (E2, conjectured): Clopper-Pearson *without* finite population correction.
-  Given the seeds, the labels are independent Bernoulli(p_s) draws with heterogeneous p_s;
-  Hoeffding (1956) shows that a sum of independent heterogeneous Bernoullis is less
-  dispersed than a binomial with the same mean, which suggests that the binomial bound
-  stays conservative for the mean p_s. This is a conjecture here, checked by simulation.
+* ``uniform_cp`` (E2): Clopper-Pearson *without* finite population correction, for the
+  mean seed rate p̄. Proven (docs/math.md §10) for any seed heterogeneity when every seed
+  has the same number of transcripts and p̄ <= U_CP(1; n), the Clopper-Pearson upper bound
+  for one positive in n labels (``cp_proven_up_to``): there, CP can fail only with zero
+  labeled positives, and P(K = 0) <= (1 - p̄)^n. Conjectured above that rate, with
+  simulation evidence (docs/report.md §5).
 * ``uniform_kish_cp`` (E3, approximate): Clopper-Pearson with the effective sample size
   n_eff = p(1-p)/V_clu (Kish's design effect estimated with CR1 seed-clustered variance,
   as in Korn & Graubard 1998).
@@ -26,7 +27,13 @@ from judgebound.estimators.bounds import clopper_pearson
 from judgebound.estimators.rla import stratified_rla
 from judgebound.estimators.stratified import stratified_ht
 
-__all__ = ["uniform_betting", "uniform_cp", "uniform_hypergeom", "uniform_kish_cp"]
+__all__ = [
+    "cp_proven_up_to",
+    "uniform_betting",
+    "uniform_cp",
+    "uniform_hypergeom",
+    "uniform_kish_cp",
+]
 
 
 def _labels(label: ArrayLike) -> tuple[np.ndarray, int, int]:
@@ -60,12 +67,33 @@ def uniform_betting(
     return _rename(est, "uniform-betting")
 
 
+def cp_proven_up_to(n: int, *, confidence: float = 0.95, sides: str = "upper") -> float:
+    """U_CP(1; n): the CP upper bound for one positive in n labels.
+
+    P_Bin(n, p)(X <= 1) >= a  <=>  p <= U_CP(1; n), because the binomial cdf decreases in p.
+    For p̄ up to this value the E2 coverage of ``uniform_cp`` is proven (docs/math.md §10),
+    given equal numbers of transcripts per seed.
+    """
+    _, a_hi = tails(confidence, sides)
+    if n < 1:
+        raise ValueError("n must be >= 1")
+    return clopper_pearson(1, n, alpha_lower=0.0, alpha_upper=a_hi)[1] if n > 1 else 1.0
+
+
 def uniform_cp(label: ArrayLike, *, confidence: float = 0.95, sides: str = "upper") -> Estimate:
     y, n, x = _labels(label)
     a_lo, a_hi = tails(confidence, sides)
     lo, hi = clopper_pearson(x, n, alpha_lower=a_lo, alpha_upper=a_hi)
     return Estimate(
-        "uniform-cp", x / n, lo, hi, confidence, n_total=y.size, n_labeled=n, sides=sides
+        "uniform-cp",
+        x / n,
+        lo,
+        hi,
+        confidence,
+        n_total=y.size,
+        n_labeled=n,
+        details={"proven_up_to": cp_proven_up_to(n, confidence=confidence, sides=sides)},
+        sides=sides,
     )
 
 

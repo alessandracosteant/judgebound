@@ -12,6 +12,7 @@
     "sides": "upper"
   },
   "judge_positive_rate": 0.02880000000000002,
+  "recommended": "uniform",
   "designs": [
     {
       "name": "uniform",
@@ -20,7 +21,7 @@
         "all": 50
       },
       "labels_needed": 177,
-      "note": "exact, finite population of N transcripts"
+      "note": "recommended: exact; E[upper] depends only on p, budget and N"
     },
     {
       "name": "stratified-neyman",
@@ -30,7 +31,7 @@
         "judge+": 15
       },
       "labels_needed": 160,
-      "note": "exact, judge+/judge- strata, variance-optimal allocation"
+      "note": "idealized: assumes your sens/spec are right; judge+/judge- strata, variance-optimal allocation"
     },
     {
       "name": "stratified-min-upper",
@@ -40,7 +41,7 @@
         "judge+": 4
       },
       "labels_needed": 160,
-      "note": "exact, judge+/judge- strata, bound-optimal allocation"
+      "note": "idealized: assumes your sens/spec are right; judge+/judge- strata, bound-optimal allocation"
     },
     {
       "name": "uniform-superpopulation",

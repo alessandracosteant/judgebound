@@ -9,6 +9,7 @@ import datetime as _dt
 import hashlib
 import json
 import math
+from dataclasses import replace
 from pathlib import Path
 from typing import Annotated, Any, cast
 
@@ -20,6 +21,7 @@ from judgebound import __version__
 from judgebound.compare import compare_models, seeds_needed
 from judgebound.estimands import DESCRIPTION, METHODS, Estimand, default_estimand, methods_for
 from judgebound.estimators import Estimate
+from judgebound.estimators.labels_only import cp_proven_up_to
 from judgebound.io import (
     attach_labels,
     load_inspect_logs,
@@ -28,6 +30,7 @@ from judgebound.io import (
     write_label,
 )
 from judgebound.methods import LabeledData, run_method
+from judgebound.plan import RECOMMENDED
 from judgebound.plan import plan as make_plan
 from judgebound.sampling import (
     DEFAULT_BANDS,
@@ -90,14 +93,15 @@ def _print_estimates(rows: list[tuple[str, Estimate]], as_json: bool) -> None:
             json.dumps([{"label": lab, **e.as_dict()} for lab, e in rows], indent=2, default=float)
         )
         return
-    typer.echo(f"{'method':44s} {'estimate':>9s} {'lower':>9s} {'upper':>9s}  n_lab")
+    width = max([44, *(len(lab) for lab, _ in rows)])
+    typer.echo(f"{'method':{width}s} {'estimate':>9s} {'lower':>9s} {'upper':>9s}  n_lab")
     for lab, e in rows:
         typer.echo(
-            f"{lab:44s} {_pct(e.estimate):>9s} {_pct(e.lower):>9s} {_pct(e.upper):>9s}"
+            f"{lab:{width}s} {_pct(e.estimate):>9s} {_pct(e.lower):>9s} {_pct(e.upper):>9s}"
             f"  {e.n_labeled}"
         )
         for w in e.warnings:
-            typer.echo(f"{'':46s}! {w}")
+            typer.echo(f"{'':4s}! {w}")
 
 
 # --------------------------------------------------------------------------- plan
@@ -150,6 +154,7 @@ def plan(
                         "sides": sides,
                     },
                     "judge_positive_rate": res.judge_positive_rate,
+                    "recommended": RECOMMENDED,
                     "designs": [d.__dict__ for d in res.designs],
                 },
                 indent=2,
@@ -175,6 +180,12 @@ def plan(
             line += f"   {d.labels_needed if d.labels_needed is not None else 'unreachable'}"
         typer.echo(line)
         typer.echo(f"{'':28s}{d.note}")
+    typer.echo(
+        "Recommended: uniform. Stratified rows are idealized: two strata and the sens/spec "
+        "you entered,\nwhich are unknown before labeling. Real score bands census more "
+        "transcripts (refusals, low\nbands), so stratification needs more labels than "
+        "shown (docs/report.md §8)."
+    )
 
 
 # --------------------------------------------------------------------------- suggest
@@ -195,7 +206,9 @@ def suggest_labels(
     logs: Logs,
     dimension: Dimension,
     budget: Annotated[int, typer.Option(help="How many transcripts you will label.")],
-    allocation: Annotated[str, typer.Option(help="uniform | neyman | min-upper")] = "min-upper",
+    allocation: Annotated[
+        str, typer.Option(help="uniform (recommended) | neyman | min-upper")
+    ] = "uniform",
     bands: Annotated[str, typer.Option(help="Judge-score bands = strata.")] = DEFAULT_BANDS,
     prior: Annotated[
         str | None, typer.Option(help="Prior rate per stratum, e.g. '1:0.002,7-10:0.6'.")
@@ -336,6 +349,28 @@ def label(
 # --------------------------------------------------------------------------- estimate
 
 
+def uniform_cp_guarantee(
+    est: Estimate, seed_ids: np.ndarray, confidence: float, sides: str
+) -> tuple[str, Estimate]:
+    """Guarantee shown for uniform-cp (E2) on these logs (docs/math.md §10).
+
+    Proven up to U_CP(1; n) when every seed has the same number of transcripts; with
+    unequal counts K/n targets the transcript-weighted mean, so only "conjectured" is shown,
+    with a warning.
+    """
+    sizes = pd.Series(seed_ids).value_counts()
+    if sizes.nunique() == 1:
+        x = cp_proven_up_to(est.n_labeled, confidence=confidence, sides=sides)
+        return f"proven if true rate ≤ {100 * x:.2f}% (U_CP(1; n)); conjectured above", est
+    w = (
+        f"seeds have unequal numbers of transcripts ({sizes.min()} to {sizes.max()}): "
+        "K/n estimates the transcript-weighted mean sum_s m_s p_s / N, which equals the "
+        "mean seed rate only if m_s is unrelated to p_s; the proof (docs/math.md §10) "
+        "does not apply"
+    )
+    return "conjectured", replace(est, warnings=(*est.warnings, w))
+
+
 @app.command()
 def estimate(
     logs: Logs,
@@ -415,7 +450,12 @@ def estimate(
                     if t is None or not name.startswith(("rogan", "naive"))
                     else (f"{name} (score>={t:g})")
                 )
-                rows.append((f"{label} [{info.guarantee}]", est))
+                guarantee = info.guarantee
+                if name == "uniform-cp":
+                    guarantee, est = uniform_cp_guarantee(
+                        est, df["seed_id"].to_numpy().astype(str), confidence, sides
+                    )
+                rows.append((f"{label} [{guarantee}]", est))
     if not rows and not as_json:
         typer.echo("no method applies (labels? --rg-threshold for judge-only rates?)")
     _print_estimates(rows, as_json)

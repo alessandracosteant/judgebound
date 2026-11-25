@@ -19,6 +19,14 @@ Designs:
 
 The expectation is over which transcripts get drawn, with the population fixed at its
 expected composition. It is a planning number, not a guarantee.
+
+Recommendation: ``uniform``. Its expected bound depends only on (p, budget, N). The
+stratified rows depend on sens/spec, which are not known before labeling, and are
+idealized: two strata only. The four score bands of ``suggest-labels`` also put refusals
+and the 2-3 band in their own strata, which a large budget censuses too. In the
+simulation study's reference case that is about 39 censused transcripts instead of 25,
+so the study's crossing (about 190 labels) is later than the 160 this planner reports
+(docs/report.md §8).
 """
 
 from __future__ import annotations
@@ -35,6 +43,7 @@ from judgebound.sampling import allocate, expected_upper_count
 __all__ = ["DESIGNS", "DesignResult", "PlanResult", "expected_upper", "labels_needed", "plan"]
 
 DESIGNS = ("uniform", "stratified-neyman", "stratified-min-upper", "uniform-superpopulation")
+RECOMMENDED = "uniform"
 
 
 @dataclass(frozen=True)
@@ -232,9 +241,11 @@ def plan(
     """Expected upper bound of every design at this budget (and labels for ``target``)."""
     _validate(p, sens, spec, N, n_seeds, budget, confidence, icc)
     notes = {
-        "uniform": "exact, finite population of N transcripts",
-        "stratified-neyman": "exact, judge+/judge- strata, variance-optimal allocation",
-        "stratified-min-upper": "exact, judge+/judge- strata, bound-optimal allocation",
+        "uniform": "recommended: exact; E[upper] depends only on p, budget and N",
+        "stratified-neyman": "idealized: assumes your sens/spec are right; "
+        "judge+/judge- strata, variance-optimal allocation",
+        "stratified-min-upper": "idealized: assumes your sens/spec are right; "
+        "judge+/judge- strata, bound-optimal allocation",
         "uniform-superpopulation": "approximate (CP with Kish n_eff), rate of the process",
     }
     q = sens * p + (1 - spec) * (1 - p)

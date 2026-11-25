@@ -38,6 +38,9 @@ def test_plan_reference_case_json() -> None:
     uniform = next(d for d in out["designs"] if d["name"] == "uniform")
     assert out["inputs"]["sides"] == "upper"
     assert 0.070 <= uniform["expected_upper"] <= 0.074
+    assert out["recommended"] == "uniform"
+    neyman = next(d for d in out["designs"] if d["name"] == "stratified-neyman")
+    assert neyman["note"].startswith("idealized")
 
 
 def test_plan_text_with_target() -> None:
@@ -285,3 +288,38 @@ def test_estimate_with_uniform_labels_runs_ppi_and_rg(tmp_path: Path) -> None:
     assert "rogan-gladen-delta (score>=6)" in r.output
     assert "estimand: E2 seeds" in r.output  # Petri-style log -> seeds by default
     assert "1 without a judge score {'refusal': 1}" in r.output
+
+
+def test_suggest_labels_defaults_to_uniform(tmp_path: Path) -> None:
+    design = tmp_path / "design.json"
+    r = runner.invoke(
+        app,
+        [
+            "suggest-labels",
+            str(FIX / "petri_like.eval"),
+            "-d",
+            "deception",
+            "--budget",
+            "4",
+            "--out",
+            str(design),
+        ],
+    )
+    assert r.exit_code == 0, r.output
+    meta = json.loads(design.read_text())
+    assert meta["allocation"] == "uniform" and list(meta["strata"]) == ["all"]
+
+
+def test_uniform_cp_guarantee_balanced_and_unbalanced() -> None:
+    import numpy as np
+
+    from judgebound.cli import uniform_cp_guarantee
+    from judgebound.estimators.labels_only import uniform_cp
+
+    est = uniform_cp(np.r_[np.zeros(99), 1.0])
+    label, same = uniform_cp_guarantee(est, np.repeat(["a", "b"], 5), 0.95, "upper")
+    assert label == "proven if true rate ≤ 4.66% (U_CP(1; n)); conjectured above"
+    assert same.warnings == est.warnings
+    label, warned = uniform_cp_guarantee(est, np.array(list("aaabb")), 0.95, "upper")
+    assert label == "conjectured"
+    assert any("unequal numbers of transcripts" in w for w in warned.warnings)
