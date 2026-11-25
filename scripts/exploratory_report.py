@@ -79,6 +79,7 @@ def main() -> None:
         )
         .reset_index()
     )
+    fam.to_csv(OUT / "h3_vacuity_by_family.csv", index=False)
     nv = cell[cell["share_possible"] > 0]
     lines += [
         "## 1a. H3 vacuity (uniform-cp, E2)",
@@ -134,6 +135,7 @@ def main() -> None:
         .agg(replicates=("covers_upper", "size"), coverage=("covers_upper", "mean"))
         .reset_index()
     )
+    prim.to_csv(OUT / "ppi_coverage_by_klab_primary.csv", index=False)
     lines += [
         "## 2. PPI++ coverage conditional on labeled positives (judged transcripts)",
         "",
@@ -190,6 +192,8 @@ def main() -> None:
     by_n["overall"] = reg.max()
     by_n = by_n.sort_values("overall")
     by_n.to_csv(OUT / "regret_points.csv")
+    by_p = reg.groupby(level="p").max().T
+    by_p.to_csv(OUT / "regret_points_by_p.csv")
     lines += [
         "## 4. Regret (points of E[U]) of each fixed option vs the best of all 13, "
         "max over (p, sens/spec, rho), base family, E1",

@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 — 2026-11-25
+
+First release.
 
 ### Changed
 
@@ -12,8 +14,9 @@
   actual number of labels (docs/math.md §10). If the seeds in the logs have unequal
   numbers of transcripts it shows "conjectured", and a single warning in the header
   covers every E2 method.
-- `estimate --json` now returns an object with `schema_version`, run metadata and one
-  entry per dimension (it was a list of rows). Design files and `plan --json` also carry
+- `estimate --json` returns an object with `schema_version`, run metadata and one entry
+  per dimension. The earlier list-of-rows format is gone, with no compatibility layer
+  (nothing was published before 0.1.0). Design files and `plan --json` also carry
   `schema_version`.
 - `plan`: uniform is marked as the recommended design; the stratified rows are marked
   "idealized: assumes your sens/spec are right" (two strata only), and the JSON output
@@ -26,13 +29,20 @@
   dimension (one rubric each). `estimate --simultaneous`: Bonferroni over the dimensions,
   reporting the factor ln(D/α)/ln(1/α).
 - `--balance truncate` (`suggest-labels`, `estimate`): keep the first m_min transcripts of
-  every seed by epoch index, for E2 with unequal seeds.
+  every seed by epoch index, for E2 and E3 with unequal seeds. Refused for E1, whose
+  methods are exact for any seed sizes.
 - `estimate --format line`: one citable line per dimension (headline bound, rounded
   outward, with version and commit).
 - Public Python API: `judgebound.plan`, `judgebound.suggest`, `judgebound.estimate`.
-- `rla.betting_upper_path`: time-uniform betting bounds with bets fixed for a budget.
-  Used only by the exploratory `scripts/early_stopping.py`. Stopping at the first
-  U_t ≤ target did not save labels, so there is no `label --target`.
+- CI on GitHub Actions: ruff, mypy and `pytest -m "not slow"` on Python 3.10–3.13 (mypy
+  on 3.11+, where scipy-stubs installs), plus the Monte Carlo tests and a simulation smoke
+  run.
+- `scripts/check_docs_numbers.py` (run by `make reproduce` and the tests): every number in
+  README.md and docs/report.md is rebuilt from the CSV/JSON it comes from.
+- `examples/petri-public/`: a uniform 60-transcript design on three dimensions of a public
+  Petri log, with draft rubrics.
+- Not added: `label --target` (stop at the first U_t ≤ target). In the exploratory
+  `scripts/early_stopping.py` it never saved labels (docs/report.md §9, D7).
 
 - `labels_only.cp_proven_up_to(n)`: U_CP(1; n), the upper end of the proven regime.
 - `scripts/h3_theorem.py`: exact check of the H3 lemma and corollary.

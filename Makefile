@@ -25,6 +25,8 @@ reproduce:
 	uv run python scripts/bloom_design_effect.py > docs/results/bloom_design_effect.json
 	uv run python scripts/h3_theorem.py > /dev/null
 	uv run python scripts/early_stopping.py > /dev/null
+	uv run python scripts/derived_numbers.py > /dev/null
+	uv run python scripts/check_docs_numbers.py
 	@echo "wrote docs/results/"
 
 pilot:

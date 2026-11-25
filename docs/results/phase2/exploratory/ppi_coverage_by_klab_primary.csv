@@ -1,0 +1,5 @@
+method,K_lab,replicates,coverage
+cluster-ppi++,K_lab = 0,143128,0.11180202336370242
+cluster-ppi++,K_lab >= 1,151872,0.9679269384745048
+ppi++,K_lab = 0,143128,0.0
+ppi++,K_lab >= 1,151872,0.966708807416772

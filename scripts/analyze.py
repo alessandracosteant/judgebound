@@ -24,6 +24,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
+import pyarrow.parquet as pq
 
 from judgebound.analysis import (
     CONFIRM_R,
@@ -376,6 +377,24 @@ def main() -> None:
             [summarize_file(f) for f in sorted(a.confirm.glob("*.parquet"))], ignore_index=True
         )
         confirm.to_csv(a.out / "summary_confirmation.csv", index=False)
+        commits: dict[str, int] = {}
+        meta_confirm: dict[str, str] = {}
+        for f in sorted(a.confirm.glob("*.parquet")):
+            md = pq.read_schema(f).metadata or {}
+            meta_confirm = json.loads(md.get(b"judgebound", b"{}"))
+            key = str(meta_confirm.get("git_commit", "unknown"))[:7]
+            commits[key] = commits.get(key, 0) + 1
+        (a.out / "provenance_confirm.json").write_text(
+            json.dumps(
+                {
+                    "cells_by_commit": commits,
+                    "root_seed": meta_confirm.get("root_seed"),
+                    "reps": meta_confirm.get("reps"),
+                },
+                indent=2,
+            )
+            + "\n"
+        )
     R = int(summary["R"].min())
     report(summary, a.out, confirm)
     fig_main(summary, a.out / "fig_main.png")

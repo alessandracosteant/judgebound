@@ -87,6 +87,35 @@ def n_max_corollary(p: float, alpha: float = ALPHA) -> int:
     return n
 
 
+def two_type_coverage(N: int, M_A: int, n: int, p_a: float, p_b: float, pbar: float) -> float:
+    """Exact E2 coverage of CP without FPC when M_A of N transcripts come from seeds with
+    rate p_a and the rest from seeds with rate p_b; the target is the seed mean pbar."""
+    k = k_star(n, pbar)
+    if k < 0:
+        return 1.0
+    h = np.arange(max(0, n - (N - M_A)), min(n, M_A) + 1)
+    w = stats.hypergeom.pmf(h, N, M_A, n)
+    a = np.arange(k + 1)[:, None]
+    p_fail = (w * (stats.binom.pmf(a, h, p_a) * stats.binom.cdf(k - a, n - h, p_b)).sum(0)).sum()
+    return float(1 - p_fail)
+
+
+def truncate_example() -> dict[str, float]:
+    """8 seeds with p_s = 0.5 kept 1 transcript, 32 seeds with p_s = 0 kept 5 (S = 40):
+    p̄ = 0.1, transcript mean 4/168. n = 30 labels, without and with --balance truncate."""
+    j, s, p_a, n = 8, 40, 0.5, 30
+    pbar = j * p_a / s
+    return {
+        "seeds": s,
+        "high_seeds": j,
+        "p_high": p_a,
+        "n": n,
+        "pbar": pbar,
+        "coverage_without_truncate": two_type_coverage(j + (s - j) * 5, j, n, p_a, 0.0, pbar),
+        "coverage_with_truncate": two_type_coverage(s, j, n, p_a, 0.0, pbar),
+    }
+
+
 def check_grid() -> pd.DataFrame:
     rows = []
     zs = np.linspace(0, 1, 21)
@@ -130,6 +159,10 @@ def main() -> None:
         "corollary_n_max_at_p_0.01": n_max_corollary(0.01),
         "corollary_n_max_at_p_0.005": n_max_corollary(0.005),
         "one_seed_vacuous_up_to_n": math.floor(math.log(ALPHA) / math.log(1 - 1 / S)),
+        "vacuous_np_poisson": math.log(1 / ALPHA),
+        "u_cp0": {str(n): 1 - ALPHA ** (1 / n) for n in (25, 50, 100, 200, 400)},
+        "u_cp1": {str(n): float(stats.beta.isf(ALPHA, 2, n - 1)) for n in (25, 50, 100, 200, 400)},
+        "truncate_example": truncate_example(),
         "S": S,
         "m": M,
         "alpha": ALPHA,

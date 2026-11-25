@@ -199,6 +199,7 @@ def jeffreys_neyman() -> tuple[pd.DataFrame, pd.DataFrame]:
             share_x_h_0=("x_h", lambda s: (s == 0).mean()),
             x_h_median=("x_h", "median"),
             n_h_p_h_median=("n_h_p_h", "median"),
+            n_eff_p_h_median=("n_eff_p_h", "median"),
             n_h_p_h_q10=("n_h_p_h", lambda s: s.quantile(0.1)),
             n_h_p_h_q90=("n_h_p_h", lambda s: s.quantile(0.9)),
             share_in_window=("in_window", "mean"),
@@ -319,6 +320,25 @@ def ppi_low_np() -> tuple[pd.DataFrame, pd.DataFrame]:
     s = pd.read_csv("docs/results/phase2/summary.csv")
     s = s[(s["family"] == "base") & s["method"].isin(["ppi++", "cluster-ppi++"])].copy()
     s["n_p"] = s["n"] * s["p"]
+    conf = pd.read_csv("docs/results/phase2/confirmation.csv")
+    confirmed = set(
+        zip(conf.loc[conf["confirmed"], "cell"], conf.loc[conf["confirmed"], "method"], strict=True)
+    )
+    s["confirmed_failure"] = [
+        (c, m) in confirmed for c, m in zip(s["cell"], s["method"], strict=True)
+    ]
+    (
+        s.groupby(["method", "p", "n"])
+        .agg(
+            n_p=("n_p", "first"),
+            cells=("cell", "size"),
+            confirmed_failures=("confirmed_failure", "sum"),
+            coverage_min=("coverage", "min"),
+            coverage_max=("coverage", "max"),
+        )
+        .reset_index()
+        .to_csv(OUT / "ppi_by_pn_all.csv", index=False)
+    )
     s = s[s["n_p"] <= 4 + 1e-9]
     s["p_no_positive_binomial"] = (1 - s["p"]) ** s["n"]
     s["verdict"] = np.where(s["passes"], "pass", "fail")

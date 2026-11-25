@@ -1,5 +1,7 @@
 # judgebound
 
+[![CI](https://github.com/<OWNER>/judgebound/actions/workflows/ci.yml/badge.svg)](https://github.com/<OWNER>/judgebound/actions/workflows/ci.yml)
+
 Confidence bounds on LLM-judge behavior rates from a small set of human labels, for
 alignment audits run with Petri, Bloom or any Inspect log.
 
@@ -53,7 +55,8 @@ prints one citable line per dimension, in this form:
 ```
 
 For E2 with seeds of unequal size, `--balance truncate` keeps the first m_min transcripts
-of every seed (by epoch index); `estimate` warns when seeds are unequal.
+of every seed (by epoch index); it is refused for E1, whose bounds are exact for any seed
+sizes. `estimate` warns when seeds are unequal.
 
 From Python:
 

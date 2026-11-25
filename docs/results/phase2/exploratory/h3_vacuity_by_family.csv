@@ -1,0 +1,6 @@
+family,cells,nonvacuous_cells,min_coverage_nonvacuous
+base,180,103,0.945
+conditional,20,2,0.978
+informative-bands,5,2,0.973
+informative-refusal,90,25,0.974
+judge-seed,90,26,0.976

@@ -83,8 +83,9 @@ Failing groups get one of three labels:
 * **approximate**: the method's coverage is nominal on average over p, not cell by cell
   (Brown, Cai & DasGupta 2001); n_h·p_h is reported.
 
-**106 of the 125 groups have no confirmed failure.** These include every exact method in
-every family, and `uniform-cp` on E2 (§5). The remaining 19:
+**107 of the 125 groups have no confirmed failure.** These include every exact method in
+every family, and `uniform-cp` on E2 (§5). The table lists the 19 groups with at least one
+first-phase failure (18 with a confirmed failure):
 
 | family | method [design] | first-phase → confirmed failures | t | primary failures / t_p | verdict | min coverage | n·p of worst cell |
 |---|---|---|---|---|---|---|---|
@@ -94,13 +95,13 @@ every family, and `uniform-cp` on E2 (§5). The remaining 19:
 | base | rogan-gladen-delta-cluster | 8 → 7 | 7 | 0 / 4 | valid (at the threshold) | 0.918 | 5 |
 | base | rogan-gladen-delta | 4 → 3 | 7 | 0 / 4 | valid | 0.916 | 5 |
 | base | ht-bonferroni-jeffreys [neyman] | 9 → 8 | 7 | 0 / 4 | approximate (decisive stratum: n_eff·p_h 2.3–2.8 at zero events, 6 of 8 cells) | 0.902 | see §8.1 |
-| base | ht-bonferroni-jeffreys [min-upper] | 4 → 4 | 7 | 0 / 4 | valid | 0.911 | — |
-| base | naive-wilson | 29 → 27 | 7 | 0 / 4 | outside its assumptions | 0.547 | — |
-| base | naive-cluster-wilson | 34 → 34 | 7 | 0 / 4 | outside its assumptions | 0.570 | — |
+| base | ht-bonferroni-jeffreys [min-upper] | 4 → 4 | 7 | 1 / 4 | valid | 0.911 | 20 |
+| base | naive-wilson | 29 → 27 | 7 | 0 / 4 | outside its assumptions | 0.547 | 5 |
+| base | naive-cluster-wilson | 34 → 34 | 7 | 0 / 4 | outside its assumptions | 0.570 | 40 |
 | judge-seed | ppi++ / cluster-ppi++ | 90 → 90 each | 4 | 90 / 4 | outside the regime it was designed for | 0.101 / 0.199 | 0.125 |
-| judge-seed | ht-bonferroni-jeffreys [neyman / min-upper] | 2 → 2 / 1 → 1 | 4 | ≤ 2 / 4 | valid | 0.905 / 0.935 | — |
+| judge-seed | ht-bonferroni-jeffreys [neyman / min-upper] | 2 → 2 / 1 → 1 | 4 | 2 and 1 / 4 | valid | 0.905 / 0.935 | 4 |
 | informative-refusal | ppi++ / cluster-ppi++ | 90 → 90 each | 4 | 90 / 4 | outside the regime it was designed for | 0.085 / 0.124 | 0.125 |
-| informative-refusal | ht-bonferroni-jeffreys [neyman] | 1 → 0 | 4 | 0 / 4 | valid | 0.933 | — |
+| informative-refusal | ht-bonferroni-jeffreys [neyman] | 1 → 0 | 4 | 0 / 4 | valid | 0.933 | 4 |
 | conditional | ppi++ | 19 → 19 | 2 | 19 / 2 | outside the regime it was designed for | 0.086 | 0.089 |
 | informative-bands | ppi++ / cluster-ppi++ | 5 → 5 each | 1 | 5 / 1 | outside the regime it was designed for | 0.218 / 0.419 | 0.25 / 0.5 |
 
@@ -253,7 +254,7 @@ arithmetic, not a simulated cell.
 **Why Neyman catches up at n ≥ 200.** With the calibrated judge, Neyman allocation at
 n ≥ 200 labels every transcript outside band "1". These are n_c ≈ 39 of 865, including
 refusals and the 2–3 band. It then samples uniformly within band "1", which holds a share
-W₁ ≈ 0.954 of the transcripts. Hence
+W₁ ≈ 0.955 of the transcripts. Hence
 
   E[U] ≈ sens·p + W₁·(1 − α^{1/(n − n_c)}),
 
@@ -322,8 +323,10 @@ Requested after the first-phase results. They change no verdict. Files:
   non-vacuous cells is 0.945. Replicates are classified into regions in §5.
 * **D2, power of the software test.** A failure of an exact method was possible only when
   its zero-positive bound was below the truth.
-  * At p ≤ 1%: in 5–22% of replicates.
-  * In the *one-seed* and *beta-draw* conditional configurations: never.
+  * At p ≤ 1%: in 0.5–22% of replicates.
+  * In the *one-seed* and *beta-draw* conditional configurations: never for the
+    stratified designs; for `uniform-hypergeom` and `uniform-betting`, in 20% of the
+    *one-seed* replicates (averaged over n) and never in *beta-draw*.
 * **D3, PPI++ by K_lab.** §6.
 * **D4, Fisher versus Bonferroni.** With Neyman, only one stratum is sampled but not
   censused (H′ = 1) in 74%, 98% and 100% of replicates at n = 100, 200 and 400. Fisher and
@@ -347,15 +350,28 @@ Requested after the first-phase results. They change no verdict. Files:
   That arm covers one configuration only. At p = 20% the gap between "best of 12" and
   fixed Neyman is real for 0.97/0.995 (§8) and not resolved for 0.90/0.98, where the 83 is
   an interpolation between differences of 1.7 and 3.0 MCSE.
-* **D7, stopping at the first U_t ≤ target (E1).** p = 1%, N = 865, R = 1000, time-uniform
-  betting bound with bets fixed for the budget n_max
+* **D7, stopping early: a negative result.** Rule: label uniformly and stop at the first
+  t with U_t ≤ target, else at the budget n_max. For the bound to stay valid at a
+  data-dependent stop it must be time-uniform: here, a betting bound whose bets are fixed
+  for n_max. Setting: E1, p = 1%, N = 865, R = 1000
   ([early_stopping.csv](results/early_stopping.csv)).
-  * Coverage at the stopping time is 1.000; coverage over the whole path is 0.952–0.988.
-  * The labels needed for 80% of audits to stop are 426 (target 3%) and 188 (target 5%),
-    with n_max = 865.
-  * The fixed design with the exact hypergeometric bound reaches the target with
-    probability 0.8 at n = 274 and n = 116.
-  * Stopping early does not save labels here, so `label --target` was not added.
+
+  | target | n_max | P(target reached) | E[n_stop] | 80% quantile of n_stop | fixed n with P(U_hypergeom ≤ target) = 0.8 |
+  |---|---|---|---|---|---|
+  | 3% | 400 | 0.697 | 246 | 400 | 274 |
+  | 3% | 865 | 1.000 | 279 | 426 | 274 |
+  | 5% | 400 | 0.996 | 117 | 172 | 116 |
+  | 5% | 865 | 1.000 | 131 | 188 | 116 |
+
+  Coverage at the stopping time is 1.000, and 0.952–0.988 over the whole path. Stopping
+  early never needs fewer labels than the fixed design, so `label --target` was not added.
+
+  The reason is K = 0. With no labeled positive, no valid bound from n labels can be
+  below 1 − α^{1/n}: for any rate p below that value, P(K = 0) = (1 − p)^n exceeds α.
+  Clopper–Pearson attains this bound, and so does the hypergeometric bound with its FPC
+  in E1. At p = 1% most audits reach the target with zero or one positive, where the
+  fixed exact bound is already the smallest possible. A time-uniform bound pays for
+  holding at every t, so it reaches the same value later.
 
 ## 10. Limitations
 
