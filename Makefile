@@ -1,4 +1,4 @@
-.PHONY: test test-fast lint fixtures reproduce pilot simulate download-logs calibrate analyze smoke confirm exploratory
+.PHONY: test test-fast lint fixtures reproduce pilot simulate download-logs calibrate analyze smoke confirm exploratory site-test site-serve
 
 test:
 	uv run pytest
@@ -26,8 +26,18 @@ reproduce:
 	uv run python scripts/h3_theorem.py > /dev/null
 	uv run python scripts/early_stopping.py > /dev/null
 	uv run python scripts/derived_numbers.py > /dev/null
+	uv run python scripts/site_data.py
+	uv run python scripts/site_reference.py
 	uv run python scripts/check_docs_numbers.py
 	@echo "wrote docs/results/"
+
+# The site's JavaScript against the Python reference values (needs Node >= 20).
+site-test:
+	node --test tests/js/*.test.mjs
+
+# Serve the site locally: http://localhost:8000
+site-serve:
+	cd site && python3 -m http.server 8000
 
 pilot:
 	uv run python scripts/simulate.py --pilot-timing --pilot-reps 3

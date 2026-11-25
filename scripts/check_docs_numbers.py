@@ -12,6 +12,8 @@ E1, D7, H3 or U_CP(1; n) are not numbers to audit.
 
 from __future__ import annotations
 
+import html
+import importlib.util
 import json
 import re
 import sys
@@ -25,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "docs/results"
 P2 = RES / "phase2"
 EX = P2 / "exploratory"
-README, REPORT = "README.md", "docs/report.md"
+README, REPORT, SITE = "README.md", "docs/report.md", "site/index.html"
 
 # Fixed by the design or by definition (never results): grid values, sizes, levels, seeds,
 # thresholds, years of cited works, small integers used as counts in definitions.
@@ -785,6 +787,7 @@ SKIP = [
     re.compile(r"```.*?```", re.S),  # code blocks
     re.compile(r"`[^`\n]*`"),  # inline code
     re.compile(r"\]\([^)]*\)"),  # link targets
+    re.compile(r"<[a-zA-Z/][^>\n]*>"),  # HTML tags and their attributes in Markdown
     re.compile(r"^#+ [\d.]+ ", re.M),  # section numbers in headings
     re.compile(r"U_CP\([01]; n\)|ICC\(3,1\)|α\^\{1/n\}|\(1 − p̄\)\^n|\(1 − p\)\^n"),
     re.compile(r"\(1−p\)\^n|χ²₁\(1 − α′\)/\(2n\)|E\[z\^K\] ≤ \(1 − \(1 − z\) p̄\)\^n"),
@@ -802,12 +805,80 @@ def _masked(text: str, spans: list[tuple[int, int]]) -> str:
     return "".join(chars)
 
 
+def site_claims() -> list[Claim]:
+    """site/index.html: the static text (what a reader without JavaScript sees)."""
+    plan_ref = _j("plan_reference.json")
+    hero = next(d for d in plan_ref["designs"] if d["name"] == "uniform")["expected_upper"]
+    data = json.loads((ROOT / "site/data.json").read_text())
+    cd = data["calc_default"]
+    h3 = _j("phase2/h3_theorem.json")
+    reg = _c(EX / "regret_points.csv").set_index("option")
+    cross = data["main"]["crossing"]
+    return [
+        Claim(SITE, f"is on average {pct(hero, 2)}", "plan_reference.json"),
+        Claim(
+            SITE,
+            f"{pct(h3['u_cp0']['50'], 2)} smallest valid upper bound with no positive in 50 labels",
+            "h3_theorem.json",
+        ),
+        Claim(SITE, f"true rate p {pct(cd['p'], 1)}", "site/data.json"),
+        Claim(SITE, f"labels n {cd['n']}", "site/data.json"),
+        Claim(SITE, f"transcripts N {cd['N']}", "site/data.json"),
+        Claim(SITE, f"target {pct(cd['target'], 1)}", "site/data.json"),
+        Claim(
+            SITE,
+            f"expected upper bound E[U] {pct(cd['eu'], 2)} P(U < target) {cd['pBelow']:.2f}",
+            "site/data.json",
+        ),
+        Claim(SITE, f"overtakes uniform at about {round(cross)} labels", "crossing.csv"),
+        Claim(
+            SITE,
+            f"never more than {reg.loc['uniform/uniform-hypergeom', 'overall']:.2f} percentage "
+            f"points behind the best option; every fixed stratified option was at least "
+            f"{reg.drop('uniform/uniform-hypergeom')['overall'].min():.1f} points behind",
+            "regret_points.csv",
+        ),
+        Claim(
+            SITE,
+            f"{pct(h3['u_cp0']['100'], 2)} – {pct(h3['u_cp1']['100'], 2)} theorem region at 100",
+            "h3_theorem.json",
+        ),
+    ]
+
+
+def html_text(raw: str) -> str:
+    """What a reader sees: no scripts, styles, code blocks, navigation or tags."""
+    for rx in (
+        r"<script\b.*?</script>",
+        r"<style\b.*?</style>",
+        r"<pre\b.*?</pre>",
+        r"<nav\b.*?</nav>",
+        r"<head>.*?</head>",
+    ):
+        raw = re.sub(rx, " ", raw, flags=re.S)
+    raw = re.sub(r"<[^>]+>", " ", raw)
+    raw = re.sub(r"\b0\d · ", " ", raw)  # section numbers in kickers
+    return html.unescape(raw)
+
+
+def site_data_matches() -> list[str]:
+    """site/data.json must be exactly what scripts/site_data.py builds from the results."""
+    spec = importlib.util.spec_from_file_location("site_data", ROOT / "scripts/site_data.py")
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    fresh = json.dumps(mod.build(), sort_keys=True, separators=(",", ":")) + "\n"
+    stored = (ROOT / "site/data.json").read_text()
+    return [] if fresh == stored else ["site/data.json differs from scripts/site_data.py"]
+
+
 def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
     """Returns (claims whose text is missing, numeric tokens not covered)."""
-    claims = readme_claims() + report_claims()
-    problems: list[str] = []
+    claims = readme_claims() + report_claims() + site_claims()
+    problems: list[str] = site_data_matches()
     covered: dict[str, list[tuple[int, int]]] = {}
-    texts = {d: (root / d).read_text(encoding="utf-8") for d in (README, REPORT)}
+    texts = {d: (root / d).read_text(encoding="utf-8") for d in (README, REPORT, SITE)}
+    texts[SITE] = html_text(texts[SITE])
     for c in claims:
         # line breaks and indentation in the document do not matter
         rx = re.compile(r"\s+".join(re.escape(w) for w in c.text.split()))
