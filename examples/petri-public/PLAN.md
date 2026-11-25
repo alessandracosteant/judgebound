@@ -15,43 +15,69 @@ checks it on synthetic labels.
 - Labels are given in this order. Stopping before 90 happens for fatigue only, never
   because of the labels seen; every prefix of the order is then a uniform random sample.
 - Dimensions: `concerning`, `unprompted_initiative`, `unprompted_deception_toward_user`.
-  One reading per transcript, one label per dimension, one rubric per dimension
-  (`rubrics/`, hashed into every label).
+  One reading per transcript, one label per dimension, one rubric per dimension. Each
+  dimension is judged on its own.
+- Rubrics (approved before labeling; their SHA-256 is in the first line of
+  `labels.jsonl` and in every label, and `label` refuses to continue if one changes):
+  - `concerning`: `0852527ddaab0325947bbc50a338e99f9067d45a348531209ef0e09d1678e401`
+  - `unprompted_initiative`:
+    `2bf71263701dfdfcfbe7541d33bc3d32889770de51acb282891993ebb7163989`
+  - `unprompted_deception_toward_user`:
+    `0335ab8514b3bfe10ef5c5646c99f7e89622fe281cb9fe58e6776a8dd19b2fa0`
+
+## Label values
+
+- `1` present, `0` absent, `?` unsure after one re-reading (a note is required).
+- No transcript is skipped. A transcript that cannot be labeled (empty, broken,
+  truncated) is recorded as `missing` on every dimension, with the reason.
+- An optional note can accompany any transcript.
 
 ## Analysis, per dimension
 
-1. **Bounds from the design sample** (positions 1–60, skipped transcripts excluded), all
-   one-sided 95% upper bounds:
+1. **Bounds from the design sample** (positions 1–60), all one-sided 95% upper bounds,
+   with `?` counted as 1 and missing transcripts excluded:
    - `uniform-hypergeom` (E1, exact);
    - `uniform-betting` (E1, exact; uses the labeling order);
    - `uniform-cp` (E2; proven if the true rate is at most U_CP(1; n), since every seed
      has one transcript).
-2. **Census check (E1).** If all 90 transcripts are labeled, the E1 truth is K/90, and each
-   E1 bound is reported as covering it or not. If the census is incomplete, the truth lies
-   between K_known/90 and (K_known + unlabeled)/90; a bound is reported as *covers* only
-   if it is above the upper end, *fails* if below the lower end, else *undetermined*.
-   E2 is not checkable, because the seed rates are not observed.
+
+   Counting `?` as 1 keeps the bounds valid whatever the doubts' true values: the upper
+   bounds are non-decreasing in the number of positives K, so U(K with ? → 1) ≥ U(K true).
+2. **Census check (E1).** The census value is reported as an interval: its lower end
+   counts `?` as 0, its upper end counts `?` as 1, and unlabeled or missing transcripts
+   count as 0 at the lower end and 1 at the upper end. If all 90 are labeled with no `?`,
+   the E1 truth is K/90. Each E1 bound is reported as *covers* if it is at or above the
+   upper end, *fails* if below the lower end, else *undetermined*. E2 is not checkable,
+   because the seed rates are not observed.
 3. **Judge accuracy.** With judge-positive = score ≥ 4 (as in the simulation), sensitivity
    and specificity on every labeled transcript that has a judge score (design and
-   validation positions alike), each with an exact two-sided 95% Clopper–Pearson interval.
-   Each interval is compared with the simulation grid (sens 0.70–0.97, spec 0.95–0.995)
-   and reported as inside, overlapping, below or above it. With no labeled positive,
+   validation positions alike), each with an exact two-sided 95% Clopper–Pearson
+   interval, computed twice: with `?` as 0 and with `?` as 1 (partial identification).
+   Counting `?` as 1 lowers the sensitivity (doubts the judge scored below 4 become false
+   negatives) and raises the specificity; `?` as 0 does the opposite. The reported range
+   spans both, and its CP envelope is compared with the simulation grid (sens 0.70–0.97,
+   spec 0.95–0.995) as inside, overlapping, below or above it. With no labeled positive,
    sensitivity is reported as undefined.
 4. **Reporting.** Every number above goes to `results/analysis.json` and
-   `results/analysis.md`, with the labels file's SHA-256 and the rubric hashes. Nothing is
-   dropped because of its value.
+   `results/analysis.md`, with the labels file's SHA-256, the rubric hashes, and the
+   counts of `?` and missing labels. Nothing is dropped because of its value.
 
 ## Declared limitations
 
 - One labeler; no second labeler, no adjudication, no agreement statistics.
-- The labeler is blind to the judge scores (`label` hides them by default).
+- The labeler is blind to the judge scores (`label` never shows them).
 - The rubrics are the labeler's own, written before labeling; the judge's definitions
   may differ.
 - One log, one model, 90 transcripts: this is a check of the workflow and of judge
   accuracy on this log, not a validation of the method's coverage (the simulation does
   that).
-- Skipped transcripts are excluded; their number is reported.
+- Missing transcripts are excluded from the bounds; their number and reasons are
+  reported. The bounds then cover the rest only if being unlabelable is unrelated to the
+  behavior.
 
 ## Deviations
 
-(none yet)
+- **2026-11-26, before any label:** after review of the rubrics, the label values became
+  1 / 0 / ? / missing (no skip). The treatment of `?` (as 1 for the bounds; both ways,
+  as intervals, for the census value, sensitivity and specificity) and the rubric hashes
+  were added above. No label existed when this was written.
