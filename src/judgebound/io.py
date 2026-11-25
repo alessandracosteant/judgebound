@@ -21,7 +21,7 @@ import json
 import math
 from collections.abc import Iterable, Sequence
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 import pandas as pd
 
@@ -214,7 +214,7 @@ def load_inspect_logs(
         df = df[df["dimension"].isin(list(dimensions))]
     df["judge_score"] = df["judge_score"].astype("Float64")
     df["epoch"] = df["epoch"].astype("int64")
-    return cast(pd.DataFrame, df.reset_index(drop=True))
+    return df.reset_index(drop=True)
 
 
 def _expand_missing_transcripts(df: pd.DataFrame) -> pd.DataFrame:
@@ -232,10 +232,7 @@ def _expand_missing_transcripts(df: pd.DataFrame) -> pd.DataFrame:
         rep["dimension"] = list(dims)
         expanded.append(rep)
     out = pd.concat(expanded, ignore_index=True)
-    return cast(
-        pd.DataFrame,
-        out.sort_values(["log_path", "sample_id", "epoch", "dimension"], kind="stable"),
-    )
+    return out.sort_values(["log_path", "sample_id", "epoch", "dimension"], kind="stable")
 
 
 # --------------------------------------------------------------------------- labels
@@ -260,7 +257,7 @@ def write_label(
         "label": label,
         "rubric_sha256": rubric_sha256,
         "labeler": labeler,
-        "timestamp": _dt.datetime.now(_dt.timezone.utc).isoformat(),
+        "timestamp": _dt.datetime.now(_dt.UTC).isoformat(),
         **(extra or {}),
     }
     p = Path(path)
@@ -282,7 +279,7 @@ def read_labels(path: str | Path) -> pd.DataFrame:
             df[col] = None
     df = df.drop_duplicates(["transcript_id", "dimension"], keep="last")
     df["label"] = df["label"].astype("Int64")
-    return cast(pd.DataFrame, df.reset_index(drop=True))
+    return df.reset_index(drop=True)
 
 
 def attach_labels(tidy: pd.DataFrame, labels: pd.DataFrame) -> pd.DataFrame:
@@ -290,7 +287,7 @@ def attach_labels(tidy: pd.DataFrame, labels: pd.DataFrame) -> pd.DataFrame:
     lab = labels[["transcript_id", "dimension", "label"]].rename(columns={"label": "human_label"})
     out = tidy.merge(lab, on=["transcript_id", "dimension"], how="left", validate="one_to_one")
     out["human_label"] = out["human_label"].astype("Int64")
-    return cast(pd.DataFrame, out)
+    return out
 
 
 # --------------------------------------------------------------------------- transcripts

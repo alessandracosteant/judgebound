@@ -19,12 +19,12 @@ Every method declares the estimands it targets and the kind of guarantee: ``exac
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 
 __all__ = ["METHODS", "Estimand", "MethodInfo", "default_estimand", "methods_for"]
 
 
-class Estimand(str, Enum):
+class Estimand(StrEnum):
     FINITE = "finite"
     SEEDS = "seeds"
     SUPER = "super"

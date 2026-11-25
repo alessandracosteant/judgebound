@@ -9,7 +9,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
-from typing import Annotated, Any, cast
+from typing import Annotated, Any
 
 import pandas as pd
 import typer
@@ -61,7 +61,7 @@ def _one_model(df: pd.DataFrame, model: str | None) -> pd.DataFrame:
     if model is not None:
         if model not in models:
             raise typer.BadParameter(f"model {model!r} not in logs; models: {models}")
-        return cast(pd.DataFrame, df[df["model"] == model])
+        return df[df["model"] == model]
     if len(models) > 1:
         raise typer.BadParameter(f"logs contain several models {models}; pass --model")
     return df
@@ -73,7 +73,7 @@ def _load(
     df = load_inspect_logs(logs, dimensions=[dimension], cluster_key=cluster_key)
     if df.empty:
         raise typer.BadParameter(f"no rows for dimension {dimension!r}")
-    return cast(pd.DataFrame, _one_model(df, model).reset_index(drop=True))
+    return _one_model(df, model).reset_index(drop=True)
 
 
 def _print_estimates(rows: list[tuple[str, Estimate]]) -> None:
@@ -291,8 +291,8 @@ def label(
     typer.echo(f"{len(todo)} of {len(sample)} transcripts left")
     scores = None
     if show_judge:
-        scores = load_inspect_logs(sorted(set(sample["log_path"])), dimensions=dims)
-        scores = scores.set_index(["transcript_id", "dimension"])["judge_score"]
+        judged = load_inspect_logs(sorted(set(sample["log_path"])), dimensions=dims)
+        scores = judged.set_index(["transcript_id", "dimension"])["judge_score"]
     for _, row in todo.iterrows():
         tid = str(row["transcript_id"])
         typer.echo("\n" + "=" * 78)

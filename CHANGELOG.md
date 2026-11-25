@@ -6,6 +6,7 @@ First release.
 
 ### Changed
 
+- Requires Python ≥ 3.11 (3.10 reached end of life in October 2026).
 - `suggest-labels`: the default allocation is now `uniform` (was `min-upper`), following
   the simulation study (docs/report.md §8). `neyman` and `min-upper` remain available
   with `--allocation`.
@@ -34,9 +35,8 @@ First release.
 - `estimate --format line`: one citable line per dimension (headline bound, rounded
   outward, with version and commit).
 - Public Python API: `judgebound.plan`, `judgebound.suggest`, `judgebound.estimate`.
-- CI on GitHub Actions: ruff, mypy and `pytest -m "not slow"` on Python 3.10–3.13 (mypy
-  on 3.11+, where scipy-stubs installs), plus the Monte Carlo tests and a simulation smoke
-  run.
+- CI on GitHub Actions: ruff, mypy and `pytest -m "not slow"` on Python 3.11–3.13, plus
+  the Monte Carlo tests and a simulation smoke run.
 - `scripts/check_docs_numbers.py` (run by `make reproduce` and the tests): every number in
   README.md and docs/report.md is rebuilt from the CSV/JSON it comes from.
 - `examples/petri-public/`: a uniform 60-transcript design on three dimensions of a public

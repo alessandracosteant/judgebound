@@ -279,16 +279,13 @@ def draw_sample(transcripts: pd.DataFrame, n_h: Mapping[str, int], *, seed: int)
             )
         )
     if not parts:
-        return cast(
-            pd.DataFrame,
-            pd.DataFrame(
-                columns=["order", "transcript_id", "stratum", "N_h", "n_h", "inclusion_prob"]
-            ),
+        return pd.DataFrame(
+            columns=["order", "transcript_id", "stratum", "N_h", "n_h", "inclusion_prob"]
         )
     out = pd.concat(parts, ignore_index=True)
     out = out.iloc[rng.permutation(len(out))].reset_index(drop=True)
     out.insert(0, "order", np.arange(1, len(out) + 1))
-    return cast(pd.DataFrame, out)
+    return out
 
 
 def save_design(path: str | Path, sample: pd.DataFrame, meta: dict[str, Any]) -> None:

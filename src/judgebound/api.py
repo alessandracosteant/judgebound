@@ -105,7 +105,7 @@ def load(
         df = df[df["model"] == model]
     elif len(models) > 1:
         raise ValueError(f"logs contain several models {models}; pass model")
-    return cast(pd.DataFrame, df.reset_index(drop=True))
+    return df.reset_index(drop=True)
 
 
 def balance_truncate(df: pd.DataFrame) -> tuple[pd.DataFrame, int]:
@@ -120,7 +120,7 @@ def balance_truncate(df: pd.DataFrame) -> tuple[pd.DataFrame, int]:
     m_min = int(t.groupby("seed_id").size().min())
     rank = t.groupby("seed_id").cumcount()
     keep = set(t.loc[rank < m_min, "transcript_id"])
-    return cast(pd.DataFrame, df[df["transcript_id"].isin(keep)].reset_index(drop=True)), m_min
+    return df[df["transcript_id"].isin(keep)].reset_index(drop=True), m_min
 
 
 def _seed_sizes(df: pd.DataFrame) -> pd.Series:
@@ -168,7 +168,7 @@ def suggest(
         strata = assign_strata(
             trans["judge_score"].astype("float64").to_numpy(na_value=np.nan), band_list
         )
-        N_h = pd.Series(strata).value_counts().to_dict()
+        N_h = {str(k): int(v) for k, v in pd.Series(strata).value_counts().items()}
         priors = {**default_prior(band_list), **(prior or {})}
         n_h = allocate(N_h, budget, method=allocation, prior=priors, confidence=confidence)
     else:
@@ -183,7 +183,7 @@ def suggest(
     meta: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,
         "judgebound_version": __version__,
-        "created": _dt.datetime.now(_dt.timezone.utc).isoformat(),
+        "created": _dt.datetime.now(_dt.UTC).isoformat(),
         "dimensions": dims,
         "model": str(trans["model"].iloc[0]),
         "allocation": allocation,
@@ -403,10 +403,14 @@ def estimate(
 
         def data(threshold: float | None, df: pd.DataFrame = df, stratum: Any = stratum) -> Any:
             return LabeledData(
-                judge_score=df["judge_score"].astype("float64").to_numpy(na_value=np.nan),
+                judge_score=np.asarray(
+                    df["judge_score"].astype("float64").to_numpy(na_value=np.nan), dtype=np.float64
+                ),
                 seed=df["seed_id"].to_numpy().astype(str),
-                label=df["human_label"].astype("float64").to_numpy(na_value=np.nan),
-                order=df["order"].astype("float64").to_numpy(),
+                label=np.asarray(
+                    df["human_label"].astype("float64").to_numpy(na_value=np.nan), dtype=np.float64
+                ),
+                order=np.asarray(df["order"].astype("float64").to_numpy(), dtype=np.float64),
                 stratum=stratum,
                 threshold=threshold,
             )

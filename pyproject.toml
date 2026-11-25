@@ -5,14 +5,13 @@ description = "Finite-sample confidence bounds for LLM-judge behavior rates in a
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 authors = [{ name = "judgebound contributors" }]
 keywords = ["llm-as-a-judge", "alignment", "evaluation", "confidence-intervals", "prediction-powered-inference", "inspect-ai"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -37,7 +36,7 @@ dev = [
     "ruff>=0.6",
     "mypy>=1.11",
     "pandas-stubs>=2.0",
-    "scipy-stubs>=1.14; python_version >= '3.11'",
+    "scipy-stubs>=1.14",
     # test-only oracles, never imported by the package
     "ppi-python>=0.2.3",
     "statsmodels>=0.14",
@@ -61,7 +60,7 @@ markers = ["slow: Monte Carlo tests that take more than a few seconds"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py311"
 src = ["src", "tests"]
 
 [tool.ruff.lint]
@@ -70,7 +69,7 @@ select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF", "NPY"]
 ignore = ["N803", "N806"]
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.11"
 strict = true
 files = ["src/judgebound"]
 warn_unreachable = true

@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
-from typing import cast
 
 import numpy as np
 import pandas as pd
@@ -95,7 +94,7 @@ def summarize_file(path: str | Path) -> pd.DataFrame:
     out["mcse_coverage"] = np.sqrt(out["coverage"] * (1 - out["coverage"]) / out["R"])
     out["mcse_upper"] = np.sqrt(out["var_upper"].fillna(0) / out["R"])
     out["passes"] = out["hits"] >= out["R"].map(cell_pass_count)
-    return cast(pd.DataFrame, out)
+    return out
 
 
 def relevant(summary: pd.DataFrame) -> pd.DataFrame:
@@ -108,7 +107,7 @@ def relevant(summary: pd.DataFrame) -> pd.DataFrame:
         | ((s["fix"] == "seeds") & (s["estimand"] == "seeds"))
         | ((s["fix"] == "population") & (s["estimand"] == "finite"))
     )
-    return cast(pd.DataFrame, s[keep])
+    return s[keep]
 
 
 def _verdict(valid: bool, guarantee: str, method: str) -> str:
@@ -176,7 +175,7 @@ def validity(
                 ),
             }
         )
-    return cast(pd.DataFrame, pd.DataFrame(rows))
+    return pd.DataFrame(rows)
 
 
 def direct_threshold(M: int, R: int = 1000) -> int:
@@ -204,7 +203,7 @@ def failed_cells(summary: pd.DataFrame) -> pd.DataFrame:
     f["c_M"] = f["R"].map(lambda R: c[int(R)])
     f["level"] = np.where(f["hits"] <= f["c_M"], "direct", "rerun")
     f["M"] = M
-    return cast(pd.DataFrame, f)
+    return f
 
 
 def confirm_failures(first: pd.DataFrame, rerun: pd.DataFrame | None) -> pd.DataFrame:
@@ -247,7 +246,7 @@ def confirm_failures(first: pd.DataFrame, rerun: pd.DataFrame | None) -> pd.Data
             np.where(out["p_value_rerun"].isna(), "pending re-run", "not confirmed"),
         ),
     )
-    return cast(pd.DataFrame, out)
+    return out
 
 
 def e2_cost(summary: pd.DataFrame) -> pd.DataFrame:
@@ -259,10 +258,7 @@ def e2_cost(summary: pd.DataFrame) -> pd.DataFrame:
     cells = s.drop_duplicates("cell").set_index("cell")[["family", "p", "n"]]
     d = cells.join((a - b).rename("diff")).dropna()
     d["diff_points"] = 100 * d["diff"]
-    return cast(
-        pd.DataFrame,
-        d.groupby(["family", "p", "n"])["diff_points"].agg(["mean", "max"]).reset_index(),
-    )
+    return d.groupby(["family", "p", "n"])["diff_points"].agg(["mean", "max"]).reset_index()
 
 
 def crossing_points(summary: pd.DataFrame, family: str = "base") -> pd.DataFrame:
@@ -300,4 +296,4 @@ def crossing_points(summary: pd.DataFrame, family: str = "base") -> pd.DataFrame
                 else f"{best.loc[first, 'design']}/{best.loc[first, 'method']}",
             }
         )
-    return cast(pd.DataFrame, pd.DataFrame(rows))
+    return pd.DataFrame(rows)
