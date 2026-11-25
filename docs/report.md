@@ -133,62 +133,87 @@ E[U] up to n ≈ 192; above that, the best stratified option is lower by at most
 tenths of a point.
 
 Bounding E2 instead of E1 with the same labels (`uniform-cp` vs `uniform-hypergeom`)
-costs 0.20–0.37 points of E[U] at p ≤ 1% ([e2_cost.csv](results/phase2/e2_cost.csv)).
+costs 0.20–0.37 percentage points of E[U] at p ≤ 1% ([e2_cost.csv](results/phase2/e2_cost.csv)).
 
 ## 5. H3: Clopper–Pearson without FPC for E2
 
 H3 was a pre-registered conjecture: Clopper–Pearson without FPC (`uniform-cp`) is valid
-for E2. It is now proven in part, exactly checked in a wider class, and conjectural
-beyond that (docs/math.md §10).
+for E2. It is now proven up to a rate that depends on n, exactly verified in a wider class
+of populations, and conjectural above (docs/math.md §10).
 
-**Proven.** With a balanced design (m transcripts per seed) and fixed seeds, the number K
-of labeled positives satisfies E[z^K] ≤ (1 − (1 − z) p̄)^n for every z ∈ [0, 1]. The proof
-is Hoeffding (1963, Theorem 4) applied to exp of a sum. At z = 0 this gives
+**Proven.** Take a balanced design (m transcripts per seed) and fixed seeds. The number K
+of labeled positives then satisfies E[z^K] ≤ (1 − (1 − z) p̄)^n for every z ∈ [0, 1]. The
+proof is Hoeffding (1963, Theorem 4) applied to exp of a sum. At z = 0 this gives
 P(K = 0) ≤ (1 − p̄)^n.
 
-CP fails exactly when P_Bin(n,p̄)(X ≤ K) < α. If P_Bin(n,p̄)(X ≤ 1) ≥ α, failures happen
-only at K = 0, so P(failure) ≤ (1 − p̄)^n < α for any heterogeneity of the p_s. The
-condition is n·p̄ ≤ λ* (λ* = 4.74 in the Poisson limit; n ≤ 472 at p̄ = 1%). Below
-n·p̄ ≈ 3, CP cannot fail at all (the vacuous region).
+CP fails exactly when P_Bin(n,p̄)(X ≤ K) < α, and the binomial cdf decreases in p̄. Hence:
+
+* p̄ ≤ U_CP(0; n) = 1 − α^{1/n}: CP cannot fail (vacuous region).
+* U_CP(0; n) < p̄ ≤ U_CP(1; n), with U_CP(1; n) the CP bound for one labeled positive:
+  CP can fail only at K = 0, so P(failure) ≤ (1 − p̄)^n < α, for any heterogeneity of the
+  p_s (theorem region).
+* p̄ > U_CP(1; n): failures are possible at K ≥ 1, and validity is conjectured.
+
+| n | 25 | 50 | 100 | 200 | 400 |
+|---|---|---|---|---|---|
+| U_CP(0; n) | 11.3% | 5.82% | 2.95% | 1.49% | 0.75% |
+| U_CP(1; n) | 17.6% | 9.14% | 4.66% | 2.35% | 1.18% |
+
+In Poisson terms the theorem region is 3.0 ≲ n·p̄ ≤ 4.74.
 
 **Exactly verified.** In two-level configurations, P(K ≤ k) is a finite sum. Over 3555
 non-vacuous configurations (2986 of them with failures possible at K ≥ 1), P(failure)
 never exceeds the binomial value; the largest ratio is 0.99998
 ([h3_theorem.json](results/phase2/h3_theorem.json)).
 
-**Conjectural elsewhere.** The other cases rest on simulation evidence.
+**Conjectural above U_CP(1; n)**, with the simulation evidence below.
 
-How the simulated replicates at p ≤ 1% fall into these regions
-([h3_regions.csv](results/phase2/exploratory/h3_regions.csv), exploratory):
+How the simulated replicates at p ≤ 1% fall into these regions, classified by each
+replicate's realized p̄ ([h3_regions_pooled.csv](results/phase2/exploratory/h3_regions_pooled.csv),
+exploratory):
 
-| region | replicates | coverage |
-|---|---|---|
-| vacuous (CP cannot fail) | 265 028 | 1.000 |
-| theorem (failures only at K = 0) | 24 824 | 0.981 |
-| conjecture (k* ≥ 1) | 5 148 | 0.972 |
+| region | replicates | coverage | observed failure rate | theoretical bound, mean of (1 − p̄)^n |
+|---|---|---|---|---|
+| vacuous: p̄ ≤ U_CP(0; n) | 265 028 | 1.000 | 0 | 0 (cannot fail) |
+| theorem: U_CP(0; n) < p̄ ≤ U_CP(1; n) | 24 824 | 0.981 | 0.019 | 0.022 |
+| conjecture: p̄ > U_CP(1; n) | 5 148 | 0.972 | 0.028 | — |
 
 "All positives in one seed" has p̄ ≤ 1/S. That makes it vacuous for n ≲ 3S (n ≤ 516 with
 S = 173). The adversarial configurations *one-seed* and *beta-draw* were therefore vacuous
 at every n in the grid and tested nothing.
 
 The balanced design is an assumption. With unequal m_s, a uniform sample estimates
-Σ m_s p_s / N. That equals p̄ only if m_s is unrelated to p_s.
+Σ m_s p_s / N. That equals p̄ only if m_s is unrelated to p_s. `estimate` checks the logs:
+with equal m_s it labels `uniform-cp` "proven if true rate ≤ U_CP(1; n)" at the actual n;
+otherwise it shows "conjectured" with a warning.
 
 ## 6. PPI++ at low prevalence
 
-PPI++ and cluster-PPI++ are asymptotic. In the cells where they fail, the expected number
-of labeled positives is n·p = 0.125–0.5. With zero labeled positives among the judged
-transcripts (K_lab = 0):
+PPI++ and cluster-PPI++ are asymptotic. PPI++ fails in every base cell with n·p ≤ 4:
+108 of 108 for each method, with coverage at most 0.907 at n·p = 4 and as low as 0.106 at
+n·p = 0.125 ([ppi_low_np.csv](results/phase2/exploratory/ppi_low_np.csv), per cell in
+[ppi_low_np_cells.csv](results/phase2/exploratory/ppi_low_np_cells.csv)).
 
-* the estimated covariance between labels and judge is 0;
-* so the tuning parameter λ̂ = 0;
-* so the estimated variance is 0, and PPI++ returns [0, 0].
+The main mechanism is the case with no labeled positive among the judged transcripts
+(K_lab = 0):
 
-The coverage of a cell is then about 1 − P(K_lab = 0). In the primary regime the coverage
-given K_lab = 0 is 0.000 for PPI++ and 0.112 for cluster-PPI++. Given K_lab ≥ 1 it is
-0.967 and 0.968 ([ppi_coverage_by_klab.csv](results/phase2/exploratory/ppi_coverage_by_klab.csv),
-exploratory). The methods behave as designed once positives are observed; the grid's
-primary regime is outside that.
+* For PPI++, the estimated covariance between labels and judge is 0. So the tuning
+  parameter λ̂ = 0, the estimated variance is 0, and the interval is [0, 0], which misses
+  any positive rate.
+* Cluster-PPI++ estimates λ at the λ = 1 point estimate, as Broska & Howes recommend, so
+  λ̂ ≠ 0 and its standard error stays positive. Its interval is not exactly [0, 0], but
+  is usually too short.
+
+This happens with probability about (1 − p)^n, which is 0.88 at n·p = 0.125, 0.37 at
+n·p = 1, 0.13 at n·p = 2 and 0.018 at n·p = 4. Coverage given K_lab = 0 in the primary
+regime is 0.000 (PPI++) and 0.112 (cluster-PPI++).
+
+It is not the only cause. Given K_lab ≥ 1 the coverage is 0.967 (PPI++) and 0.968
+(cluster-PPI++) in the primary regime
+([ppi_coverage_by_klab.csv](results/phase2/exploratory/ppi_coverage_by_klab.csv)), but
+the cells with n·p = 4 still cover at most 0.907. The methods also fail most cells with
+n·p between 5 and 20, and some up to n·p = 80 (p = 20%, n = 400: 1 of 9 cells for PPI++,
+7 of 9 for cluster-PPI++).
 
 ## 7. Naive judge rates
 
@@ -218,18 +243,18 @@ arithmetic, not a simulated cell.
   positives.
 
 **Why Neyman catches up at n ≥ 200.** With the calibrated judge, Neyman allocation at
-n ≥ 200 labels every transcript outside band "1" (about 39 of 865, including refusals). It
-then samples uniformly within band "1", which holds a share W₁ ≈ 0.954 of the
-transcripts. Hence
+n ≥ 200 labels every transcript outside band "1". These are n_c ≈ 39 of 865, including
+refusals and the 2–3 band. It then samples uniformly within band "1", which holds a share
+W₁ ≈ 0.954 of the transcripts. Hence
 
-  E[U] ≈ sens·p + W₁·(1 − α^{1/n₁}),
+  E[U] ≈ sens·p + W₁·(1 − α^{1/(n − n_c)}),
 
-where the first term is the census of the high bands. With n₁ = n − 25 this gives 2.52%
-and 1.66% at n = 200 and 400. With the replayed n₁ (161 and 361) it gives 2.66% and 1.69%.
-The observed values are 2.61% and 1.60%
-([neyman_intuition.csv](results/phase2/exploratory/neyman_intuition.csv)). Stratification
-helps only once the high bands can be censused, and then by a few tenths of a point at
-p = 1%.
+where the first term is the census of the high bands. With n_c = 39 this gives 5.48%,
+2.66% and 1.69% at n = 100, 200 and 400, against 5.44%, 2.61% and 1.60% observed
+([neyman_intuition.csv](results/phase2/exploratory/neyman_intuition.csv)). The
+approximation always overestimates, which is consistent with ignoring the FPC in band "1".
+Stratification helps only once the high bands can be censused, and then by a few tenths of
+a percentage point at p = 1%.
 
 **Where stratification wins clearly: high prevalence with an accurate judge.** At p = 20%,
 sens/spec 0.97/0.995, ρ = 0.1, adaptive designs beat uniform from n = 50:
@@ -242,20 +267,40 @@ These are paired differences ± 1 MCSE. With 0.90/0.98 the gain below n = 400 is
 
 ### 8.1 Jeffreys within a Neyman design
 
-Jeffreys's zero-event upper bound is ≈ χ²₁(1 − α′)/(2n) against CP's ln(1/α′)/n. When
-n·p of a stratum falls between the two (1.92 and 3.00 at α′ = 0.05), the bound fails
-whenever that stratum has no labeled positive, with probability up to 0.147.
+Jeffreys's zero-event upper bound is ≈ χ²₁(1 − α′)/(2n), against CP's ln(1/α′)/n. When a
+stratum's expected count falls between the two, the bound fails whenever that stratum has
+no labeled positive. Without FPC the window is 1.92 < n·p ≤ 3.00 at α′ = 0.05, and the
+failure probability there is up to e^{−1.92} = 0.147.
 
-In all 8 failing cells the decisive stratum is band "1", with α′ = 0.05 because it is the
+The FPC widens the window. Jeffreys uses n_eff = n_h(N_h − 1)/(N_h − n_h), which corrects
+the variance but not the zero-event tail:
+
+  P(x_h = 0) = C(N_h − M, n_h)/C(N_h, n_h) ≈ (1 − f)^M > e^{−n_eff·π},
+
+with f = n_h/N_h and π = M/N_h. Exactly, for N_h = 825 and α′ = 0.05, on the n_eff·π scale
+([jeffreys_fpc_window.csv](results/phase2/exploratory/jeffreys_fpc_window.csv)):
+
+| n_h | window | largest failure probability |
+|---|---|---|
+| 50 | (1.88, 2.96] | 0.148 |
+| 200 | (1.91, 3.20] | 0.188 |
+| 350 | (1.92, 3.68] | 0.190 |
+
+The lower edge stays near 1.9; the upper edge grows with f. A stratum bounded at α′ = 0.05
+can therefore fail with probability up to about 0.19.
+
+In all 8 failing cells the decisive stratum is band "1". Its α′ is 0.05 because it is the
 only stratum sampled but not censused.
 
-* **6 cells:** 90–99.6% of the failures have zero labeled positives in that stratum. The
-  stratum's n_eff·p_h has median 2.25–2.80, inside the window, with n_eff the
-  FPC-corrected size Jeffreys uses.
+* **6 cells:** 90–99.6% of the failures have zero labeled positives in that stratum
+  (N_h ≈ 685–796, n_h ≈ 116–331). The stratum's n_eff·p_h has median 2.25–2.80, inside
+  the window.
 * **2 cells:** the failures have a median of 2 events, the known oscillation of Jeffreys
   coverage at small counts.
 
-Source: [jeffreys_neyman_cells.csv](results/phase2/exploratory/jeffreys_neyman_cells.csv),
+In 90–96% of the failures of the first 6 cells, the exact bound at the same α′ would have
+covered that stratum (U_Jeffreys < K_h ≤ U_exact). Source:
+[jeffreys_neyman_cells.csv](results/phase2/exploratory/jeffreys_neyman_cells.csv),
 level-2 data, R = 4000.
 
 ## 9. Exploratory checks (not pre-registered)

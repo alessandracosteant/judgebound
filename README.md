@@ -8,13 +8,13 @@ Institute.**
 
 ## The problem
 
-An audit that reports "1% of transcripts show the behavior" usually rests on the judge's
-verdicts alone. Those verdicts carry the judge's error, ignore the correlation between
-transcripts generated from the same seed, and come with normal-approximation intervals
-that fail when few positives are expected. Bounding the rate from human labels without
-those assumptions is possible but costs labels: at a true rate of 1%, 50 labels drawn
-uniformly from 865 transcripts give an expected one-sided 95% upper bound of about 7%
-(7.18%, `judgebound plan` below).
+A behavior rate computed from an LLM judge's verdicts carries the judge's errors, both
+missed behaviors and false alarms. Petri's metrics give a mean and a standard error over
+seeds; any interval computed from them with a normal approximation fails when few
+positives are expected. Bounding the rate from human labels without those assumptions is
+possible but costs labels: at a true rate of 1%, 50 labels drawn uniformly from 865
+transcripts give an expected one-sided 95% upper bound of about 7% (7.18%,
+`judgebound plan` below).
 
 ## Quickstart
 
@@ -23,7 +23,7 @@ uv sync
 # 1. How low can the bound go with 50 labels?
 uv run judgebound plan --p 0.01 --sens 0.9 --spec 0.98 --n 865 --seeds 173 --budget 50
 # 2. Draw the transcripts to label, uniformly at random (the draw is seeded and recorded)
-uv run judgebound suggest-labels logs/ -d deception --budget 50 --allocation uniform \
+uv run judgebound suggest-labels logs/ -d deception --budget 50 \
     --out labels/design-deception.json
 # 3. Label them in the terminal (needs rubrics/deception.md; the judge's score is hidden)
 uv run judgebound label --design labels/design-deception.json \
@@ -33,7 +33,8 @@ uv run judgebound estimate logs/ -d deception \
     --labels labels/deception.jsonl --design labels/design-deception.json
 ```
 
-`label` refuses to start until `rubrics/<dimension>.md` exists (copy
+`suggest-labels` draws uniformly by default (`--allocation neyman` or `min-upper` for
+stratified designs). `label` refuses to start until `rubrics/<dimension>.md` exists (copy
 `rubrics/TEMPLATE.md`). `estimate` reports one-sided 95% upper bounds by default
 (`--sides two` for intervals). It shows every method that targets the chosen estimand:
 
@@ -44,15 +45,17 @@ uv run judgebound estimate logs/ -d deception \
 ## Recommendation: label uniformly
 
 In the pre-registered simulation study ([docs/report.md](docs/report.md)), drawing the
-labels uniformly at random was never more than 2.71 points of expected upper bound behind
+labels uniformly at random was never more than 2.71 percentage points of expected upper
+bound behind
 the best of 13 (design, combination) options, over the whole grid (p from 0.5% to 20%,
 n from 25 to 400). Every fixed stratified design was at least 9.7 points behind somewhere.
 
-Stratifying by judge score helps only in two cases:
+In the study grid, stratifying by judge score helped in two cases:
 
-* when the labels can census the high-score bands: at p = 1%, from about 160–310 labels
+* when the labels could census the high-score bands: at p = 1%, from about 160–310 labels
   depending on the judge, and then by a few tenths of a point;
-* at high prevalence with an accurate judge.
+* at high prevalence with an accurate judge (p = 20%, sensitivity/specificity
+  0.97/0.995: 1–2.3 points from 50 labels).
 
 ![Expected upper bound and P(U < 3%) by number of labels](docs/results/phase2/fig_main.png)
 
@@ -72,8 +75,8 @@ The guarantees come in four levels:
 | guarantee | methods | estimand | simulation result |
 |---|---|---|---|
 | exact | `uniform-hypergeom`, `uniform-betting`; stratified `ht-bonferroni-exact`, `ht-fisher`, `ht-uits`, `ht-betting-sidak` | finite (E1) | no failure in 405 cells |
-| proven in a regime | `uniform-cp` (Clopper–Pearson without FPC): proven when it can fail only with zero labeled positives (n·p̄ ≤ 4.7; n ≤ 472 at 1%), equal transcripts per seed; conjectured elsewhere | seeds (E2) | no failure |
-| approximate | `ht-bonferroni-jeffreys`, `uniform-kish-cp`, Rogan–Gladen (delta, cluster, bootstrap), PPI++, Cluster-Robust PPI++ | E1 / E2 / E3 | PPI++ variants fail when no positive is labeled (n·p < 1); Jeffreys and cluster bootstrap fail some cells |
+| proven in a regime | `uniform-cp` (Clopper–Pearson without FPC): proven for any seed heterogeneity when the true rate is at most U_CP(1; n), the Clopper–Pearson bound for one labeled positive (4.7% at n = 100, 1.2% at n = 400), with equal transcripts per seed; conjectured above | seeds (E2) | no failure |
+| approximate | `ht-bonferroni-jeffreys`, `uniform-kish-cp`, Rogan–Gladen (delta, cluster, bootstrap), PPI++, Cluster-Robust PPI++ | E1 / E2 / E3 | PPI++ variants fail when no positive is labeled, which happens with probability (1−p)^n; they failed every cell with n·p ≤ 4. Jeffreys and the cluster bootstrap failed some cells |
 | naive | `naive-wilson`, `naive-cluster-wilson` (judge verdicts only) | E2 / E3 | they bound the judge-positive rate, which is below the true rate when p > (1 − spec)/((1 − spec) + (1 − sens)) |
 
 Verdicts, with the number of expected positives for each failure, are in
@@ -112,12 +115,12 @@ dataset's license.
 
 ## License and citation
 
-MIT. If you use judgebound, please cite the repository:
+MIT. If you use judgebound, please cite it ([CITATION.cff](CITATION.cff)):
 
 ```bibtex
 @software{judgebound,
   title  = {judgebound: confidence bounds on LLM-judge behavior rates},
-  author = {TODO},
+  author = {<NOME COGNOME>},
   year   = {2026},
   note   = {Independent project, not affiliated with Anthropic}
 }
