@@ -10,8 +10,8 @@ Institute.**
 
 A behavior rate computed from an LLM judge's verdicts carries the judge's errors, both
 missed behaviors and false alarms. Petri's metrics give a mean and a standard error over
-seeds; any interval computed from them with a normal approximation fails when few
-positives are expected. Bounding the rate from human labels without those assumptions is
+seeds; any interval computed from them with a normal approximation can undercover when
+few positives are expected. Bounding the rate from human labels without those assumptions is
 possible but costs labels: at a true rate of 1%, 50 labels drawn uniformly from 865
 transcripts give an expected one-sided 95% upper bound of about 7% (7.18%,
 `judgebound plan` below).
@@ -42,6 +42,31 @@ stratified designs). `label` refuses to start until `rubrics/<dimension>.md` exi
 * `--estimand seeds`: the mean rate of the seeds you ran (default for Petri);
 * `--estimand super`: the population the seeds were drawn from (default for Bloom).
 
+`-d deception,sycophancy,...` draws one sample for several dimensions: each transcript is
+read once and labeled on each of them, with one rubric per dimension. Every bound stays
+valid on its own, because the uniform sample does not depend on any score.
+`--simultaneous` makes all of them hold together (Bonferroni, α/D each). `--format line`
+prints one citable line per dimension, in this form:
+
+```
+<dimension> ≤ <U>% (one-sided 95%, E2, <n>/<N> uniform human labels; judgebound <version>, <commit>)
+```
+
+For E2 with seeds of unequal size, `--balance truncate` keeps the first m_min transcripts
+of every seed (by epoch index); `estimate` warns when seeds are unequal.
+
+From Python:
+
+```python
+from judgebound import plan, suggest, estimate
+
+meta, sample = suggest(["logs/"], "deception,sycophancy", budget=200)  # then label them
+report = estimate(
+    ["logs/"], "deception,sycophancy", labels="labels/labels.jsonl", design="labels/design.json"
+)
+print("\n".join(report.lines()))
+```
+
 ## Recommendation: label uniformly
 
 In the pre-registered simulation study ([docs/report.md](docs/report.md)), drawing the
@@ -56,6 +81,10 @@ In the study grid, stratifying by judge score helped in two cases:
   depending on the judge, and then by a few tenths of a point;
 * at high prevalence with an accurate judge (p = 20%, sensitivity/specificity
   0.97/0.995: 1–2.3 points from 50 labels).
+
+A second reason to label uniformly: one uniform sample serves every dimension at once,
+while a stratified design depends on one dimension's scores and would need one sample per
+dimension.
 
 ![Expected upper bound and P(U < 3%) by number of labels](docs/results/phase2/fig_main.png)
 

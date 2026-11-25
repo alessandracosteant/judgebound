@@ -304,6 +304,24 @@ n ≤ log α / log(1 − 1/S): n ≤ 516 ≈ 3S for S = 173.
 Outside this band (k* ≥ 1), H3 remains a conjecture. Laplace order does not imply the tail
 inequality P(K ≤ k) ≤ P_Bin(X ≤ k) for k ≥ 1.
 
+*Unequal seeds and `--balance truncate`.* With m_s transcripts in seed s (N = Σ m_s,
+m̄ = N/S), a uniform sample targets the transcript-weighted mean, and
+
+  Σ_s m_s p_s / N − p̄ = Cov_emp(m_s, p_s) / m̄,
+
+with Cov_emp(m_s, p_s) = (1/S) Σ_s (m_s − m̄)(p_s − p̄). Keeping the first m_min = min_s m_s
+transcripts of every seed, by epoch index, makes the design balanced. Given the seeds the
+epochs are i.i.d., so the p_s do not change, and the lemma applies to the kept
+transcripts. A uniform sample restricted to that fixed subset is, given its size, a
+uniform sample of the subset. This holds only if the missing epochs are missing for
+reasons unrelated to the behavior.
+
+*Several dimensions, one sample.* The uniform sample is drawn without looking at any
+score, so each dimension's bound keeps its marginal guarantee. For all D bounds to hold
+together, Bonferroni uses α/D per dimension. At zero labeled positives the CP bound
+ln(1/α)/n then becomes ln(D/α)/n, a factor ln(D/α)/ln(1/α): 1.23 for D = 2, 1.37 for
+D = 3, 1.54 for D = 5 at α = 0.05.
+
 *Exact check* (`scripts/h3_theorem.py`, `tests/test_h3_theorem.py`). The check uses
 two-level configurations with S = 173 and m = 5: j seeds at p_h and the rest at p_l.
 

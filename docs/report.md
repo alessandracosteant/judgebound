@@ -183,9 +183,17 @@ S = 173). The adversarial configurations *one-seed* and *beta-draw* were therefo
 at every n in the grid and tested nothing.
 
 The balanced design is an assumption. With unequal m_s, a uniform sample estimates
-Σ m_s p_s / N. That equals p̄ only if m_s is unrelated to p_s. `estimate` checks the logs:
-with equal m_s it labels `uniform-cp` "proven if true rate ≤ U_CP(1; n)" at the actual n;
-otherwise it shows "conjectured" with a warning.
+Σ m_s p_s / N, and
+
+  Σ m_s p_s / N − p̄ = Cov_emp(m_s, p_s) / m̄,  with m̄ = N/S.
+
+`estimate` checks the logs. With equal m_s it labels `uniform-cp` "proven if true rate
+≤ U_CP(1; n)" at the actual n. Otherwise it shows "conjectured" with a single warning that
+covers every E2 method. `--balance truncate` keeps the first m_min transcripts of every
+seed, by epoch index, which restores the balanced design. In an exact example where seeds
+with p_s = 0.5 kept one transcript and seeds with p_s = 0 kept five, the coverage is 0.530
+without truncation and 0.979 with it (`tests/test_api.py`). Truncation does not correct for
+epochs missing for reasons related to the behavior, such as crashes or timeouts.
 
 ## 6. PPI++ at low prevalence
 
@@ -339,6 +347,15 @@ Requested after the first-phase results. They change no verdict. Files:
   That arm covers one configuration only. At p = 20% the gap between "best of 12" and
   fixed Neyman is real for 0.97/0.995 (§8) and not resolved for 0.90/0.98, where the 83 is
   an interpolation between differences of 1.7 and 3.0 MCSE.
+* **D7, stopping at the first U_t ≤ target (E1).** p = 1%, N = 865, R = 1000, time-uniform
+  betting bound with bets fixed for the budget n_max
+  ([early_stopping.csv](results/early_stopping.csv)).
+  * Coverage at the stopping time is 1.000; coverage over the whole path is 0.952–0.988.
+  * The labels needed for 80% of audits to stop are 426 (target 3%) and 188 (target 5%),
+    with n_max = 865.
+  * The fixed design with the exact hypergeometric bound reaches the target with
+    probability 0.8 at n = 274 and n = 116.
+  * Stopping early does not save labels here, so `label --target` was not added.
 
 ## 10. Limitations
 
