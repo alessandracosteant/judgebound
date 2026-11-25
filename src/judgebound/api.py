@@ -387,6 +387,26 @@ def estimate(
     D = len(dims)
     conf_d = 1 - (1 - confidence) / D if simultaneous else confidence
     lab_df = read_labels(labels) if labels is not None else None
+    if lab_df is not None:
+        lab_df = lab_df[lab_df["dimension"].isin(dims)].copy()
+        unsure = lab_df["status"] == "?"
+        if unsure.any():
+            if sides != "upper":
+                raise ValueError(
+                    f"{int(unsure.sum())} labels are '?': a two-sided interval needs them "
+                    "resolved (use --sides upper, where '?' counts as 1)"
+                )
+            lab_df.loc[unsure, "label"] = 1
+            warnings.append(
+                f"{int(unsure.sum())} labels marked '?' are counted as 1: upper bounds do not "
+                "decrease in the number of positives, so they hold for any resolution"
+            )
+        n_missing = int((lab_df["status"] == "missing").sum())
+        if n_missing:
+            warnings.append(
+                f"{n_missing} labels recorded as missing are left out; the bounds cover the "
+                "rest only if being unlabelable is unrelated to the behavior"
+            )
     stratified = meta is not None and meta["allocation"] != "uniform"
     results = []
     for dim in dims:

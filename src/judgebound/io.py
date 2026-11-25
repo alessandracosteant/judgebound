@@ -19,6 +19,7 @@ from __future__ import annotations
 import datetime as _dt
 import json
 import math
+import os
 from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import Any
@@ -27,11 +28,15 @@ import pandas as pd
 
 __all__ = [
     "LABEL_COLUMNS",
+    "STATUSES",
     "TIDY_COLUMNS",
     "attach_labels",
     "load_inspect_logs",
     "read_labels",
+    "read_labels_header",
     "write_label",
+    "write_labels_header",
+    "write_transcript_labels",
 ]
 
 TIDY_COLUMNS: tuple[str, ...] = (
@@ -266,14 +271,102 @@ def write_label(
         fh.write(json.dumps(record) + "\n")
 
 
+STATUSES = ("1", "0", "?", "missing")
+
+
+def write_labels_header(path: str | Path, rubric_sha256: dict[str, str], design: str) -> None:
+    """First line of a labels file: the rubric hashes every label must match."""
+    record = {
+        "record": "header",
+        "rubric_sha256": rubric_sha256,
+        "design": design,
+        "timestamp": _dt.datetime.now(_dt.UTC).isoformat(),
+    }
+    p = Path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with p.open("x", encoding="utf-8") as fh:  # never overwrite an existing labels file
+        fh.write(json.dumps(record) + "\n")
+
+
+def read_labels_header(path: str | Path) -> dict[str, Any] | None:
+    p = Path(path)
+    if not p.exists():
+        return None
+    for line in p.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            first = json.loads(line)
+            return first if first.get("record") == "header" else None
+    return None
+
+
+def write_transcript_labels(
+    path: str | Path,
+    *,
+    transcript_id: str,
+    statuses: dict[str, str],
+    rubric_sha256: dict[str, str],
+    labeler: str,
+    note: str | None = None,
+    notes: dict[str, str] | None = None,
+    missing_reason: str | None = None,
+    extra: dict[str, Any] | None = None,
+) -> None:
+    """All dimensions of one transcript in a single write (saved after every transcript).
+
+    ``statuses``: "1", "0", "?" (unsure: a note is required) or "missing" (a reason is
+    required). ``label`` is 1 / 0 for "1" / "0" and null otherwise.
+    """
+    lines = []
+    ts = _dt.datetime.now(_dt.UTC).isoformat()
+    for dim, st in statuses.items():
+        if st not in STATUSES:
+            raise ValueError(f"status must be one of {STATUSES}, got {st!r}")
+        dim_note = (notes or {}).get(dim)
+        if st == "?" and not (dim_note or "").strip():
+            raise ValueError(f"{dim}: '?' needs a note")
+        if st == "missing" and not (missing_reason or "").strip():
+            raise ValueError(f"{dim}: missing needs a reason")
+        record = {
+            "transcript_id": transcript_id,
+            "dimension": dim,
+            "label": {"1": 1, "0": 0}.get(st),
+            "status": st,
+            "note": dim_note,
+            "transcript_note": note or None,
+            "missing_reason": missing_reason if st == "missing" else None,
+            "rubric_sha256": rubric_sha256[dim],
+            "labeler": labeler,
+            "timestamp": ts,
+            **(extra or {}),
+        }
+        lines.append(json.dumps(record))
+    p = Path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with p.open("a", encoding="utf-8") as fh:
+        fh.write("\n".join(lines) + "\n")
+        fh.flush()
+        os.fsync(fh.fileno())
+
+
 def read_labels(path: str | Path) -> pd.DataFrame:
-    """Read a labels JSONL file. A later line for the same (transcript, dimension) wins."""
+    """Read a labels JSONL file. A later line for the same (transcript, dimension) wins.
+
+    The header line (rubric hashes) is skipped. ``status`` is "1", "0", "?" or "missing"
+    (older files without it: derived from ``label``, null meaning skipped).
+    """
     records = [
         json.loads(line)
         for line in Path(path).read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
+    records = [r for r in records if r.get("record") != "header"]
     df = pd.DataFrame(records)
+    if "status" not in df.columns:
+        df["status"] = None
+    df["status"] = [
+        s if isinstance(s, str) else (None if pd.isna(lab) else str(int(lab)))
+        for s, lab in zip(df["status"], df.get("label", pd.Series([None] * len(df))), strict=True)
+    ]
     for col in LABEL_COLUMNS:
         if col not in df.columns:
             df[col] = None

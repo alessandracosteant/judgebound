@@ -19,6 +19,13 @@ First release.
   per dimension. The earlier list-of-rows format is gone, with no compatibility layer
   (nothing was published before 0.1.0). Design files and `plan --json` also carry
   `schema_version`.
+- `label`: answers are `1` / `0` / `?` (unsure, note required) / `m` (missing, reason
+  required); there is no skip and no way to show judge scores (`--show-judge` removed).
+  Each transcript is labeled on every dimension and saved as a whole; the labels file
+  starts with the rubric hashes, and labeling refuses to continue if a rubric changes.
+  `estimate` counts `?` as 1 for one-sided upper bounds (they stay valid for any
+  resolution), refuses two-sided intervals while `?` labels remain, and leaves missing
+  labels out with a warning.
 - `plan`: uniform is marked as the recommended design; the stratified rows are marked
   "idealized: assumes your sens/spec are right" (two strata only), and the JSON output
   has a `recommended` field.

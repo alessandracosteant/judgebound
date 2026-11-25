@@ -11,9 +11,11 @@ for all three dimensions. With these inputs the draw is deterministic: the SHA-2
 comma-joined ids of the first 60 starts with `9a229ada74fc3e9b`, and of the full order
 of 90 with `65267763e3ae95be`. The analysis is fixed in advance in [PLAN.md](PLAN.md).
 
-The rubrics in `rubrics/` are **drafts to review**: they keep the template marker, so
-`judgebound label` refuses to start until the first three lines are deleted. After you
-edit them, do not change them during labeling.
+The rubrics in `rubrics/` were approved before labeling; their SHA-256 hashes are in
+[PLAN.md](PLAN.md) and in the first line of `labels.jsonl`, and `label` refuses to go on
+if a rubric changes. For each transcript and dimension the answer is `1`, `0`, `?`
+(unsure: a note is required) or `m` (the transcript cannot be labeled: a reason is
+required); there is no skip, and judge scores are never shown.
 
 All commands run from this directory.
 

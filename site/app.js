@@ -282,7 +282,9 @@ function petri() {
     div.className = "petri-dim";
     const b = Object.entries(r.upper_bounds).map(([k, u]) => `${k}: ${pct(u, 1)} (${r.E1_coverage_check[k] || "not checkable"})`).join(" · ");
     const s = r.judge.sens, sp = r.judge.spec;
-    const rate = (q) => (q.n ? `${pct(q.estimate, 0)} [${pct(q.lower, 0)}, ${pct(q.upper, 0)}]` : "undefined");
+    const rate = (q) => (q.ci_envelope
+      ? `${pct(q.estimate_range[0], 0)}–${pct(q.estimate_range[1], 0)} [${pct(q.ci_envelope[0], 0)}, ${pct(q.ci_envelope[1], 0)}]`
+      : "undefined");
     div.innerHTML = `<h3 class="kicker">${dim}</h3><p>${r.n_used} labels, ${r.positives_in_design} positive. ${b}.</p><p class="why">Judge sensitivity ${rate(s)}, specificity ${rate(sp)} (95% CP).</p>`;
     body.appendChild(div);
   }

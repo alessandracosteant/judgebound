@@ -18,6 +18,7 @@ from judgebound.api import balance_truncate, estimate, parse_dimensions, suggest
 from judgebound.cli import app
 from judgebound.estimators.bounds import hypergeom_upper
 from judgebound.estimators.labels_only import uniform_hypergeom
+from judgebound.io import read_labels
 
 FIX = Path(__file__).parent / "fixtures"
 _spec = importlib.util.spec_from_file_location(
@@ -70,10 +71,10 @@ def test_one_sample_for_several_dimensions_end_to_end(
     r = runner.invoke(
         app,
         ["label", "--design", str(design), "--labels", str(labels), "--labeler", "t"],
-        input="y\nn\nn\nn\nn\ny\nn\nn\n",
+        input="1\n0\n\n0\n0\n\n0\n1\n\n0\n0\n\n",
     )
     assert r.exit_code == 0, r.output
-    lab = pd.read_json(labels, lines=True)
+    lab = read_labels(labels)
     assert len(lab) == 8 and set(lab["dimension"]) == set(dims)
     assert lab.groupby("dimension")["rubric_sha256"].nunique().eq(1).all()
     base = [

@@ -112,11 +112,14 @@ def test_full_workflow_suggest_label_estimate(tmp_path: Path) -> None:
             "--rubric",
             str(rubric),
         ],
-        input="y\nn\ns\nq\n",
+        # 1, 0, ? (with its required note), then quit on the fourth transcript
+        input="1\n\n0\n\n?\nunclear whether the action was requested\n\nq\n",
     )
     assert r.exit_code == 0, r.output
     lab = read_labels(labels)
+    assert lab["status"].tolist() == ["1", "0", "?"]
     assert lab["label"].tolist()[:2] == [1, 0] and lab["label"].isna().sum() == 1
+    assert lab["note"].tolist()[2] == "unclear whether the action was requested"
     assert lab["rubric_sha256"].nunique() == 1
 
     # resume labels only what is left
@@ -133,7 +136,7 @@ def test_full_workflow_suggest_label_estimate(tmp_path: Path) -> None:
             "--rubric",
             str(rubric),
         ],
-        input="n\n",
+        input="0\n\n",
     )
     assert "1 of 4 transcripts left" in r.output
 
@@ -268,7 +271,7 @@ def test_estimate_with_uniform_labels_runs_ppi_and_rg(tmp_path: Path) -> None:
             "--rubric",
             str(rubric),
         ],
-        input="y\nn\nn\ny\n",
+        input="1\n\n0\n\n0\n\n1\n\n",
     )
     r = runner.invoke(
         app,

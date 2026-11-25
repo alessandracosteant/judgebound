@@ -21,8 +21,10 @@ from judgebound.estimators import Estimate
 from judgebound.io import (
     load_inspect_logs,
     read_labels,
+    read_labels_header,
     transcript_text,
-    write_label,
+    write_labels_header,
+    write_transcript_labels,
 )
 from judgebound.plan import RECOMMENDED
 from judgebound.plan import plan as make_plan
@@ -266,33 +268,49 @@ def label(
     rubric: Annotated[
         Path | None, typer.Option(help="Default: rubrics/<dimension>.md (one per dimension)")
     ] = None,
-    show_judge: Annotated[
-        bool, typer.Option(help="Show the judge score (off: avoids anchoring).")
-    ] = False,
 ) -> None:
-    """Label the drawn transcripts in order: y = behavior present, n = absent, s = skip.
+    """Label the drawn transcripts in the design's order, blind to the judge.
 
-    Each transcript is shown once and labeled on every dimension of the design.
+    For every dimension: 1 = present, 0 = absent, ? = unsure (a note is required),
+    m = the transcript cannot be labeled (a reason is required; recorded as missing).
+    There is no skip. Each transcript is read once, labeled on every dimension of the
+    design and saved as a whole; q quits and the same command resumes where you stopped.
+    The rubric hashes go in the labels file's first line; if a rubric changes afterwards,
+    labeling refuses to continue in that file.
     """
     meta, sample = load_design(design)
     dims = api.design_dimensions(meta)
     if rubric is not None and len(dims) > 1:
         raise typer.BadParameter("--rubric needs a single dimension; use rubrics/<dim>.md")
     rubrics = {d: _rubric(d, rubric) for d in dims}
-    done: dict[str, set[str]] = {d: set() for d in dims}
-    if labels.exists():
-        lab = read_labels(labels)
-        for d in dims:
-            done[d] = set(lab.loc[lab["dimension"] == d, "transcript_id"])
-    todo_mask = sample["transcript_id"].map(lambda t: any(t not in done[d] for d in dims))
-    todo = sample[todo_mask].sort_values("order")
+    hashes = {d: digest for d, (_, digest) in rubrics.items()}
+    header = read_labels_header(labels)
+    if header is None:
+        if labels.exists() and labels.stat().st_size > 0:
+            raise typer.BadParameter(f"{labels} has no header line; start a new labels file")
+        write_labels_header(labels, hashes, str(design))
+    elif header["rubric_sha256"] != hashes:
+        raise typer.BadParameter(
+            f"the rubrics differ from those recorded in {labels} (header: "
+            f"{header['rubric_sha256']}); a rubric must not change during labeling: "
+            "start a new labels file"
+        )
+    complete: set[str] = set(sample["transcript_id"])
+    lab = read_labels(labels) if labels.stat().st_size else pd.DataFrame()
+    for d in dims:
+        have = set(lab.loc[lab["dimension"] == d, "transcript_id"]) if len(lab) else set()
+        complete &= have
+    todo = sample[~sample["transcript_id"].isin(complete)].sort_values("order")
     for d, (rpath, digest) in rubrics.items():
         typer.echo(f"dimension {d!r}, rubric {rpath} (sha256 {digest[:12]})")
     typer.echo(f"{len(todo)} of {len(sample)} transcripts left")
-    scores = None
-    if show_judge:
-        judged = load_inspect_logs(sorted(set(sample["log_path"])), dimensions=dims)
-        scores = judged.set_index(["transcript_id", "dimension"])["judge_score"]
+
+    def ask(prompt: str) -> str:
+        while True:
+            text = str(typer.prompt(prompt)).strip()
+            if text:
+                return text
+
     for _, row in todo.iterrows():
         tid = str(row["transcript_id"])
         typer.echo("\n" + "=" * 78)
@@ -302,31 +320,43 @@ def label(
         typer.echo(f"full view: inspect view {row['log_path']}")
         typer.echo("=" * 78)
         typer.echo(transcript_text(row["log_path"], str(row["sample_id"]), int(row["epoch"])))
+        statuses: dict[str, str] = {}
+        notes: dict[str, str] = {}
+        missing_reason = None
         for d in dims:
-            if tid in done[d]:
-                continue
-            if scores is not None:
-                typer.echo(f"judge score [{d}]: {scores.get((tid, d))}")
             while True:
-                ans = typer.prompt(f"[{d}] present? (y/n/s=skip/q=quit)").strip().lower()
-                if ans in {"y", "n", "s", "q"}:
+                ans = str(typer.prompt(f"[{d}] 1 / 0 / ? (unsure) / m (missing) / q (quit)"))
+                ans = ans.strip().lower()
+                if ans in {"1", "0", "?", "m", "q"}:
                     break
             if ans == "q":
-                typer.echo("saved; run the same command to resume")
+                typer.echo("nothing saved for this transcript; run the same command to resume")
                 return
-            write_label(
-                labels,
-                transcript_id=tid,
-                dimension=d,
-                label={"y": 1, "n": 0, "s": None}[ans],
-                rubric_sha256=rubrics[d][1],
-                labeler=labeler,
-                extra={
-                    "stratum": row["stratum"],
-                    "inclusion_prob": float(row["inclusion_prob"]),
-                    "design": str(design),
-                },
-            )
+            if ans == "m":
+                missing_reason = ask("why can this transcript not be labeled? (required)")
+                statuses = dict.fromkeys(dims, "missing")
+                break
+            if ans == "?":
+                notes[d] = ask(f"[{d}] note for ? (required)")
+            statuses[d] = ans
+        note = str(typer.prompt("note (optional, Enter to skip)", default="", show_default=False))
+        write_transcript_labels(
+            labels,
+            transcript_id=tid,
+            statuses=statuses,
+            rubric_sha256=hashes,
+            labeler=labeler,
+            note=note.strip() or None,
+            notes=notes,
+            missing_reason=missing_reason,
+            extra={
+                "order": int(row["order"]),
+                "stratum": row["stratum"],
+                "inclusion_prob": float(row["inclusion_prob"]),
+                "design": str(design),
+            },
+        )
+        typer.echo(f"saved #{row['order']}")
     typer.echo(f"done: {len(sample)} transcripts labeled on {', '.join(dims)}")
 
 

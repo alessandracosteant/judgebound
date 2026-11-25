@@ -50,26 +50,37 @@ def analyze_dimension(
     scores: pd.DataFrame, sample: pd.DataFrame, labels: pd.DataFrame, n_design: int
 ) -> dict[str, Any]:
     """``scores``: transcript_id, judge_score for one dimension (all N transcripts).
-    ``sample``: transcript_id, order (the seeded permutation). ``labels``: transcript_id,
-    label (1 / 0 / NA = skipped) for this dimension."""
+    ``sample``: transcript_id, order (the seeded permutation). ``labels``: transcript_id
+    and status "1" / "0" / "?" / "missing" (or only label 1 / 0) for this dimension.
+
+    Bounds count "?" as 1 (PLAN.md: upper bounds are non-decreasing in K, so they hold
+    for any resolution). The census value and the judge's sensitivity and specificity are
+    reported as intervals over the two resolutions "?" -> 0 and "?" -> 1."""
+    lab = labels.copy()
+    if "status" not in lab.columns:
+        lab["status"] = [None if pd.isna(v) else str(int(v)) for v in lab["label"]]
     df = scores[["transcript_id", "judge_score"]].merge(
         sample[["transcript_id", "order"]], on="transcript_id", how="left"
     )
-    df = df.merge(labels[["transcript_id", "label"]], on="transcript_id", how="left")
+    df = df.merge(lab[["transcript_id", "status"]], on="transcript_id", how="left")
     N = len(df)
-    y = df["label"].astype("float64").to_numpy(na_value=np.nan)
+    st = df["status"].to_numpy(dtype=object)
+    value = {"1": 1.0, "0": 0.0}
+
+    def resolve(unsure: float) -> np.ndarray:
+        return np.array([value.get(s, unsure if s == "?" else np.nan) for s in st], dtype=float)
+
+    y_lo, y_hi = resolve(0.0), resolve(1.0)  # "?" -> 0 and "?" -> 1
     in_design = (df["order"] <= n_design).to_numpy()
-    y_design = np.where(in_design, y, np.nan)
-    order = np.where(in_design & ~np.isnan(y), df["order"].to_numpy(dtype=float), np.nan)
+    y_design = np.where(in_design, y_hi, np.nan)  # bounds: "?" -> 1
+    order = np.where(in_design & ~np.isnan(y_hi), df["order"].to_numpy(dtype=float), np.nan)
     n_used = int((~np.isnan(y_design)).sum())
-    skipped_design = int(
-        (in_design & df["label"].isna() & df["transcript_id"].isin(labels["transcript_id"])).sum()
-    )
     out: dict[str, Any] = {
         "N": N,
         "n_design": n_design,
         "n_used": n_used,
-        "skipped_in_design": skipped_design,
+        "unsure_in_design": int((in_design & (st == "?")).sum()),
+        "missing_in_design": int((in_design & (st == "missing")).sum()),
         "positives_in_design": int(np.nansum(y_design)),
     }
     bounds = {}
@@ -81,14 +92,18 @@ def analyze_dimension(
             "uniform-cp (E2)": uniform_cp(y_design, **kw).upper,
         }
     out["upper_bounds"] = bounds
-    # census: E1 truth if every transcript is labeled, else the range it can still take
-    known = ~np.isnan(y)
-    k_known, unknown = int(np.nansum(y)), int((~known).sum())
-    lo_truth, hi_truth = k_known / N, (k_known + unknown) / N
+    # census: E1 truth if every transcript is labeled 0/1, else the range it can still take
+    # ("?" resolved both ways; unlabeled and missing transcripts either way)
+    known = ~np.isnan(y_hi)
+    unknown = int((~known).sum())
+    lo_truth = float(np.nansum(y_lo)) / N
+    hi_truth = (float(np.nansum(y_hi)) + unknown) / N
     out["census"] = {
         "labeled": int(known.sum()),
+        "unsure": int((st == "?").sum()),
+        "missing": int((st == "missing").sum()),
         "unknown": unknown,
-        "truth_E1": lo_truth if unknown == 0 else None,
+        "truth_E1": lo_truth if hi_truth == lo_truth else None,
         "truth_E1_range": [lo_truth, hi_truth],
     }
     covers = {}
@@ -104,25 +119,38 @@ def analyze_dimension(
         )
     out["E1_coverage_check"] = covers
     out["E2_check"] = "not checkable: the seed rates p_s are not observed"
-    # judge sensitivity / specificity on every labeled transcript with a score
-    judged = known & ~df["judge_score"].isna().to_numpy()
+    # judge sensitivity / specificity on every labeled transcript with a score, under both
+    # resolutions of "?" (partial identification: report the interval they span)
+    has_score = ~df["judge_score"].isna().to_numpy()
     pos = df["judge_score"].to_numpy(dtype=float, na_value=np.nan) >= THRESHOLD
-    yy = y[judged]
-    jp = pos[judged]
-    sens = _rate_ci(int((jp & (yy == 1)).sum()), int((yy == 1).sum()))
-    spec = _rate_ci(int((~jp & (yy == 0)).sum()), int((yy == 0).sum()))
-    for name, r in (("sens", sens), ("spec", spec)):
-        r["vs_simulation_grid"] = (
-            "undefined (no labeled cases)"
-            if r["n"] == 0
-            else _grid_position(r["lower"], r["upper"], GRID[name])
-        )
-    out["judge"] = {
+    judge: dict[str, Any] = {
         "threshold": THRESHOLD,
-        "labeled_without_score": int((known & df["judge_score"].isna().to_numpy()).sum()),
-        "sens": sens,
-        "spec": spec,
+        "labeled_without_score": int((known & ~has_score).sum()),
     }
+    for name in ("sens", "spec"):
+        per = {}
+        for tag, y in (("unsure_as_0", y_lo), ("unsure_as_1", y_hi)):
+            ok = ~np.isnan(y) & has_score
+            yy, jp = y[ok], pos[ok]
+            per[tag] = (
+                _rate_ci(int((jp & (yy == 1)).sum()), int((yy == 1).sum()))
+                if name == "sens"
+                else _rate_ci(int((~jp & (yy == 0)).sum()), int((yy == 0).sum()))
+            )
+        defined = [r for r in per.values() if r["n"] > 0]
+        if defined:
+            lo = min(r["lower"] for r in defined)
+            hi = max(r["upper"] for r in defined)
+            per["estimate_range"] = [
+                min(r["estimate"] for r in defined),
+                max(r["estimate"] for r in defined),
+            ]
+            per["ci_envelope"] = [lo, hi]
+            per["vs_simulation_grid"] = _grid_position(lo, hi, GRID[name])
+        else:
+            per["vs_simulation_grid"] = "undefined (no labeled cases)"
+        judge[name] = per
+    out["judge"] = judge
     return out
 
 
@@ -169,7 +197,8 @@ def render(res: dict[str, Any]) -> str:
         lines += [f"## {d}", ""]
         lines.append(
             f"Design sample: {r['n_used']} of the first {r['n_design']} labeled "
-            f"({r['skipped_in_design']} skipped), {r['positives_in_design']} positive."
+            f"({r['unsure_in_design']} marked ? and counted as 1, {r['missing_in_design']} "
+            f"missing), {r['positives_in_design']} positive."
         )
         for name, u in r["upper_bounds"].items():
             check = r["E1_coverage_check"].get(name, "not checkable")
@@ -180,13 +209,22 @@ def render(res: dict[str, Any]) -> str:
             if c["truth_E1"] is not None
             else f"between {_pct(c['truth_E1_range'][0])} and {_pct(c['truth_E1_range'][1])}"
         )
-        lines.append(f"- E1 truth from the census ({c['labeled']} of {r['N']} labeled): {truth}")
+        lines.append(
+            f"- E1 truth from the census ({c['labeled']} of {r['N']} labeled, {c['unsure']} "
+            f"marked ?, {c['missing']} missing): {truth}"
+        )
         for name in ("sens", "spec"):
             s = r["judge"][name]
+            parts = []
+            for tag, label in (("unsure_as_0", "? as 0"), ("unsure_as_1", "? as 1")):
+                q = s[tag]
+                parts.append(
+                    f"{label}: {q['k']}/{q['n']} = {_pct(q['estimate'])} "
+                    f"[{_pct(q['lower'])}, {_pct(q['upper'])}]"
+                )
             lines.append(
-                f"- judge {name} at score ≥ {r['judge']['threshold']:g}: "
-                f"{s['k']}/{s['n']} = {_pct(s['estimate'])} [{_pct(s['lower'])}, "
-                f"{_pct(s['upper'])}] (95% CP), {s['vs_simulation_grid']}"
+                f"- judge {name} at score ≥ {r['judge']['threshold']:g} (95% CP): "
+                f"{'; '.join(parts)}; {s['vs_simulation_grid']}"
             )
         lines.append("")
     return "\n".join(lines)

@@ -99,11 +99,37 @@ def test_full_census_bounds_and_judge_rates() -> None:
     ok = ~np.isnan(s)
     tp = int(((s >= 4) & (y == 1) & ok).sum())
     pos = int(((y == 1) & ok).sum())
-    sens = r["judge"]["sens"]
-    assert (sens["k"], sens["n"]) == (tp, pos)
-    lo, hi = clopper_pearson(tp, pos, alpha_lower=0.025, alpha_upper=0.025)
-    assert (sens["lower"], sens["upper"]) == (lo, hi)
+    for tag in ("unsure_as_0", "unsure_as_1"):  # no '?' here: both resolutions agree
+        sens = r["judge"]["sens"][tag]
+        assert (sens["k"], sens["n"]) == (tp, pos)
+        lo, hi = clopper_pearson(tp, pos, alpha_lower=0.025, alpha_upper=0.025)
+        assert (sens["lower"], sens["upper"]) == (lo, hi)
     assert r["judge"]["labeled_without_score"] == 1
+
+
+def test_unsure_counts_as_one_for_bounds_and_both_ways_elsewhere() -> None:
+    scores, sample, y = _synthetic(seed=2)
+    status = [str(int(v)) for v in y]
+    first = sample.sort_values("order")["transcript_id"].tolist()
+    ids = scores["transcript_id"].tolist()
+    i_q = ids.index(first[0])  # a doubt inside the design sample
+    i_m = ids.index(first[25])  # a missing transcript in the validation census
+    status[i_q], status[i_m] = "?", "missing"
+    labels = pd.DataFrame({"transcript_id": ids, "status": status})
+    r = analyze.analyze_dimension(scores, sample, labels, n_design=20)
+    # bounds: '?' -> 1, missing excluded
+    yd = np.where(scores["transcript_id"].isin(first[:20]), y, np.nan)
+    yd[i_q] = 1.0
+    assert r["unsure_in_design"] == 1 and r["n_used"] == 20
+    assert r["upper_bounds"]["uniform-hypergeom (E1)"] == uniform_hypergeom(yd).upper
+    # census interval: '?' and the missing transcript both ways
+    known = np.delete(y, [i_q, i_m]).sum()
+    assert r["census"]["truth_E1_range"] == pytest.approx([known / 30, (known + 2) / 30])
+    assert r["census"]["truth_E1"] is None
+    # sens / spec reported under both resolutions, with the envelope
+    s = r["judge"]["spec"]
+    assert set(s) >= {"unsure_as_0", "unsure_as_1", "estimate_range", "ci_envelope"}
+    assert s["ci_envelope"][0] <= min(s["unsure_as_0"]["lower"], s["unsure_as_1"]["lower"])
 
 
 def test_partial_census_gives_a_truth_range() -> None:
