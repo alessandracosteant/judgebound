@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/header.svg" alt="judgebound: a field of transcripts, a few of them drawn for labeling" width="720"></p>
+
 # judgebound
 
 [![CI](https://github.com/<OWNER>/judgebound/actions/workflows/ci.yml/badge.svg)](https://github.com/<OWNER>/judgebound/actions/workflows/ci.yml)
@@ -17,6 +19,11 @@ few positives are expected. Bounding the rate from human labels without those as
 possible but costs labels: at a true rate of 1%, 50 labels drawn uniformly from 865
 transcripts give an expected one-sided 95% upper bound of about 7% (7.18%,
 `judgebound plan` below).
+
+An interactive explainer with an exact calculator for the uniform design:
+<https://<OWNER>.github.io/judgebound/>
+
+<a href="https://<OWNER>.github.io/judgebound/#calc"><img src="docs/assets/calculator.png" alt="The site's calculator: sliders for the true rate, the number of labels, the number of transcripts and the target, with the expected upper bound, the probability of reaching the target and the distribution of the bound." width="720"></a>
 
 ## Quickstart
 

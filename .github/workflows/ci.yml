@@ -22,6 +22,16 @@ jobs:
       - run: uv run mypy
       - run: uv run pytest -m "not slow"
 
+  site:
+    # the calculator's JavaScript against Python reference values (500 points each)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --test tests/js/*.test.mjs
+
   monte-carlo:
     runs-on: ubuntu-latest
     steps:

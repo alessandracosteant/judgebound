@@ -41,8 +41,14 @@ First release.
   README.md and docs/report.md is rebuilt from the CSV/JSON it comes from.
 - `examples/petri-public/`: a uniform 60-transcript design on three dimensions of a public
   Petri log, with draft rubrics.
-- Not added: `label --target` (stop at the first U_t ≤ target). In the exploratory
-  `scripts/early_stopping.py` it never saved labels (docs/report.md §9, D7).
-
 - `labels_only.cp_proven_up_to(n)`: U_CP(1; n), the upper end of the proven regime.
 - `scripts/h3_theorem.py`: exact check of the H3 lemma and corollary.
+- `site/`: a one-page static site (no framework, no build step) with an exact calculator
+  for the uniform design in plain JavaScript, checked against Python on 500 random points
+  per function (`node --test tests/js`). Its data (`site/data.json`) is built from the
+  result files, and the audit covers its static text. Pages deployment is prepared in
+  `.github/workflows/pages.yml` but stays off until `PAGES_ENABLED` is set.
+- A shared figure theme (`scripts/plot_theme.py`, fonts Instrument Serif and Inter under
+  the SIL Open Font License in `assets/fonts/`); figures regenerated, data unchanged.
+- Not added: `label --target` (stop at the first U_t ≤ target). In the exploratory
+  `scripts/early_stopping.py` it never saved labels (docs/report.md §9, D7).
