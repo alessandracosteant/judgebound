@@ -80,11 +80,36 @@ def h3_regions() -> pd.DataFrame:
     d["region"] = np.select(
         [d["k_star"] < 0, d["k_star"] == 0], ["vacuous", "theorem (k*=0)"], "conjecture (k*>=1)"
     )
+    d["failure"] = ~d["covers_upper"]
+    # theorem region: P(failure) = P(K = 0) <= (1 - p̄)^n, conditional on the seeds
+    d["bound"] = np.where(d["k_star"] == 0, (1 - d["truth_seeds"]) ** d["n"], np.nan)
     return (
         d.groupby(["family", "p", "n", "region"])
-        .agg(replicates=("rep", "size"), coverage=("covers_upper", "mean"))
+        .agg(
+            replicates=("rep", "size"),
+            coverage=("covers_upper", "mean"),
+            failure=("failure", "mean"),
+            mean_theorem_bound=("bound", "mean"),
+        )
         .reset_index()
     )
+
+
+def h3_regions_pooled(a: pd.DataFrame) -> pd.DataFrame:
+    def agg(g: pd.DataFrame) -> pd.Series:
+        w = g["replicates"]
+        return pd.Series(
+            {
+                "replicates": int(w.sum()),
+                "coverage": float((w * g["coverage"]).sum() / w.sum()),
+                "observed_failure": float((w * g["failure"]).sum() / w.sum()),
+                "mean_theorem_bound": float((w * g["mean_theorem_bound"]).sum() / w.sum())
+                if g["mean_theorem_bound"].notna().all()
+                else np.nan,
+            }
+        )
+
+    return a.groupby("region")[a.columns].apply(agg).reset_index()
 
 
 # ---------------------------------------------------------------- B. Jeffreys / neyman
@@ -183,6 +208,30 @@ def jeffreys_neyman() -> tuple[pd.DataFrame, pd.DataFrame]:
     return df, per_cell
 
 
+def jeffreys_fpc_window(N_h: int, n_h: int, alpha_h: float = ALPHA) -> dict[str, float]:
+    """Exact zero-event window of Jeffreys-with-FPC vs the exact hypergeometric bound.
+
+    M positives in a stratum of N_h, n_h labeled. With x_h = 0 Jeffreys fails iff
+    U_J * N_h < M; the exact bound covers iff M <= U_exact. Inside the window the failure
+    probability is P(x_h = 0 | M) = C(N_h - M, n_h) / C(N_h, n_h), largest at the smallest M.
+    Edges are reported on the n_eff * pi scale (pi = M / N_h).
+    """
+    n_eff = n_h * (N_h - 1) / (N_h - n_h)
+    u_j = jeffreys(0, n_h, alpha_lower=0, alpha_upper=alpha_h, population=N_h)[1] * N_h
+    u_e = hypergeom_upper(0, n_h, N_h, alpha_h)
+    m_min, m_max = math.floor(u_j) + 1, int(u_e)
+    return {
+        "N_h": N_h,
+        "n_h": n_h,
+        "alpha_h": alpha_h,
+        "M_min": m_min,
+        "M_max": m_max,
+        "lower_edge_neff_pi": n_eff * u_j / N_h,
+        "upper_edge_neff_pi": n_eff * m_max / N_h,
+        "max_failure": float(stats.hypergeom.pmf(0, N_h, m_min, n_h)) if m_min <= m_max else 0.0,
+    }
+
+
 def zero_event_window(alpha_h: float) -> tuple[float, float, float]:
     """(Jeffreys, CP) zero-event thresholds on n*p and the max failure prob e^-(Jeffreys)."""
     lo = stats.chi2.ppf(1 - alpha_h, 1) / 2
@@ -229,7 +278,7 @@ def p20_winners() -> pd.DataFrame:
 def neyman_intuition(reps: int = 300) -> pd.DataFrame:
     s = pd.read_csv("docs/results/phase2/summary.csv")
     rows = []
-    for n in (200, 400):
+    for n in (100, 200, 400):
         scn = Scenario(p=0.01, sens=0.90, spec=0.98, rho=0.1, n=n)
         W1, n1, high = [], [], []
         for r in range(reps):
@@ -255,12 +304,52 @@ def neyman_intuition(reps: int = 300) -> pd.DataFrame:
                 "W_1": w1,
                 "n_1_mean": nn1,
                 "transcripts_outside_band_1": hh,
-                "approx_user_formula": scn.sens * scn.p + w1 * (1 - ALPHA ** (1 / (n - 25))),
-                "approx_replayed_n1": scn.sens * scn.p + w1 * (1 - ALPHA ** (1 / nn1)),
+                "n_c": round(hh),
+                "approx": scn.sens * scn.p + w1 * (1 - ALPHA ** (1 / (n - round(hh)))),
                 "observed_E_U": obs,
             }
         )
     return pd.DataFrame(rows)
+
+
+# ---------------------------------------------------------------- F. PPI++ at n p <= 4
+def ppi_low_np() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Every base cell with n p <= 4: PPI++ returns [0, 0] when no positive is labeled
+    (cluster-PPI++ nearly so), so coverage <= 1 - P(K_lab = 0), about 1 - (1 - p)^n."""
+    s = pd.read_csv("docs/results/phase2/summary.csv")
+    s = s[(s["family"] == "base") & s["method"].isin(["ppi++", "cluster-ppi++"])].copy()
+    s["n_p"] = s["n"] * s["p"]
+    s = s[s["n_p"] <= 4 + 1e-9]
+    s["p_no_positive_binomial"] = (1 - s["p"]) ** s["n"]
+    s["verdict"] = np.where(s["passes"], "pass", "fail")
+    cells_ = s[
+        [
+            "method",
+            "cell",
+            "p",
+            "n",
+            "sens",
+            "spec",
+            "rho",
+            "n_p",
+            "p_no_positive_binomial",
+            "coverage",
+            "verdict",
+        ]
+    ].sort_values(["method", "p", "n", "sens", "rho"])
+    by_pn = (
+        cells_.groupby(["method", "p", "n"])
+        .agg(
+            n_p=("n_p", "first"),
+            p_no_positive=("p_no_positive_binomial", "first"),
+            cells=("cell", "size"),
+            failed=("verdict", lambda v: int((v == "fail").sum())),
+            coverage_min=("coverage", "min"),
+            coverage_max=("coverage", "max"),
+        )
+        .reset_index()
+    )
+    return cells_, by_pn
 
 
 # ---------------------------------------------------------------- E. fixed-option crossing
@@ -285,6 +374,13 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     a = h3_regions()
     a.to_csv(OUT / "h3_regions.csv", index=False)
+    a_pooled = h3_regions_pooled(a)
+    a_pooled.to_csv(OUT / "h3_regions_pooled.csv", index=False)
+    jw = pd.DataFrame(
+        [jeffreys_fpc_window(825, n_h) for n_h in (50, 200, 350)]
+        + [jeffreys_fpc_window(825, n_h, 0.0125) for n_h in (50, 200, 350)]
+    )
+    jw.to_csv(OUT / "jeffreys_fpc_window.csv", index=False)
     fails, b = jeffreys_neyman()
     fails.to_csv(OUT / "jeffreys_neyman_failures.csv", index=False)
     b.to_csv(OUT / "jeffreys_neyman_cells.csv", index=False)
@@ -292,6 +388,9 @@ def main() -> None:
     c.to_csv(OUT / "p20_winners.csv", index=False)
     d = neyman_intuition()
     d.to_csv(OUT / "neyman_intuition.csv", index=False)
+    f_cells, f_pn = ppi_low_np()
+    f_cells.to_csv(OUT / "ppi_low_np_cells.csv", index=False)
+    f_pn.to_csv(OUT / "ppi_low_np.csv", index=False)
     e = fixed_crossing()
     e.to_csv(OUT / "crossing_fixed_vs_best.csv", index=False)
     win = pd.DataFrame(
@@ -310,6 +409,10 @@ def main() -> None:
         "",
         a.to_markdown(index=False, floatfmt=".4f"),
         "",
+        "Pooled over families (mean_theorem_bound: mean of (1 - p̄)^n, theorem region):",
+        "",
+        a_pooled.to_markdown(index=False, floatfmt=".4f"),
+        "",
         "## B. neyman / ht-bonferroni-jeffreys: decisive stratum in the failing replicates",
         "",
         "Level-2 re-run data (R = 4000). Window: U_Jeffreys < K_h <= U_exact at the same "
@@ -317,6 +420,11 @@ def main() -> None:
         "on n_h p_h (Jeffreys chi2_1(1-a')/2, CP ln(1/a')):",
         "",
         win.to_markdown(index=False, floatfmt=".3f"),
+        "",
+        "Exact window with the FPC (n_eff corrects the variance, not the zero-event tail: "
+        "P(x_h = 0) = C(N_h - M, n_h)/C(N_h, n_h) > exp(-n_eff pi)):",
+        "",
+        jw.to_markdown(index=False, floatfmt=".3f"),
         "",
         b.to_markdown(index=False, floatfmt=".3f"),
         "",
@@ -327,6 +435,10 @@ def main() -> None:
         "## D. Neyman at n >= 200, main panel (p = 1%, 0.90/0.98, rho = 0.1)",
         "",
         d.to_markdown(index=False, floatfmt=".4f"),
+        "",
+        "## F. PPI++ / cluster-PPI++, base cells with n p <= 4",
+        "",
+        f_pn.to_markdown(index=False, floatfmt=".3f"),
         "",
         "## E. Crossing n, rho = 0.1: best of 12 stratified options vs fixed neyman/bonferroni",
         "",

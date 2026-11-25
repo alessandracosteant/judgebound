@@ -12,7 +12,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from scipy import stats
 
-from judgebound.estimators.labels_only import uniform_cp
+from judgebound.estimators.labels_only import cp_proven_up_to, uniform_cp
 
 ROOT = Path(__file__).parents[1]
 spec = importlib.util.spec_from_file_location("h3_theorem", ROOT / "scripts" / "h3_theorem.py")
@@ -84,3 +84,14 @@ def test_corollary_constants() -> None:
     assert h3.lambda_star() == pytest.approx(4.7439, abs=1e-3)
     # n p̄ within the corollary region: failures only at K = 0
     assert h3.k_star(472, 0.01) == 0 and h3.k_star(473, 0.01) == 1
+
+
+def test_closed_form_of_the_regime() -> None:
+    """P_Bin(n, p)(X <= 1) >= alpha  <=>  p <= U_CP(1; n)."""
+    expected = {25: 0.17612, 50: 0.09140, 100: 0.04656, 200: 0.02350, 400: 0.01180}
+    for n, u in expected.items():
+        x = cp_proven_up_to(n)
+        assert x == pytest.approx(u, abs=5e-5)
+        assert stats.binom.cdf(1, n, x * (1 - 1e-9)) >= h3.ALPHA
+        assert stats.binom.cdf(1, n, x * (1 + 1e-6)) < h3.ALPHA
+        assert h3.k_star(n, x * (1 - 1e-9)) <= 0 and h3.k_star(n, x * (1 + 1e-6)) == 1

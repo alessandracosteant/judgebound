@@ -139,8 +139,30 @@ n_eff with the without-replacement variance p(1−p)/n · (N−n)/(N−1). Appro
 | 0.0125 | 3.12/n | 4.38/n |
 
 If the expected count n·p lies between the two thresholds, the bound fails whenever x = 0,
-with probability ≈ e^{−np}. That is up to 0.147 at α = 0.05 and up to 0.044 at α = 0.0125.
-With the FPC, n_eff replaces n.
+with probability ≈ e^{−np}. Without FPC that is up to 0.147 at α = 0.05 and up to 0.044 at
+α = 0.0125.
+
+*With the FPC.* n_eff = n(N − 1)/(N − n) corrects the variance, not the zero-event tail.
+With M positives in a stratum of N_h and n_h labels (f = n_h/N_h, π = M/N_h),
+
+  P(x_h = 0) = C(N_h − M, n_h)/C(N_h, n_h) ≈ (1 − f)^M > e^{−n_eff·π},
+
+because −ln(1 − f) < f/(1 − f). The bound fails when n_eff·π passes Jeffreys's threshold
+(about χ²₁(1 − α)/2, as before), but the exact bound keeps covering further than ln(1/α).
+The window is therefore wider, and the failure probability inside it is larger, than
+without FPC. The upper edge depends on f.
+
+Exact values for N_h = 825 at α = 0.05, with edges on the n_eff·π scale
+(`scripts/exploratory_followup.py`, `jeffreys_fpc_window`):
+
+| n_h | window | largest failure probability |
+|---|---|---|
+| 50 | (1.88, 2.96] | 0.148 |
+| 200 | (1.91, 3.20] | 0.188 |
+| 350 | (1.92, 3.68] | 0.190 |
+
+At α = 0.0125 the largest failure probabilities are 0.048–0.063. So with the FPC, a stratum
+whose bound uses α = 0.05 fails with probability up to about 0.19.
 
 Jeffreys has nominal coverage on average over p, not at every p (Brown, Cai & DasGupta
 2001). In a stratified design, the stratum's n_h·p_h (or n_eff·p_h) decides, not the
@@ -252,6 +274,21 @@ P_Bin(n,p̄)(X ≤ K) < α. This holds because U(k) solves P_Bin(n,U)(X ≤ k) =
 decreasing in the rate. Write k* for the largest such k. If P_Bin(n,p̄)(X ≤ 1) ≥ α, then
 k* ≤ 0 and
 P(failure) = P(K = 0) ≤ (1 − p̄)^n = P_Bin(failure) < α, for any heterogeneity of the p_s.
+
+*Closed form of the regime.* The binomial cdf F_{n,p}(k) decreases in p, and U_CP(1; n),
+the CP upper bound for one positive in n labels, solves F_{n,U}(1) = α. Therefore
+
+  P_Bin(n,p̄)(X ≤ 1) ≥ α  ⟺  p̄ ≤ U_CP(1; n).
+
+So the coverage of `uniform-cp` for E2 is proven, for any seed heterogeneity and equal
+transcripts per seed, whenever the true rate is at most U_CP(1; n) (α = 0.05):
+
+| n | 25 | 50 | 100 | 200 | 400 |
+|---|---|---|---|---|---|
+| U_CP(1; n) | 17.6% | 9.14% | 4.66% | 2.35% | 1.18% |
+
+`estimate` prints this value for the actual n (`labels_only.cp_proven_up_to`), and shows
+"conjectured" with a warning when seeds have unequal numbers of transcripts.
 
 How far the corollary reaches:
 
