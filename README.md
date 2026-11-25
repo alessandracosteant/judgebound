@@ -2,7 +2,7 @@
 
 # judgebound
 
-[![CI](https://github.com/<OWNER>/judgebound/actions/workflows/ci.yml/badge.svg)](https://github.com/<OWNER>/judgebound/actions/workflows/ci.yml)
+[![CI](https://github.com/alessandracosteant/judgebound/actions/workflows/ci.yml/badge.svg)](https://github.com/alessandracosteant/judgebound/actions/workflows/ci.yml)
 
 Confidence bounds on LLM-judge behavior rates from a small set of human labels, for
 alignment audits run with Petri, Bloom or any Inspect log.
@@ -21,9 +21,9 @@ transcripts give an expected one-sided 95% upper bound of about 7% (7.18%,
 `judgebound plan` below).
 
 An interactive explainer with an exact calculator for the uniform design:
-<https://<OWNER>.github.io/judgebound/>
+<https://alessandracosteant.github.io/judgebound/>
 
-<a href="https://<OWNER>.github.io/judgebound/#calc"><img src="docs/assets/calculator.png" alt="The site's calculator: sliders for the true rate, the number of labels, the number of transcripts and the target, with the expected upper bound, the probability of reaching the target and the distribution of the bound." width="720"></a>
+<a href="https://alessandracosteant.github.io/judgebound/#calc"><img src="docs/assets/calculator.png" alt="The site's calculator: sliders for the true rate, the number of labels, the number of transcripts and the target, with the expected upper bound, the probability of reaching the target and the distribution of the bound." width="720"></a>
 
 ## Quickstart
 
@@ -159,7 +159,7 @@ MIT. If you use judgebound, please cite it ([CITATION.cff](CITATION.cff)):
 ```bibtex
 @software{judgebound,
   title  = {judgebound: confidence bounds on LLM-judge behavior rates},
-  author = {<NOME COGNOME>},
+  author = {Alessandra Costeant},
   year   = {2026},
   note   = {Independent project, not affiliated with Anthropic}
 }

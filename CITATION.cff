@@ -3,7 +3,10 @@ message: "If you use judgebound, please cite it as below."
 title: "judgebound: confidence bounds on LLM-judge behavior rates"
 type: software
 authors:
-  - name: "<NOME COGNOME>"
+  - given-names: Alessandra
+    family-names: Costeant
+repository-code: "https://github.com/alessandracosteant/judgebound"
+url: "https://alessandracosteant.github.io/judgebound/"
 license: MIT
 version: 0.1.0
 date-released: 2026-11-25

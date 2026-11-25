@@ -30,7 +30,7 @@ uv run python extend_design.py --logs ../../data/petri_qwen36/2026-10-08-petri-q
 
 # 2. label in the fixed order (1-60 design, 61-90 validation); stop only for fatigue
 #    each transcript is shown once and labeled on the three dimensions
-uv run judgebound label --design design.json --labels labels.jsonl --labeler <you>
+uv run judgebound label --design design.json --labels labels.jsonl --labeler "Alessandra Costeant"
 
 # 3. bounds per dimension (E2 by default for Petri), each valid on its own
 uv run judgebound estimate ../../data/petri_qwen36/2026-10-08-petri-qwen36-0-plain \

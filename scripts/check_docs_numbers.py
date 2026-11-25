@@ -872,10 +872,30 @@ def site_data_matches() -> list[str]:
     return [] if fresh == stored else ["site/data.json differs from scripts/site_data.py"]
 
 
+PLACEHOLDER = re.compile(
+    r"<OWNER>|<NOME COGNOME>|<REPO_URL>|<you>|&lt;OWNER&gt;|&lt;NOME COGNOME&gt;|&lt;REPO_URL&gt;"
+)
+
+
+def placeholders(root: Path = ROOT) -> list[str]:
+    """Placeholders left in anything a reader sees (outreach drafts included when present)."""
+    files = [root / "README.md", root / "CITATION.cff", root / "LEARNING.md"]
+    files += sorted((root / "docs").rglob("*.md")) + sorted((root / "examples").rglob("*.md"))
+    files += [f for f in sorted((root / "site").rglob("*")) if f.suffix in (".html", ".js", ".css")]
+    out = []
+    for f in files:
+        if not f.is_file():
+            continue
+        for i, line in enumerate(f.read_text(encoding="utf-8").splitlines(), start=1):
+            for m in PLACEHOLDER.finditer(line):
+                out.append(f"{f.relative_to(root)}:{i}: placeholder {m.group(0)!r}")
+    return out
+
+
 def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
     """Returns (claims whose text is missing, numeric tokens not covered)."""
     claims = readme_claims() + report_claims() + site_claims()
-    problems: list[str] = site_data_matches()
+    problems: list[str] = site_data_matches() + placeholders(root)
     covered: dict[str, list[tuple[int, int]]] = {}
     texts = {d: (root / d).read_text(encoding="utf-8") for d in (README, REPORT, SITE)}
     texts[SITE] = html_text(texts[SITE])
