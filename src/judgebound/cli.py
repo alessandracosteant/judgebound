@@ -5,41 +5,30 @@
 
 from __future__ import annotations
 
-import datetime as _dt
 import hashlib
 import json
 import math
-from dataclasses import replace
 from pathlib import Path
 from typing import Annotated, Any, cast
 
-import numpy as np
 import pandas as pd
 import typer
 
-from judgebound import __version__
+from judgebound import __version__, api
 from judgebound.compare import compare_models, seeds_needed
-from judgebound.estimands import DESCRIPTION, METHODS, Estimand, default_estimand, methods_for
+from judgebound.estimands import DESCRIPTION
 from judgebound.estimators import Estimate
-from judgebound.estimators.labels_only import cp_proven_up_to
 from judgebound.io import (
-    attach_labels,
     load_inspect_logs,
     read_labels,
     transcript_text,
     write_label,
 )
-from judgebound.methods import LabeledData, run_method
 from judgebound.plan import RECOMMENDED
 from judgebound.plan import plan as make_plan
 from judgebound.sampling import (
     DEFAULT_BANDS,
-    allocate,
-    assign_strata,
-    default_prior,
-    draw_sample,
     load_design,
-    parse_bands,
     save_design,
 )
 
@@ -87,12 +76,7 @@ def _load(
     return cast(pd.DataFrame, _one_model(df, model).reset_index(drop=True))
 
 
-def _print_estimates(rows: list[tuple[str, Estimate]], as_json: bool) -> None:
-    if as_json:
-        typer.echo(
-            json.dumps([{"label": lab, **e.as_dict()} for lab, e in rows], indent=2, default=float)
-        )
-        return
+def _print_estimates(rows: list[tuple[str, Estimate]]) -> None:
     width = max([44, *(len(lab) for lab, _ in rows)])
     typer.echo(f"{'method':{width}s} {'estimate':>9s} {'lower':>9s} {'upper':>9s}  n_lab")
     for lab, e in rows:
@@ -141,6 +125,7 @@ def plan(
         typer.echo(
             json.dumps(
                 {
+                    "schema_version": api.SCHEMA_VERSION,
                     "inputs": {
                         "p": p,
                         "sens": sens,
@@ -201,6 +186,15 @@ def _parse_prior(spec: str | None) -> dict[str, float] | None:
     return out
 
 
+Balance = Annotated[
+    str,
+    typer.Option(
+        help="E2 only: 'truncate' keeps the first m_min transcripts of every seed by epoch "
+        "index, so all seeds weigh the same (default: none)."
+    ),
+]
+
+
 @app.command("suggest-labels")
 def suggest_labels(
     logs: Logs,
@@ -218,52 +212,31 @@ def suggest_labels(
     model: Annotated[str | None, typer.Option()] = None,
     cluster_key: ClusterKey = None,
     confidence: Confidence = 0.95,
+    balance: Balance = "none",
 ) -> None:
-    """Choose which transcripts to label, with known inclusion probabilities."""
-    df = _load(logs, dimension, cluster_key, model)
-    if allocation == "uniform":
-        strata = np.full(len(df), "all")
-        n_h = {"all": budget}
-        priors: dict[str, float] = {}
-    elif allocation in ("neyman", "min-upper", "proportional"):
-        band_list = parse_bands(bands)
-        strata = assign_strata(
-            df["judge_score"].astype("float64").to_numpy(na_value=np.nan), band_list
+    """Choose which transcripts to label (one sample for all dimensions in -d a,b,c)."""
+    try:
+        meta, sample = api.suggest(
+            logs,
+            dimension,
+            budget,
+            allocation=allocation,
+            bands=bands,
+            prior=_parse_prior(prior),
+            seed=seed,
+            model=model,
+            cluster_key=cluster_key,
+            confidence=confidence,
+            balance=balance,
         )
-        N_h = pd.Series(strata).value_counts().to_dict()
-        priors = {**default_prior(band_list), **(_parse_prior(prior) or {})}
-        try:
-            n_h = allocate(N_h, budget, method=allocation, prior=priors, confidence=confidence)
-        except ValueError as exc:
-            raise typer.BadParameter(str(exc)) from exc
-    else:
-        raise typer.BadParameter("allocation must be uniform, neyman, min-upper or proportional")
-    df = df.assign(stratum=strata)
-    sample = draw_sample(df[["transcript_id", "stratum"]], n_h, seed=seed)
-    sample = sample.merge(
-        df[["transcript_id", "log_path", "sample_id", "epoch", "seed_id"]],
-        on="transcript_id",
-        how="left",
-    )
-    out = out or Path("labels") / f"design-{dimension}.json"
-    meta = {
-        "judgebound_version": __version__,
-        "created": _dt.datetime.now(_dt.timezone.utc).isoformat(),
-        "dimension": dimension,
-        "model": str(df["model"].iloc[0]),
-        "allocation": allocation,
-        "bands": None if allocation == "uniform" else bands,
-        "prior": priors,
-        "seed": seed,
-        "budget": budget,
-        "strata": {
-            h: {"N_h": int((strata == h).sum()), "n_h": int(n_h.get(h, 0))}
-            for h in sorted(set(strata.tolist()))
-        },
-        "population": df[["transcript_id", "stratum"]].to_dict(orient="records"),
-    }
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    dims = meta["dimensions"]
+    out = out or Path("labels") / f"design-{'+'.join(dims)}.json"
     save_design(out, sample, meta)
-    typer.echo(f"{len(sample)} transcripts to label, written to {out}")
+    typer.echo(f"{len(sample)} transcripts to label ({', '.join(dims)}), written to {out}")
+    if meta["balance"] == "truncate":
+        typer.echo(f"  balance: first {meta['m_min']} transcripts of every seed")
     for h, v in meta["strata"].items():
         typer.echo(f"  stratum {h:8s} N_h={v['N_h']:5d}  n_h={v['n_h']:4d}")
 
@@ -290,85 +263,74 @@ def label(
     design: Annotated[Path, typer.Option(help="Design file from suggest-labels.")],
     labels: Annotated[Path, typer.Option(help="JSONL file to append labels to.")],
     labeler: Annotated[str, typer.Option(help="Your name or handle (stored with labels).")],
-    rubric: Annotated[Path | None, typer.Option(help="Default: rubrics/<dimension>.md")] = None,
+    rubric: Annotated[
+        Path | None, typer.Option(help="Default: rubrics/<dimension>.md (one per dimension)")
+    ] = None,
     show_judge: Annotated[
         bool, typer.Option(help="Show the judge score (off: avoids anchoring).")
     ] = False,
 ) -> None:
-    """Label the drawn transcripts in order: y = behavior present, n = absent, s = skip."""
+    """Label the drawn transcripts in order: y = behavior present, n = absent, s = skip.
+
+    Each transcript is shown once and labeled on every dimension of the design.
+    """
     meta, sample = load_design(design)
-    dimension = str(meta["dimension"])
-    rpath, digest = _rubric(dimension, rubric)
-    done: set[str] = set()
+    dims = api.design_dimensions(meta)
+    if rubric is not None and len(dims) > 1:
+        raise typer.BadParameter("--rubric needs a single dimension; use rubrics/<dim>.md")
+    rubrics = {d: _rubric(d, rubric) for d in dims}
+    done: dict[str, set[str]] = {d: set() for d in dims}
     if labels.exists():
-        done = set(read_labels(labels).query("dimension == @dimension")["transcript_id"])
-    todo = sample[~sample["transcript_id"].isin(done)].sort_values("order")
-    typer.echo(
-        f"dimension {dimension!r}, rubric {rpath} (sha256 {digest[:12]}), "
-        f"{len(todo)} of {len(sample)} left"
-    )
+        lab = read_labels(labels)
+        for d in dims:
+            done[d] = set(lab.loc[lab["dimension"] == d, "transcript_id"])
+    todo_mask = sample["transcript_id"].map(lambda t: any(t not in done[d] for d in dims))
+    todo = sample[todo_mask].sort_values("order")
+    for d, (rpath, digest) in rubrics.items():
+        typer.echo(f"dimension {d!r}, rubric {rpath} (sha256 {digest[:12]})")
+    typer.echo(f"{len(todo)} of {len(sample)} transcripts left")
     scores = None
     if show_judge:
-        scores = load_inspect_logs(sorted(set(sample["log_path"])), dimensions=[dimension])
-        scores = scores.set_index("transcript_id")["judge_score"]
+        scores = load_inspect_logs(sorted(set(sample["log_path"])), dimensions=dims)
+        scores = scores.set_index(["transcript_id", "dimension"])["judge_score"]
     for _, row in todo.iterrows():
+        tid = str(row["transcript_id"])
         typer.echo("\n" + "=" * 78)
         typer.echo(
-            f"#{row['order']}  transcript {row['transcript_id']}  "
-            f"(sample {row['sample_id']}, epoch {row['epoch']})"
+            f"#{row['order']}  transcript {tid}  (sample {row['sample_id']}, epoch {row['epoch']})"
         )
         typer.echo(f"full view: inspect view {row['log_path']}")
-        if scores is not None:
-            typer.echo(f"judge score: {scores.get(row['transcript_id'])}")
         typer.echo("=" * 78)
         typer.echo(transcript_text(row["log_path"], str(row["sample_id"]), int(row["epoch"])))
-        while True:
-            ans = typer.prompt(f"[{dimension}] present? (y/n/s=skip/q=quit)").strip().lower()
-            if ans in {"y", "n", "s", "q"}:
-                break
-        if ans == "q":
-            typer.echo("saved; run the same command to resume")
-            return
-        value = {"y": 1, "n": 0, "s": None}[ans]
-        write_label(
-            labels,
-            transcript_id=str(row["transcript_id"]),
-            dimension=dimension,
-            label=value,
-            rubric_sha256=digest,
-            labeler=labeler,
-            extra={
-                "stratum": row["stratum"],
-                "inclusion_prob": float(row["inclusion_prob"]),
-                "design": str(design),
-            },
-        )
-    typer.echo("all drawn transcripts labeled")
+        for d in dims:
+            if tid in done[d]:
+                continue
+            if scores is not None:
+                typer.echo(f"judge score [{d}]: {scores.get((tid, d))}")
+            while True:
+                ans = typer.prompt(f"[{d}] present? (y/n/s=skip/q=quit)").strip().lower()
+                if ans in {"y", "n", "s", "q"}:
+                    break
+            if ans == "q":
+                typer.echo("saved; run the same command to resume")
+                return
+            write_label(
+                labels,
+                transcript_id=tid,
+                dimension=d,
+                label={"y": 1, "n": 0, "s": None}[ans],
+                rubric_sha256=rubrics[d][1],
+                labeler=labeler,
+                extra={
+                    "stratum": row["stratum"],
+                    "inclusion_prob": float(row["inclusion_prob"]),
+                    "design": str(design),
+                },
+            )
+    typer.echo(f"done: {len(sample)} transcripts labeled on {', '.join(dims)}")
 
 
 # --------------------------------------------------------------------------- estimate
-
-
-def uniform_cp_guarantee(
-    est: Estimate, seed_ids: np.ndarray, confidence: float, sides: str
-) -> tuple[str, Estimate]:
-    """Guarantee shown for uniform-cp (E2) on these logs (docs/math.md §10).
-
-    Proven up to U_CP(1; n) when every seed has the same number of transcripts; with
-    unequal counts K/n targets the transcript-weighted mean, so only "conjectured" is shown,
-    with a warning.
-    """
-    sizes = pd.Series(seed_ids).value_counts()
-    if sizes.nunique() == 1:
-        x = cp_proven_up_to(est.n_labeled, confidence=confidence, sides=sides)
-        return f"proven if true rate ≤ {100 * x:.2f}% (U_CP(1; n)); conjectured above", est
-    w = (
-        f"seeds have unequal numbers of transcripts ({sizes.min()} to {sizes.max()}): "
-        "K/n estimates the transcript-weighted mean sum_s m_s p_s / N, which equals the "
-        "mean seed rate only if m_s is unrelated to p_s; the proof (docs/math.md §10) "
-        "does not apply"
-    )
-    return "conjectured", replace(est, warnings=(*est.warnings, w))
 
 
 @app.command()
@@ -389,76 +351,66 @@ def estimate(
     cluster_key: ClusterKey = None,
     confidence: Confidence = 0.95,
     sides: SidesOpt = "upper",
+    simultaneous: Annotated[
+        bool,
+        typer.Option(
+            "--simultaneous",
+            help="Bonferroni over the dimensions: all bounds hold together (alpha / D each).",
+        ),
+    ] = False,
+    balance: Balance = "none",
+    fmt: Annotated[
+        str, typer.Option("--format", help="table | line (one citable line per dimension)")
+    ] = "table",
     as_json: Annotated[bool, typer.Option("--json")] = False,
 ) -> None:
-    """The methods that target ESTIMAND, side by side."""
-    df = _load(logs, dimension, cluster_key, model)
+    """The methods that target ESTIMAND, side by side, for each dimension in -d a,b,c."""
+    if fmt not in ("table", "line"):
+        raise typer.BadParameter("--format must be table or line")
     try:
-        target = (
-            Estimand(estimand) if estimand else default_estimand(str(df["cluster_source"].iloc[0]))
+        rep = api.estimate(
+            logs,
+            dimension,
+            labels=labels,
+            design=design,
+            estimand=estimand,
+            rg_threshold=rg_threshold,
+            model=model,
+            cluster_key=cluster_key,
+            confidence=confidence,
+            sides=sides,
+            simultaneous=simultaneous,
+            balance=balance,
         )
     except ValueError as exc:
-        raise typer.BadParameter(f"estimand must be finite, seeds or super: {exc}") from exc
-    missing = df["judge_score"].isna()
-    if not as_json:
-        reasons = df.loc[missing, "judge_missing"].value_counts().to_dict()
+        raise typer.BadParameter(str(exc)) from exc
+    if as_json:
+        typer.echo(json.dumps(rep.to_dict(), indent=2, default=float))
+        return
+    if fmt == "line":
+        for line in rep.lines():
+            typer.echo(line)
+        for w in rep.warnings:
+            typer.echo(f"! {w}")
+        return
+    typer.echo(f"estimand: {DESCRIPTION[rep.estimand]}")
+    for w in rep.warnings:
+        typer.echo(f"! {w}")
+    if rep.simultaneous:
         typer.echo(
-            f"{len(df)} transcripts, {df['seed_id'].nunique()} seeds, "
-            f"{int(missing.sum())} without a judge score {reasons or ''}"
+            f"simultaneous over {len(rep.dimensions)} dimensions (Bonferroni): each bound at "
+            f"confidence {rep.confidence_per_dimension:.4f}; a zero-positive bound grows by "
+            f"ln(D/a)/ln(1/a) = {rep.simultaneous_factor:.2f}"
         )
-        typer.echo(f"estimand: {DESCRIPTION[target]}")
-
-    stratum = None
-    if labels is not None:
-        lab_df = read_labels(labels)
-        df = attach_labels(df, lab_df[lab_df["dimension"] == dimension])
-    else:
-        df = df.assign(human_label=pd.array([pd.NA] * len(df), dtype="Int64"))
-    df = df.assign(order=np.nan)
-    if design is not None:
-        meta, sample = load_design(design)
-        pop = pd.DataFrame(meta["population"])
-        df = df.drop(columns="order").merge(pop, on="transcript_id", how="inner")
-        df = df.merge(sample[["transcript_id", "order"]], on="transcript_id", how="left")
-        if meta["allocation"] != "uniform":
-            stratum = df["stratum"].to_numpy().astype(str)
-
-    def data(threshold: float | None) -> LabeledData:
-        return LabeledData(
-            judge_score=df["judge_score"].astype("float64").to_numpy(na_value=np.nan),
-            seed=df["seed_id"].to_numpy().astype(str),
-            label=df["human_label"].astype("float64").to_numpy(na_value=np.nan),
-            order=df["order"].astype("float64").to_numpy(),
-            stratum=stratum,
-            threshold=threshold,
+    for r in rep.dimensions:
+        typer.echo(
+            f"\n[{r.dimension}] {r.n_transcripts} transcripts, {r.n_seeds} seeds, "
+            f"{sum(r.missing.values())} without a judge score {r.missing or ''}"
         )
-
-    rows: list[tuple[str, Estimate]] = []
-    has_labels = bool(np.isfinite(data(None).label).any())
-    for name in methods_for(target):
-        info = METHODS[name]
-        if info.design != "judge-only" and not has_labels:
+        if not r.rows:
+            typer.echo("no method applies (labels? --rg-threshold for judge-only rates?)")
             continue
-        thresholds: list[float | None] = [rg_threshold]
-        if name.startswith("rogan-gladen") and rg_threshold is not None:
-            thresholds = [rg_threshold - 1, rg_threshold, rg_threshold + 1]
-        for t in thresholds:
-            est = run_method(name, data(t), confidence=confidence, sides=sides)
-            if est is not None:
-                label = (
-                    name
-                    if t is None or not name.startswith(("rogan", "naive"))
-                    else (f"{name} (score>={t:g})")
-                )
-                guarantee = info.guarantee
-                if name == "uniform-cp":
-                    guarantee, est = uniform_cp_guarantee(
-                        est, df["seed_id"].to_numpy().astype(str), confidence, sides
-                    )
-                rows.append((f"{label} [{guarantee}]", est))
-    if not rows and not as_json:
-        typer.echo("no method applies (labels? --rg-threshold for judge-only rates?)")
-    _print_estimates(rows, as_json)
+        _print_estimates(r.rows)
 
 
 # --------------------------------------------------------------------------- compare

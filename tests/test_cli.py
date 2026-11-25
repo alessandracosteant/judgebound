@@ -135,7 +135,7 @@ def test_full_workflow_suggest_label_estimate(tmp_path: Path) -> None:
         ],
         input="n\n",
     )
-    assert "1 of 4 left" in r.output
+    assert "1 of 4 transcripts left" in r.output
 
     r = runner.invoke(
         app,
@@ -154,10 +154,13 @@ def test_full_workflow_suggest_label_estimate(tmp_path: Path) -> None:
         ],
     )
     assert r.exit_code == 0, r.output
-    methods = {row["method"] for row in json.loads(r.stdout)}
+    out = json.loads(r.stdout)
+    assert out["schema_version"] == "1"
+    rows = out["dimensions"][0]["results"]
+    methods = {row["method"] for row in rows}
     assert {"ht-bonferroni-exact", "ht-fisher", "ht-uits", "ht-betting-sidak"} <= methods
     assert not any(m.startswith("ppi") for m in methods)  # stratified labels -> no PPI
-    assert all(row["sides"] == "upper" for row in json.loads(r.stdout))
+    assert all(row["sides"] == "upper" for row in rows)
 
 
 def test_label_refuses_without_rubric(tmp_path: Path) -> None:
@@ -311,15 +314,8 @@ def test_suggest_labels_defaults_to_uniform(tmp_path: Path) -> None:
 
 
 def test_uniform_cp_guarantee_balanced_and_unbalanced() -> None:
-    import numpy as np
+    from judgebound.api import uniform_cp_guarantee
 
-    from judgebound.cli import uniform_cp_guarantee
-    from judgebound.estimators.labels_only import uniform_cp
-
-    est = uniform_cp(np.r_[np.zeros(99), 1.0])
-    label, same = uniform_cp_guarantee(est, np.repeat(["a", "b"], 5), 0.95, "upper")
+    label = uniform_cp_guarantee(100, True, 0.95, "upper")
     assert label == "proven if true rate ≤ 4.66% (U_CP(1; n)); conjectured above"
-    assert same.warnings == est.warnings
-    label, warned = uniform_cp_guarantee(est, np.array(list("aaabb")), 0.95, "upper")
-    assert label == "conjectured"
-    assert any("unequal numbers of transcripts" in w for w in warned.warnings)
+    assert uniform_cp_guarantee(100, False, 0.95, "upper") == "conjectured"

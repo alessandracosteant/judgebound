@@ -1,4 +1,5 @@
 {
+  "schema_version": "1",
   "inputs": {
     "p": 0.01,
     "sens": 0.9,
