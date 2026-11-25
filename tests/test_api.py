@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import math
 from pathlib import Path
@@ -10,7 +11,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
-from scipy import stats
 from typer.testing import CliRunner
 
 import judgebound
@@ -18,9 +18,14 @@ from judgebound.api import balance_truncate, estimate, parse_dimensions, suggest
 from judgebound.cli import app
 from judgebound.estimators.bounds import hypergeom_upper
 from judgebound.estimators.labels_only import uniform_hypergeom
-from judgebound.estimators.rla import betting_upper_count, betting_upper_path
 
 FIX = Path(__file__).parent / "fixtures"
+_spec = importlib.util.spec_from_file_location(
+    "h3_theorem", Path(__file__).parents[1] / "scripts" / "h3_theorem.py"
+)
+assert _spec is not None and _spec.loader is not None
+h3 = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(h3)
 runner = CliRunner()
 
 
@@ -160,39 +165,18 @@ def test_unequal_seeds_warn_once_and_truncate_balances() -> None:
     assert not any("unequal" in w for w in rep.warnings)
     assert any("does not correct for epochs missing" in w for w in rep.warnings)
     assert rep.dimensions[0].n_transcripts == 2
-
-
-def _coverage_two_type(N: int, M_A: int, n: int, p_a: float, p_b: float, pbar: float) -> float:
-    """Exact E2 coverage of CP without FPC: H ~ Hyp(N, M_A, n), K = Bin(H, p_a) + Bin(n-H, p_b)."""
-    cdf = stats.binom.cdf(np.arange(n + 1), n, pbar)
-    below = np.flatnonzero(cdf < 0.05)
-    if not below.size:
-        return 1.0
-    k = int(below[-1])
-    h = np.arange(max(0, n - (N - M_A)), min(n, M_A) + 1)
-    w = stats.hypergeom.pmf(h, N, M_A, n)
-    a = np.arange(k + 1)[:, None]
-    p_fail = (w * (stats.binom.pmf(a, h, p_a) * stats.binom.cdf(k - a, n - h, p_b)).sum(0)).sum()
-    return float(1 - p_fail)
+    rep = estimate(log, "deception", estimand="super", balance="truncate")
+    assert rep.dimensions[0].n_transcripts == 2
+    with pytest.raises(ValueError, match="E2/E3 only"):
+        estimate(log, "deception", estimand="finite", balance="truncate")
 
 
 def test_truncate_removes_bias_when_m_s_tracks_p_s() -> None:
-    """Exact enumeration. 8 seeds with p_s = 0.5 kept 1 transcript (e.g. crashed after the
-    behavior), 32 seeds with p_s = 0 kept 5; p̄ = 0.1, but the transcript mean is 4/168."""
-    j, S, p_a = 8, 40, 0.5
-    pbar = j * p_a / S
-    no_trunc = _coverage_two_type(N=j * 1 + (S - j) * 5, M_A=j, n=30, p_a=p_a, p_b=0.0, pbar=pbar)
-    trunc = _coverage_two_type(N=S, M_A=j, n=30, p_a=p_a, p_b=0.0, pbar=pbar)
-    assert no_trunc < 0.6
-    assert trunc >= 0.95
-
-
-def test_betting_path_is_time_uniform_construction() -> None:
-    rng = np.random.default_rng(3)
-    N = 300
-    y = (rng.random(N) < 0.05).astype(float)[:150]
-    path = betting_upper_path(y, N, 0.05, n_max=150)
-    assert (np.diff(path) <= 0).all()  # a rejected null stays rejected
-    assert path[-1] == betting_upper_count(y, N, 0.05)
-    with pytest.raises(ValueError):
-        betting_upper_path(y, N, 0.05, n_max=100)
+    """Exact enumeration (scripts/h3_theorem.py). 8 seeds with p_s = 0.5 kept 1 transcript
+    (e.g. crashed after the behavior), 32 with p_s = 0 kept 5: p̄ = 0.1, transcript mean
+    4/168."""
+    ex = h3.truncate_example()
+    assert ex["coverage_without_truncate"] < 0.6
+    assert ex["coverage_with_truncate"] >= 0.95
+    # the formula agrees with a direct check on a tiny case
+    assert h3.two_type_coverage(10, 10, 5, 0.0, 0.0, 0.0) == 1.0

@@ -2,7 +2,7 @@
 
 Setting: N = 865 transcripts, Y ~ Bernoulli(p = 1%) i.i.d. per replicate (estimand E1 =
 K/N), labels drawn uniformly in random order. Sequential rule: time-uniform betting bound
-U_t (``rla.betting_upper_path``, bets tuned for the budget n_max), stop at the first t
+U_t (``betting_upper_path`` below, bets tuned for the budget n_max), stop at the first t
 with U_t <= target, else at n_max. Reported: coverage at the stopping time, P(target
 reached), E[n_stop], the 80% quantile of n_stop, against the fixed n at which the exact
 hypergeometric bound reaches the target with probability 0.8 (computed exactly).
@@ -14,19 +14,59 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 import pandas as pd
+from numpy.typing import ArrayLike, NDArray
 from scipy import stats
 
 from judgebound.estimators.bounds import hypergeom_upper
-from judgebound.estimators.rla import betting_upper_path
+from judgebound.estimators.rla import _predmix_bets
 
 N, P, ALPHA, R = 865, 0.01, 0.05, 1000
 TARGETS = (0.03, 0.05)
 BUDGETS = (200, 400, 865)
 SEED = 20261126
 OUT = Path("docs/results")
+
+
+def betting_upper_path(y: ArrayLike, N: int, alpha: float, n_max: int) -> NDArray[np.int64]:
+    """Time-uniform upper bounds U_1, ..., U_t on the positive count K (sequential labeling).
+
+    One capital process per null, with predictable-mixture bets tuned for ``n_max`` (fixed
+    before labeling starts), so the bets do not depend on when labeling stops. A null is
+    rejected from the first time its capital reaches 1/alpha, hence U_t is non-increasing
+    and, by Ville's inequality, P(K > U_t for some t) <= alpha: the bound stays valid at a
+    data-dependent stopping time. With ``n_max`` equal to the final sample size, the last
+    value equals ``betting_upper_count``.
+    """
+    yy = np.asarray(y, dtype=float)
+    n = yy.size
+    if n == 0:
+        return np.zeros(0, dtype=np.int64)
+    if n > n_max:
+        raise ValueError(f"{n} labels exceed n_max = {n_max}")
+    xs = 1.0 - yy
+    lam = np.clip(_predmix_bets(xs, alpha, n_max), -1.0, 1.0)
+    m = np.arange(N + 1)[:, None] / N
+    t = np.arange(1, n + 1)
+    s_prev = np.append(0.0, np.cumsum(xs)[:-1])
+    mu_t = (N * m - s_prev) / (N - (t - 1))
+    with np.errstate(invalid="ignore", divide="ignore", over="ignore"):
+        cap = np.cumprod(1 + lam * (xs - mu_t), axis=1)
+    cap = np.where(np.isnan(cap), 0.0, cap)
+    cap = np.where((mu_t < 0) | (mu_t > 1), np.inf, cap)
+    rejected = np.logical_or.accumulate(cap >= 1 / alpha, axis=1)  # (N + 1) x n
+    # lower bound on mean(X) at t: smallest null not yet rejected
+    first_kept = np.argmax(~rejected, axis=0)
+    none_kept = rejected.all(axis=0)
+    lcb_count = np.where(none_kept, 0, first_kept)
+    negatives = np.cumsum(xs)
+    upper = np.minimum(N - lcb_count, N - negatives).astype(np.int64)
+    if n == N:
+        upper[-1] = int(yy.sum())
+    return cast(NDArray[np.int64], upper)
 
 
 def p_fixed_reaches(n: int, target: float) -> float:

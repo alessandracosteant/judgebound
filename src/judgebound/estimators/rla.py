@@ -35,7 +35,6 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from typing import cast
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -277,44 +276,6 @@ def betting_upper_count(y: ArrayLike, N: int, alpha: float) -> int:
         return int(yy.sum())
     lcb_x = betting_lower_mean(1.0 - yy, N, alpha)
     return int(min(N - round(lcb_x * N), N - (yy.size - yy.sum())))
-
-
-def betting_upper_path(y: ArrayLike, N: int, alpha: float, n_max: int) -> NDArray[np.int64]:
-    """Time-uniform upper bounds U_1, ..., U_t on the positive count K (sequential labeling).
-
-    One capital process per null, with predictable-mixture bets tuned for ``n_max`` (fixed
-    before labeling starts), so the bets do not depend on when labeling stops. A null is
-    rejected from the first time its capital reaches 1/alpha, hence U_t is non-increasing
-    and, by Ville's inequality, P(K > U_t for some t) <= alpha: the bound stays valid at a
-    data-dependent stopping time. With ``n_max`` equal to the final sample size, the last
-    value equals ``betting_upper_count``.
-    """
-    yy = np.asarray(y, dtype=float)
-    n = yy.size
-    if n == 0:
-        return np.zeros(0, dtype=np.int64)
-    if n > n_max:
-        raise ValueError(f"{n} labels exceed n_max = {n_max}")
-    xs = 1.0 - yy
-    lam = np.clip(_predmix_bets(xs, alpha, n_max), -1.0, 1.0)
-    m = np.arange(N + 1)[:, None] / N
-    t = np.arange(1, n + 1)
-    s_prev = np.append(0.0, np.cumsum(xs)[:-1])
-    mu_t = (N * m - s_prev) / (N - (t - 1))
-    with np.errstate(invalid="ignore", divide="ignore", over="ignore"):
-        cap = np.cumprod(1 + lam * (xs - mu_t), axis=1)
-    cap = np.where(np.isnan(cap), 0.0, cap)
-    cap = np.where((mu_t < 0) | (mu_t > 1), np.inf, cap)
-    rejected = np.logical_or.accumulate(cap >= 1 / alpha, axis=1)  # (N + 1) x n
-    # lower bound on mean(X) at t: smallest null not yet rejected
-    first_kept = np.argmax(~rejected, axis=0)
-    none_kept = rejected.all(axis=0)
-    lcb_count = np.where(none_kept, 0, first_kept)
-    negatives = np.cumsum(xs)
-    upper = np.minimum(N - lcb_count, N - negatives).astype(np.int64)
-    if n == N:
-        upper[-1] = int(yy.sum())
-    return cast(NDArray[np.int64], upper)
 
 
 # ----------------------------------------------------------------- public estimator

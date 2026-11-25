@@ -362,6 +362,12 @@ def estimate(
         df_all = df_all.merge(pop, on="transcript_id", how="inner")
         if meta.get("balance") == "truncate":
             balance = "truncate"
+    if balance == "truncate" and target is Estimand.FINITE:
+        raise ValueError(
+            "--balance truncate is for E2/E3 only: the E1 methods are exact for any numbers "
+            "of transcripts per seed, and truncating would change the population of N "
+            "transcripts that E1 is about"
+        )
     if balance == "truncate":
         total = int(df_all["transcript_id"].nunique())
         df_all, m_min = balance_truncate(df_all)
