@@ -1,0 +1,86 @@
+{
+  "label": "EXPLORATORY, NOT PRE-REGISTERED",
+  "N": 865,
+  "p": 0.01,
+  "alpha": 0.05,
+  "R": 1000,
+  "seed": 20261126,
+  "fixed_n_80pct": {
+    "0.03": 274,
+    "0.05": 116
+  },
+  "p_reached_at_fixed_n_minus1_n_plus1": {
+    "0.03": [
+      0.7078,
+      0.8579,
+      0.8563
+    ],
+    "0.05": [
+      0.6805,
+      0.8889,
+      0.8868
+    ]
+  },
+  "summary": [
+    {
+      "target": 0.03,
+      "n_max": 200,
+      "coverage_at_stop": 1.0,
+      "coverage_whole_path": 0.988,
+      "p_reached": 0.427,
+      "mean_n_stop": 161.309,
+      "q80_n_stop": 200.0,
+      "fixed_n_80pct_hypergeom": 274
+    },
+    {
+      "target": 0.03,
+      "n_max": 400,
+      "coverage_at_stop": 1.0,
+      "coverage_whole_path": 0.958,
+      "p_reached": 0.697,
+      "mean_n_stop": 246.022,
+      "q80_n_stop": 400.0,
+      "fixed_n_80pct_hypergeom": 274
+    },
+    {
+      "target": 0.03,
+      "n_max": 865,
+      "coverage_at_stop": 1.0,
+      "coverage_whole_path": 0.952,
+      "p_reached": 1.0,
+      "mean_n_stop": 279.47,
+      "q80_n_stop": 426.0,
+      "fixed_n_80pct_hypergeom": 274
+    },
+    {
+      "target": 0.05,
+      "n_max": 200,
+      "coverage_at_stop": 1.0,
+      "coverage_whole_path": 0.988,
+      "p_reached": 0.857,
+      "mean_n_stop": 104.353,
+      "q80_n_stop": 171.0,
+      "fixed_n_80pct_hypergeom": 116
+    },
+    {
+      "target": 0.05,
+      "n_max": 400,
+      "coverage_at_stop": 1.0,
+      "coverage_whole_path": 0.958,
+      "p_reached": 0.996,
+      "mean_n_stop": 117.027,
+      "q80_n_stop": 172.0,
+      "fixed_n_80pct_hypergeom": 116
+    },
+    {
+      "target": 0.05,
+      "n_max": 865,
+      "coverage_at_stop": 1.0,
+      "coverage_whole_path": 0.952,
+      "p_reached": 1.0,
+      "mean_n_stop": 131.455,
+      "q80_n_stop": 188.0,
+      "fixed_n_80pct_hypergeom": 116
+    }
+  ]
+}
