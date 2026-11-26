@@ -164,3 +164,9 @@ MIT. If you use judgebound, please cite it ([CITATION.cff](CITATION.cff)):
   note   = {Independent project, not affiliated with Anthropic}
 }
 ```
+
+## Corrections
+
+If you are an author of a method evaluated here and find an error in how it was
+implemented or described, please open an issue; corrections will be made publicly and
+logged in the CHANGELOG.

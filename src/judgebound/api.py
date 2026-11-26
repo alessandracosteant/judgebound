@@ -401,11 +401,17 @@ def estimate(
                 f"{int(unsure.sum())} labels marked '?' are counted as 1: upper bounds do not "
                 "decrease in the number of positives, so they hold for any resolution"
             )
-        n_missing = int((lab_df["status"] == "missing").sum())
-        if n_missing:
+        unlabelable = lab_df["status"] == "missing"
+        if unlabelable.any():
+            if sides != "upper":
+                raise ValueError(
+                    f"{int(unlabelable.sum())} labels are missing: a two-sided interval needs "
+                    "them resolved (use --sides upper, where missing counts as 1)"
+                )
+            lab_df.loc[unlabelable, "label"] = 1
             warnings.append(
-                f"{n_missing} labels recorded as missing are left out; the bounds cover the "
-                "rest only if being unlabelable is unrelated to the behavior"
+                f"{int(unlabelable.sum())} labels recorded as missing are counted as 1, so the "
+                "upper bounds hold whatever the reason they could not be labeled"
             )
     stratified = meta is not None and meta["allocation"] != "uniform"
     results = []

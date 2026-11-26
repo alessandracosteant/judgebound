@@ -35,14 +35,16 @@ checks it on synthetic labels.
 ## Analysis, per dimension
 
 1. **Bounds from the design sample** (positions 1–60), all one-sided 95% upper bounds,
-   with `?` counted as 1 and missing transcripts excluded:
+   with `?` counted as 1 and missing (`m`) transcripts also counted as 1; the report gives
+   how many of each there are:
    - `uniform-hypergeom` (E1, exact);
    - `uniform-betting` (E1, exact; uses the labeling order);
    - `uniform-cp` (E2; proven if the true rate is at most U_CP(1; n), since every seed
      has one transcript).
 
-   Counting `?` as 1 keeps the bounds valid whatever the doubts' true values: the upper
-   bounds are non-decreasing in the number of positives K, so U(K with ? → 1) ≥ U(K true).
+   Counting `?` and `m` as 1 keeps the bounds valid whatever their true values, and
+   whatever the reason a transcript could not be labeled: the upper bounds are
+   non-decreasing in the number of positives K, so U(K with ?, m → 1) ≥ U(K true).
 2. **Census check (E1).** The census value is reported as an interval: its lower end
    counts `?` as 0, its upper end counts `?` as 1, and unlabeled or missing transcripts
    count as 0 at the lower end and 1 at the upper end. If all 90 are labeled with no `?`,
@@ -71,9 +73,8 @@ checks it on synthetic labels.
 - One log, one model, 90 transcripts: this is a check of the workflow and of judge
   accuracy on this log, not a validation of the method's coverage (the simulation does
   that).
-- Missing transcripts are excluded from the bounds; their number and reasons are
-  reported. The bounds then cover the rest only if being unlabelable is unrelated to the
-  behavior.
+- Missing transcripts count as 1 in the bounds (conservative); their number and reasons
+  are reported. They are left out of the sensitivity and specificity.
 
 ## Deviations
 
@@ -81,3 +82,7 @@ checks it on synthetic labels.
   1 / 0 / ? / missing (no skip). The treatment of `?` (as 1 for the bounds; both ways,
   as intervals, for the census value, sensitivity and specificity) and the rubric hashes
   were added above. No label existed when this was written.
+- **2026-11-26, before any label:** for the bounds, a missing (`m`) transcript counts as
+  `?` → 1 (instead of being excluded), so the bounds stay valid whatever the reason it
+  could not be labeled; the report states how many there are. No label existed when this
+  was written.

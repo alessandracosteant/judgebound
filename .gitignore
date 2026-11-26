@@ -22,8 +22,6 @@ labels/*.jsonl
 # public logs downloaded by scripts/download_petri_logs.py (MIT, not redistributed here)
 data/
 
-# outreach drafts (local only, never sent from here)
-docs/outreach/
 
 # demo on public Petri logs: the draw and the labels stay local (regenerate with the seed)
 examples/petri-public/design.json

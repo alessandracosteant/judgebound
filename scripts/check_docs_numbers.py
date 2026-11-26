@@ -211,9 +211,10 @@ def verdict_rows() -> list[Claim]:
         "neyman",
         "ht-bonferroni-jeffreys",
         "ht-bonferroni-jeffreys [neyman]",
-        f"approximate (decisive stratum: n_eff·p_h {six['n_eff_p_h_median'].min():.1f}–"
-        f"{six['n_eff_p_h_median'].max():.1f} at zero events, {len(six)} of {len(jn)} cells)",
-        "see §8.1",
+        "approximate",
+        f"{g(_row(v, 'base', 'neyman', 'ht-bonferroni-jeffreys')['min_cell_np'])}; decisive "
+        f"stratum n_eff·p_h {six['n_eff_p_h_median'].min():.1f}–"
+        f"{six['n_eff_p_h_median'].max():.1f} ({len(six)} of {len(jn)} cells, §8.1)",
     )
     single(
         "base",
@@ -463,7 +464,7 @@ def report_claims() -> list[Claim]:
     out += [
         Claim(
             REPORT,
-            f"{int(pp['failed'].sum())} of {int(pp['cells'].sum())} for each method, with "
+            f"{int(pp['failed'].sum())} of {int(pp['cells'].sum())} for each, with "
             f"coverage at most {low.loc[low['n_p'] == low['n_p'].max(), 'coverage_max'].max():.3f}"
             f" at n·p = {low['n_p'].max():g} and as low as {low['coverage_min'].min():.3f} at\n"
             f"n·p = {low.loc[low['coverage_min'].idxmin(), 'n_p']:g}",

@@ -53,9 +53,9 @@ def analyze_dimension(
     ``sample``: transcript_id, order (the seeded permutation). ``labels``: transcript_id
     and status "1" / "0" / "?" / "missing" (or only label 1 / 0) for this dimension.
 
-    Bounds count "?" as 1 (PLAN.md: upper bounds are non-decreasing in K, so they hold
-    for any resolution). The census value and the judge's sensitivity and specificity are
-    reported as intervals over the two resolutions "?" -> 0 and "?" -> 1."""
+    Bounds count "?" and "missing" as 1 (PLAN.md: upper bounds are non-decreasing in K,
+    so they hold for any resolution). The census value and the judge's sensitivity and
+    specificity are reported as intervals over the two resolutions "?" -> 0 and "?" -> 1."""
     lab = labels.copy()
     if "status" not in lab.columns:
         lab["status"] = [None if pd.isna(v) else str(int(v)) for v in lab["label"]]
@@ -72,8 +72,9 @@ def analyze_dimension(
 
     y_lo, y_hi = resolve(0.0), resolve(1.0)  # "?" -> 0 and "?" -> 1
     in_design = (df["order"] <= n_design).to_numpy()
-    y_design = np.where(in_design, y_hi, np.nan)  # bounds: "?" -> 1
-    order = np.where(in_design & ~np.isnan(y_hi), df["order"].to_numpy(dtype=float), np.nan)
+    y_bound = np.where(st == "missing", 1.0, y_hi)  # bounds: "?" -> 1 and missing -> 1
+    y_design = np.where(in_design, y_bound, np.nan)
+    order = np.where(in_design & ~np.isnan(y_bound), df["order"].to_numpy(dtype=float), np.nan)
     n_used = int((~np.isnan(y_design)).sum())
     out: dict[str, Any] = {
         "N": N,
@@ -197,8 +198,8 @@ def render(res: dict[str, Any]) -> str:
         lines += [f"## {d}", ""]
         lines.append(
             f"Design sample: {r['n_used']} of the first {r['n_design']} labeled "
-            f"({r['unsure_in_design']} marked ? and counted as 1, {r['missing_in_design']} "
-            f"missing), {r['positives_in_design']} positive."
+            f"({r['unsure_in_design']} marked ? and {r['missing_in_design']} missing, all "
+            f"counted as 1), {r['positives_in_design']} counted positive."
         )
         for name, u in r["upper_bounds"].items():
             check = r["E1_coverage_check"].get(name, "not checkable")

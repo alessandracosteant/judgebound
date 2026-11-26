@@ -20,8 +20,6 @@ one-sided 95% upper bounds unless `--sides two`; then each end of a two-sided 95
 is a 97.5% one-sided bound. A one-sided 95% bound equals the upper end of a two-sided 90%
 interval (tested for every estimator).
 
-Bibliographic details marked TODO were not verified against the original publication.
-
 ---
 
 ## 1. Naive (judge-only) rates — `estimators/naive.py`
@@ -39,7 +37,7 @@ e_g = Σ_{i∈g} (x_i − x̄):
 
 Equal to statsmodels OLS-on-a-constant with `cov_type="cluster"` (tested via `errorbars`).
 
-**Clustered Wilson** (Korn & Graubard 1998, TODO: verify volume/pages). Replace n by the
+**Clustered Wilson** (Korn & Graubard 1998). Replace n by the
 effective size n_eff = p̂(1 − p̂)/V̂ (capped at n) and z by t_{G−1}. Same construction as
 `inspect_ai.scorer.ci_wilson(cluster=…)` (tested to 1e-12).
 
@@ -123,7 +121,7 @@ which satisfies P_K(K_U(X) ≥ K) ≥ 1 − α for every K, at every n. Tested e
 
 **Rule of three.** x = 0: P_K(X = 0) ≈ (1 − K/N)ⁿ ≈ (1 − p)ⁿ. Setting it to α gives
 p_U = 1 − α^{1/n} ≈ −ln(α)/n; for α = 0.05, −ln 0.05 = 2.996 ≈ 3, so p_U ≈ 3/n
-(Hanley & Lippman-Hand 1983, TODO: verify).
+(Hanley & Lippman-Hand 1983).
 
 **Jeffreys** (Brown, Cai & DasGupta 2001): Beta(x + ½, n − x + ½) quantiles; lower bound 0
 at x = 0, upper bound 1 at x = n. Finite-population correction through
@@ -238,9 +236,9 @@ With S seeds and m transcripts each (N = Sm), and labels drawn uniformly:
 
 **Hoeffding (1956) and the conjecture tested in Phase 2.** For a sum X of independent
 Bernoulli(p_i) with mean p̄ = (1/n) Σ p_i (a Poisson-binomial variable), Hoeffding (1956)
-shows that the distribution of X is more concentrated than Binomial(n, p̄): for c ≤ np̄ − 1,
-P(X ≤ c) ≤ P(Bin(n, p̄) ≤ c), and symmetrically in the upper tail (TODO: verify the exact
-statement and conditions against the paper). Heterogeneity can only shrink the tails. This
+shows that the distribution of X is more concentrated than Binomial(n, p̄): far enough
+below the mean, its lower tail is at most the binomial one, and symmetrically above.
+Heterogeneity can only shrink the tails. This
 suggests that the Clopper–Pearson bound computed *as if* the labels were binomial with no
 FPC stays conservative for E2. It is a conjecture here, not a theorem we rely on: the
 inequality is stated for tails beyond the mean, and our labels are not exactly
@@ -259,8 +257,9 @@ without replacement, K = labeled positives, p̄ = (1/S) Σ_s p_s.
 *Proof.* Given the labeled set L (n distinct transcripts, independent Y's),
 E[z^K | L] = Π_{i∈L} (1 − (1 − z) p_{s(i)}) = exp(Σ_{i∈L} a_i) with
 a_i = log(1 − (1 − z) p_{s(i)}), fixed numbers attached to the N transcripts. L is a sample
-without replacement from them and exp is continuous and convex, so by Hoeffding (1963,
-Theorem 4) E[exp(Σ_{i∈L} a_i)] ≤ E[exp(Σ_{j≤n} a_{J_j})] with J_1..J_n i.i.d. uniform on
+without replacement from them and exp is continuous and convex, so by Hoeffding's (1963)
+comparison of sampling without and with replacement,
+E[exp(Σ_{i∈L} a_i)] ≤ E[exp(Σ_{j≤n} a_{J_j})] with J_1..J_n i.i.d. uniform on
 {1..N} (sampling with replacement). The right side is ((1/N) Σ_i e^{a_i})^n =
 (1 − (1 − z)(1/N) Σ_i p_{s(i)})^n, and the transcript average of p_{s(i)} equals p̄ because
 every seed has m transcripts. When some p_s = 1 and z = 0, a_i = −∞; both sides are
@@ -338,11 +337,10 @@ two-level configurations with S = 173 and m = 5: j seeds at p_h and the rest at 
 
 *Literature* (searched before writing this, not exhaustive). The tools are classical:
 
-* Hoeffding (1963, Theorem 4): convex functions of sums without replacement versus with
-  replacement.
+* Hoeffding (1963): for a continuous convex function, the expectation of a sum drawn
+  without replacement is at most that of the same sum drawn with replacement.
 * Hoeffding (1956): a sum of independent heterogeneous Bernoullis is less spread than
-  Bin(n, p̄). For c ≤ np̄ − 1, P(X ≤ c) ≤ P_Bin(n,p̄)(X ≤ c), as restated in Tang & Tang
-  (2023, Theorem 2.1) (TODO: verify against the 1956 paper).
+  Bin(n, p̄); far enough below the mean, its lower tail is at most the binomial one.
 * Kemperman (1973) and Greene & Wellner (2017): convex-order extremality of the
   hypergeometric among [0, 1] populations.
 
@@ -351,7 +349,7 @@ whose outcomes are independent heterogeneous Bernoullis. Hoeffding (1956) alone 
 give the corollary: it applies given L, with the random mean p̄_L, and averaging
 (1 − p̄_L)^n over L goes the wrong way by Jensen's inequality. We found no source for the
 lemma in this form and present it as a short consequence of Hoeffding (1963), not as a new
-result (TODO: ask a specialist whether it is folklore).
+result.
 
 **How E1 methods extend to E2 (not implemented).** Any valid E1 upper bound U₁ at level
 α₁ can be turned into an E2 bound by a union bound: given the seeds, K = Σ Y_i is a sum of
@@ -435,17 +433,15 @@ See docs/prereg.md (hierarchical generator, grid, metrics, success criterion).
 * Clopper, C. J., & Pearson, E. S. (1934). The use of confidence or fiducial limits
   illustrated in the case of the binomial. *Biometrika*, 26(4), 404–413.
 * Hanley, J. A., & Lippman-Hand, A. (1983). If nothing goes wrong, is everything all
-  right? *JAMA*, 249(13), 1743–1745. (TODO: verify)
+  right? *JAMA*, 249(13), 1743–1745.
 * Hoeffding, W. (1956). On the distribution of the number of successes in independent
-  trials. *Annals of Mathematical Statistics*, 27(3), 713–721. (TODO: verify)
+  trials. *Annals of Mathematical Statistics*, 27, 713–721.
 * Hoeffding, W. (1963). Probability inequalities for sums of bounded random variables.
-  *JASA*, 58(301), 13–30. (Theorem 4: sampling without vs with replacement, convex f.)
+  *JASA*, 58(301), 13–30.
 * Greene, E., & Wellner, J. A. (2017). Exponential bounds for the hypergeometric
-  distribution. *Bernoulli*, 23(3), 1911–1950. arXiv:1507.08298. (TODO: verify pages)
+  distribution. *Bernoulli*, 23(3), 1911–1950. arXiv:1507.08298.
 * Kemperman, J. H. B. (1973). Moment problems for sampling without replacement. I.
   *Indagationes Mathematicae*, 35, 149–164.
-* Tang, W., & Tang, F. (2023). The Poisson binomial distribution — old & new.
-  *Statistical Science*, 38(1), 108–119. arXiv:1908.10024. (TODO: verify journal details)
 * Ottoboni, K., Stark, P. B., Lindeman, M., & McBurnett, N. (2018). Risk-limiting audits by
   stratified union-intersection tests of elections (SUITE). *E-Vote-ID 2018*, LNCS, Springer.
 * Spertus, J. V., & Stark, P. B. (2022). Sweeter than SUITE: Supermartingale stratified
@@ -462,12 +458,12 @@ See docs/prereg.md (hierarchical generator, grid, metrics, success criterion).
 * Kish, L. (1965). *Survey Sampling*. Wiley.
 * Korn, E. L., & Graubard, B. I. (1998). Confidence intervals for proportions with small
   expected number of positive counts estimated from survey data. *Survey Methodology*,
-  24(2), 193–201. (TODO: verify)
+  24(2), 193–201.
 * Miller, E. (2024). Adding error bars to evals: A statistical approach to language model
   evaluations. arXiv:2411.00640.
 * Neyman, J. (1934). On the two different aspects of the representative method.
   *JRSS*, 97(4), 558–625.
 * Rogan, W. J., & Gladen, B. (1978). Estimating prevalence from the results of a
-  screening test. *American Journal of Epidemiology*, 107(1), 71–76. (TODO: verify pages)
+  screening test. *American Journal of Epidemiology*, 107(1), 71–76.
 * Wilson, E. B. (1927). Probable inference, the law of succession, and statistical
   inference. *JASA*, 22(158), 209–212.

@@ -271,8 +271,7 @@ dà una distribuzione **più concentrata** di una binomiale con la stessa media.
 due monete: p₁ = 0, p₂ = 1 (media 0.5) danno sempre esattamente 1 successo (varianza 0);
 due monete con p = 0.5 danno 0, 1 o 2 (varianza 0.5). In generale
 Var = Σ p_i(1 − p_i) ≤ n·p̄(1 − p̄). Hoeffding ha dimostrato che anche le *code* lontane
-dalla media sono più sottili, non solo la varianza (TODO in docs/math.md: verificare
-l'enunciato esatto).
+dalla media sono più sottili, non solo la varianza.
 
 **Perché ci interessa.** Il limite superiore sbaglia quando osservi *troppo pochi*
 positivi (coda bassa). Se la coda bassa della binomiale di Poisson è più sottile di quella

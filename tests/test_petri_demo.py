@@ -156,3 +156,19 @@ def test_grid_position() -> None:
     assert g(0.75, 0.9, (0.70, 0.97)) == "inside the grid"
     assert g(0.6, 0.8, (0.70, 0.97)) == "overlaps the grid"
     assert g(0.98, 0.99, (0.70, 0.97)) == "above the grid"
+
+
+def test_missing_in_the_design_sample_counts_as_one_for_bounds() -> None:
+    scores, sample, y = _synthetic(seed=3)
+    status = [str(int(v)) for v in y]
+    first = sample.sort_values("order")["transcript_id"].tolist()
+    ids = scores["transcript_id"].tolist()
+    i_m = ids.index(first[1])
+    status[i_m] = "missing"
+    r = analyze.analyze_dimension(
+        scores, sample, pd.DataFrame({"transcript_id": ids, "status": status}), n_design=20
+    )
+    yd = np.where(scores["transcript_id"].isin(first[:20]), y, np.nan)
+    yd[i_m] = 1.0
+    assert r["missing_in_design"] == 1 and r["n_used"] == 20
+    assert r["upper_bounds"]["uniform-hypergeom (E1)"] == uniform_hypergeom(yd).upper

@@ -1,6 +1,6 @@
 # judgebound — Phase 2 simulation report (draft)
 
-Independent project, not affiliated with Anthropic. Draft for review; not yet circulated.
+Independent project, not affiliated with Anthropic.
 
 Every number in this report is produced by the scripts named next to it (see
 [Reproduction](#11-reproduction)). Pre-registered results and exploratory checks are kept
@@ -94,7 +94,7 @@ first-phase failure (18 with a confirmed failure):
 | base | rogan-gladen-bootstrap-cluster | 23 → 17 | 7 | 0 / 4 | outside the regime it was designed for | 0.902 | 5 |
 | base | rogan-gladen-delta-cluster | 8 → 7 | 7 | 0 / 4 | valid (at the threshold) | 0.918 | 5 |
 | base | rogan-gladen-delta | 4 → 3 | 7 | 0 / 4 | valid | 0.916 | 5 |
-| base | ht-bonferroni-jeffreys [neyman] | 9 → 8 | 7 | 0 / 4 | approximate (decisive stratum: n_eff·p_h 2.3–2.8 at zero events, 6 of 8 cells) | 0.902 | see §8.1 |
+| base | ht-bonferroni-jeffreys [neyman] | 9 → 8 | 7 | 0 / 4 | approximate | 0.902 | 20; decisive stratum n_eff·p_h 2.3–2.8 (6 of 8 cells, §8.1) |
 | base | ht-bonferroni-jeffreys [min-upper] | 4 → 4 | 7 | 1 / 4 | valid | 0.911 | 20 |
 | base | naive-wilson | 29 → 27 | 7 | 0 / 4 | outside its assumptions | 0.547 | 5 |
 | base | naive-cluster-wilson | 34 → 34 | 7 | 0 / 4 | outside its assumptions | 0.570 | 40 |
@@ -144,7 +144,8 @@ of populations, and conjectural above (docs/math.md §10).
 
 **Proven.** Take a balanced design (m transcripts per seed) and fixed seeds. The number K
 of labeled positives then satisfies E[z^K] ≤ (1 − (1 − z) p̄)^n for every z ∈ [0, 1]. The
-proof is Hoeffding (1963, Theorem 4) applied to exp of a sum. At z = 0 this gives
+proof applies Hoeffding's (1963) comparison of sampling without and with replacement to
+exp of a sum. At z = 0 this gives
 P(K = 0) ≤ (1 − p̄)^n.
 
 CP fails exactly when P_Bin(n,p̄)(X ≤ K) < α, and the binomial cdf decreases in p̄. Hence:
@@ -198,8 +199,8 @@ epochs missing for reasons related to the behavior, such as crashes or timeouts.
 
 ## 6. PPI++ at low prevalence
 
-PPI++ and cluster-PPI++ are asymptotic. PPI++ fails in every base cell with n·p ≤ 4:
-108 of 108 for each method, with coverage at most 0.907 at n·p = 4 and as low as 0.106 at
+PPI++ and cluster-PPI++ are asymptotic methods, designed for many labeled positives. In
+the base family both fail every cell with n·p ≤ 4: 108 of 108 for each, with coverage at most 0.907 at n·p = 4 and as low as 0.106 at
 n·p = 0.125 ([ppi_low_np.csv](results/phase2/exploratory/ppi_low_np.csv), per cell in
 [ppi_low_np_cells.csv](results/phase2/exploratory/ppi_low_np_cells.csv)).
 
@@ -207,17 +208,16 @@ The main mechanism is the case with no labeled positive among the judged transcr
 (K_lab = 0):
 
 * For PPI++, the estimated covariance between labels and judge is 0. So the tuning
-  parameter λ̂ = 0, the estimated variance is 0, and the interval is [0, 0], which misses
-  any positive rate.
+  parameter λ̂ = 0, the estimated variance is 0, and the interval is [0, 0], which does
+  not contain a positive rate.
 * Cluster-PPI++ estimates λ at the λ = 1 point estimate, as Broska & Howes recommend, so
-  λ̂ ≠ 0 and its standard error stays positive. Its interval is not exactly [0, 0], but
-  is usually too short.
+  λ̂ ≠ 0 and its standard error stays positive, so its interval is not exactly [0, 0].
 
 This happens with probability about (1 − p)^n, which is 0.88 at n·p = 0.125, 0.37 at
 n·p = 1, 0.13 at n·p = 2 and 0.018 at n·p = 4. Coverage given K_lab = 0 in the primary
 regime is 0.000 (PPI++) and 0.112 (cluster-PPI++).
 
-It is not the only cause. Given K_lab ≥ 1 the coverage is 0.967 (PPI++) and 0.968
+K_lab = 0 does not account for every failure. Given K_lab ≥ 1 the coverage is 0.967 (PPI++) and 0.968
 (cluster-PPI++) in the primary regime
 ([ppi_coverage_by_klab.csv](results/phase2/exploratory/ppi_coverage_by_klab.csv)), but
 the cells with n·p = 4 still cover at most 0.907. The methods also fail most cells with
@@ -404,3 +404,9 @@ make exploratory        # exploratory checks (replays the random streams)
 ## References
 
 See [docs/math.md](math.md#references).
+
+## Corrections
+
+If you are an author of a method evaluated here and find an error in how it was
+implemented or described, please open an issue; corrections will be made publicly and
+logged in the CHANGELOG.

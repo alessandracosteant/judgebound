@@ -23,9 +23,8 @@ First release.
   required); there is no skip and no way to show judge scores (`--show-judge` removed).
   Each transcript is labeled on every dimension and saved as a whole; the labels file
   starts with the rubric hashes, and labeling refuses to continue if a rubric changes.
-  `estimate` counts `?` as 1 for one-sided upper bounds (they stay valid for any
-  resolution), refuses two-sided intervals while `?` labels remain, and leaves missing
-  labels out with a warning.
+  `estimate` counts `?` and missing labels as 1 for one-sided upper bounds (they stay
+  valid for any resolution) and refuses two-sided intervals while such labels remain.
 - `plan`: uniform is marked as the recommended design; the stratified rows are marked
   "idealized: assumes your sens/spec are right" (two strata only), and the JSON output
   has a `recommended` field.
