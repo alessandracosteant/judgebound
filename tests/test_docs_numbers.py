@@ -98,7 +98,8 @@ def test_site_data_and_figure_come_from_the_results() -> None:
 
 def test_old_hashes_resolve_through_the_provenance_table() -> None:
     rows = audit.commit_map()
-    assert len(rows) >= 52 and all(len(h) == 40 for row in rows for h in row)
-    old, new, _ = rows[0]
+    assert len(rows) >= 53 and all(len(h) == 40 for row in rows for h in row[1:])
+    old, inter, new, _ = rows[0]
     assert audit.resolve_commit(old[:7]) == new[:7]
+    assert audit.resolve_commit(inter[:7]) == new[:7]
     assert audit.provenance_problems() == []

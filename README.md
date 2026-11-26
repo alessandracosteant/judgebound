@@ -170,3 +170,5 @@ MIT. If you use judgebound, please cite it ([CITATION.cff](CITATION.cff)):
 If you are an author of a method evaluated here and find an error in how it was
 implemented or described, please open an issue; corrections will be made publicly and
 logged in the CHANGELOG.
+
+Built with assistance from Claude Code; all results are reproducible with `make reproduce`.

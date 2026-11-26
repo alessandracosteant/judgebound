@@ -784,18 +784,20 @@ def report_claims() -> list[Claim]:
     return out
 
 
-def commit_map(root: Path = ROOT) -> list[tuple[str, str, str]]:
-    """(old, new, tree) rows of docs/provenance.md."""
+def commit_map(root: Path = ROOT) -> list[tuple[str, str, str, str]]:
+    """(old, intermediate, new, tree) rows of docs/provenance.md ("" when there is no old)."""
     text = (root / "docs/provenance.md").read_text(encoding="utf-8")
-    return re.findall(
-        r"^\| `([0-9a-f]{40})` \| `([0-9a-f]{40})` \| `([0-9a-f]{40})` \|$", text, re.M
+    h = r"`([0-9a-f]{40})`"
+    rows: list[tuple[str, str, str, str]] = re.findall(
+        rf"^\| (?:{h}|—) \| {h} \| {h} \| {h} \|$", text, re.M
     )
+    return rows
 
 
 def resolve_commit(h: str) -> str:
-    """Short hash after the 2026-11-26 rewrite for an old (manifest) hash, else unchanged."""
-    for old, new, _ in commit_map():
-        if old.startswith(h):
+    """Current short hash for a hash from before the rewrites (old or intermediate)."""
+    for old, inter, new, _ in commit_map():
+        if (old and old.startswith(h)) or inter.startswith(h):
             return new[:7]
     return h[:7]
 
@@ -806,7 +808,7 @@ def provenance_problems(root: Path = ROOT) -> list[str]:
     rows = commit_map(root)
     if not rows:
         return ["docs/provenance.md: no commit table"]
-    for _old, new, tree in rows:
+    for _old, _inter, new, tree in rows:
         got = subprocess.run(
             ["git", "-C", str(root), "rev-parse", "--verify", "--quiet", f"{new}^{{tree}}"],
             capture_output=True,
