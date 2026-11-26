@@ -26,3 +26,6 @@ data/
 # demo on public Petri logs: the draw and the labels stay local (regenerate with the seed)
 examples/petri-public/design.json
 examples/petri-public/labels.jsonl
+
+# local release checklist
+RELEASE.md
