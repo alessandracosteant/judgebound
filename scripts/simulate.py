@@ -70,6 +70,8 @@ def provenance() -> dict[str, str]:
 
     return {
         "git_commit": git("rev-parse", "HEAD"),
+        # the tree identifies the code even if commit hashes change (docs/provenance.md)
+        "git_tree": git("rev-parse", "HEAD^{tree}"),
         "git_dirty": str(bool(git("status", "--porcelain", "--untracked-files=no"))),
         "judgebound": judgebound.__version__,
         "numpy": np.__version__,

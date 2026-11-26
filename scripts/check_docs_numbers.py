@@ -16,6 +16,7 @@ import html
 import importlib.util
 import json
 import re
+import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -762,23 +763,59 @@ def report_claims() -> list[Claim]:
         ),
         Claim(REPORT, f"p = 1%, N = {es['N']}, R = {es['R']}", "early_stopping.json"),
     ]
-    # 11. reproduction
+    # 11. reproduction: the manifests keep the pre-rewrite hashes, resolved by provenance.md
     pc = _j("phase2/provenance_confirm.json")
-    by = pc["cells_by_commit"]
     prov = _j("phase2/provenance.json")
+    (c1, k1), (c2, k2) = sorted(pc["cells_by_commit"].items(), key=lambda kv: -kv[1])
     out += [
         Claim(
             REPORT,
-            f"commit `{prov['git_commit'][:7]}`, root seed {prov['root_seed']}, R = {prov['reps']}",
-            "provenance.json",
+            f"commit `{resolve_commit(prov['git_commit'])}`, root seed {prov['root_seed']}, "
+            f"R = {prov['reps']}",
+            "provenance.json, docs/provenance.md",
         ),
         Claim(
             REPORT,
-            f"root seed {pc['root_seed']}, R = {pc['reps']}: {by['c6f98fa']} cells at "
-            f"`c6f98fa` and {by['17860cf']} at\n  `17860cf`",
-            "provenance_confirm.json",
+            f"root seed {pc['root_seed']}, R = {pc['reps']}: {k1} cells at "
+            f"`{resolve_commit(c1)}` and {k2} at `{resolve_commit(c2)}`",
+            "provenance_confirm.json, docs/provenance.md",
         ),
     ]
+    return out
+
+
+def commit_map(root: Path = ROOT) -> list[tuple[str, str, str]]:
+    """(old, new, tree) rows of docs/provenance.md."""
+    text = (root / "docs/provenance.md").read_text(encoding="utf-8")
+    return re.findall(
+        r"^\| `([0-9a-f]{40})` \| `([0-9a-f]{40})` \| `([0-9a-f]{40})` \|$", text, re.M
+    )
+
+
+def resolve_commit(h: str) -> str:
+    """Short hash after the 2026-11-26 rewrite for an old (manifest) hash, else unchanged."""
+    for old, new, _ in commit_map():
+        if old.startswith(h):
+            return new[:7]
+    return h[:7]
+
+
+def provenance_problems(root: Path = ROOT) -> list[str]:
+    """Every rewritten commit has the tree the table lists (checked when it is present)."""
+    out = []
+    rows = commit_map(root)
+    if not rows:
+        return ["docs/provenance.md: no commit table"]
+    for _old, new, tree in rows:
+        got = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--verify", "--quiet", f"{new}^{{tree}}"],
+            capture_output=True,
+            text=True,
+        )
+        if got.returncode != 0:
+            continue  # commit not in this clone (e.g. a shallow CI checkout)
+        if got.stdout.strip() != tree:
+            out.append(f"docs/provenance.md: {new[:7]} has tree {got.stdout.strip()[:7]}")
     return out
 
 
@@ -896,7 +933,7 @@ def placeholders(root: Path = ROOT) -> list[str]:
 def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
     """Returns (claims whose text is missing, numeric tokens not covered)."""
     claims = readme_claims() + report_claims() + site_claims()
-    problems: list[str] = site_data_matches() + placeholders(root)
+    problems: list[str] = site_data_matches() + placeholders(root) + provenance_problems()
     covered: dict[str, list[tuple[int, int]]] = {}
     texts = {d: (root / d).read_text(encoding="utf-8") for d in (README, REPORT, SITE)}
     texts[SITE] = html_text(texts[SITE])

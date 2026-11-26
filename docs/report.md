@@ -388,11 +388,13 @@ Requested after the first-phase results. They change no verdict. Files:
 
 ## 11. Reproduction
 
-* The first phase ran at commit `89a54d3`, root seed 20261124, R = 1000.
-* The level-2 re-run used root seed 20261125, R = 4000: 51 cells at `c6f98fa` and 3 at
-  `17860cf`. The simulation code is identical between those commits.
+* The first phase ran at commit `bab711d`, root seed 20261124, R = 1000.
+* The level-2 re-run used root seed 20261125, R = 4000: 51 cells at `6598cf6` and 3 at
+  `11fbe4e`. The simulation code is identical between those commits.
 * Versions are stamped in every result file
-  ([provenance.json](results/phase2/provenance.json)).
+  ([provenance.json](results/phase2/provenance.json)). The run manifests record the hashes
+  from before a history rewrite that changed only the author e-mail;
+  [provenance.md](provenance.md) maps them to the hashes above, with identical trees.
 
 ```bash
 make reproduce          # plan reference, calibration, Bloom design effect, H3 exact check

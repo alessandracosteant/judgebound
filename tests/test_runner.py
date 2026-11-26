@@ -44,3 +44,13 @@ def test_cell_output_is_reproducible_resumable_and_stamped(tmp_path: Path) -> No
     _, _, ran_again = simulate.run_cell((TINY, 3, d1, meta))
     assert not ran_again  # resume: an existing cell is skipped
     assert not list(d1.glob("*.tmp"))
+
+
+def test_manifest_records_the_tree_hash() -> None:
+    import subprocess
+
+    p = simulate.provenance()
+    tree = subprocess.run(
+        ["git", "rev-parse", "HEAD^{tree}"], capture_output=True, text=True, check=True
+    ).stdout.strip()
+    assert p["git_tree"] == tree and len(tree) == 40
