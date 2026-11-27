@@ -52,8 +52,8 @@ First release.
 - `site/`: a one-page static site (no framework, no build step) with an exact calculator
   for the uniform design in plain JavaScript, checked against Python on 500 random points
   per function (`node --test tests/js`). Its data (`site/data.json`) is built from the
-  result files, and the audit covers its static text. Pages deployment is prepared in
-  `.github/workflows/pages.yml` but stays off until `PAGES_ENABLED` is set.
+  result files, and the audit covers its static text. `.github/workflows/pages.yml`
+  publishes it to GitHub Pages after CI passes on main, or when run by hand.
 - A shared figure theme (`scripts/plot_theme.py`, fonts Instrument Serif and Inter under
   the SIL Open Font License in `assets/fonts/`); figures regenerated, data unchanged.
 - Not added: `label --target` (stop at the first U_t ≤ target). In the exploratory

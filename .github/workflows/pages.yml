@@ -1,13 +1,13 @@
 name: Pages
 
-# Publishes site/ to GitHub Pages, only from main and only after CI passed on that commit.
-# Inactive until the repository variable PAGES_ENABLED is set to "true" (and Pages is set
-# to "GitHub Actions" in the repository settings).
+# Publishes site/ to GitHub Pages: after CI passes on main, or by hand (Actions → Pages →
+# Run workflow). Needs Settings → Pages → Source: "GitHub Actions".
 on:
   workflow_run:
     workflows: [CI]
     types: [completed]
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -21,9 +21,9 @@ concurrency:
 jobs:
   deploy:
     if: >-
-      vars.PAGES_ENABLED == 'true' &&
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.head_branch == 'main'
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -31,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
